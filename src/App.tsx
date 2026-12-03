@@ -65,6 +65,7 @@ const HakiYangu = lazyWithRetry(() => import("./pages/HakiYangu"));
 const SaraAI = lazyWithRetry(() => import("./pages/SaraAI"));
 const Privacy = lazyWithRetry(() => import("./pages/Privacy"));
 const Terms = lazyWithRetry(() => import("./pages/Terms"));
+const AccountDeletion = lazyWithRetry(() => import("./pages/AccountDeletion"));
 const Cookies = lazyWithRetry(() => import("./pages/Cookies"));
 const Accessibility = lazyWithRetry(() => import("./pages/Accessibility"));
 const StaffDashboard = lazyWithRetry(() => import("./pages/StaffDashboard"));
@@ -197,6 +198,7 @@ function App() {
                       } />
                       <Route path="/privacy" element={<Privacy />} />
                       <Route path="/terms" element={<Terms />} />
+                      <Route path="/account-deletion" element={<AccountDeletion />} />
                       <Route path="/cookies" element={<Cookies />} />
                       <Route path="/accessibility" element={<Accessibility />} />
                       <Route path="/signup/*" element={<Signup />} />
