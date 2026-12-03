@@ -1,3 +1,4 @@
+import { useCopy } from "@/i18n/useCopy";
 import { useUser, useAuth, SignOutButton } from '@clerk/clerk-react';
 import { useQuery } from 'convex/react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -14,14 +15,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
     User, Settings, LogOut, LayoutDashboard, Shield, Scale,
-    Users, ChevronDown, Sparkles
+    Users, ChevronDown, Sparkles, Bell
 } from 'lucide-react';
+import { dashboardPath } from '@/components/auth/dashboardPath';
 import { cn } from '@/lib/utils';
 
 const UserProfileButton = () => {
+  const c = useCopy();
     const { isSignedIn, isLoaded } = useAuth();
     const { user: clerkUser } = useUser();
     const convexUser = useQuery(api.users.current);
+    const access = useQuery(api.users.currentAccess);
     const navigate = useNavigate();
 
     // Loading state
@@ -41,7 +45,7 @@ const UserProfileButton = () => {
                     className="text-sm font-medium hover:text-primary flex items-center gap-2 px-3 group transition-all"
                 >
                     <User className="h-4 w-4 text-gray-400 group-hover:text-primary transition-colors" />
-                    <span className="tracking-tight">Portal</span>
+                    <span className="tracking-tight">{c("Log in")}</span>
                 </Button>
             </Link>
         );
@@ -51,7 +55,7 @@ const UserProfileButton = () => {
     const userName = convexUser?.name || clerkUser?.firstName || 'User';
     const userInitials = userName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
     const userImage = convexUser?.imageUrl || clerkUser?.imageUrl;
-    const userRole = convexUser?.role || 'user';
+    const userRole = ['admin', 'supervisor', 'staff', 'safeguarding_officer', 'content_editor', 'paralegal', 'provider_staff', 'stakeholder', 'donor', 'user'].find((role) => access?.roles.includes(role as typeof access.roles[number])) || convexUser?.role || 'user';
 
     // Role styling
     const roleConfig: Record<string, { label: string; color: string; icon: React.ElementType; dashboardPath: string }> = {
@@ -67,6 +71,12 @@ const UserProfileButton = () => {
             icon: Users,
             dashboardPath: '/dashboard/staff'
         },
+        supervisor: { label: 'Supervisor', color: 'bg-blue-100 text-blue-700 border-blue-200', icon: Shield, dashboardPath: '/dashboard/supervisor' },
+        safeguarding_officer: { label: 'Safeguarding officer', color: 'bg-blue-100 text-blue-700 border-blue-200', icon: Shield, dashboardPath: '/dashboard/safeguarding' },
+        legal_reviewer: { label: 'Legal reviewer', color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: Scale, dashboardPath: '/sara/train' },
+        content_editor: { label: 'Content editor', color: 'bg-purple-100 text-purple-700 border-purple-200', icon: Users, dashboardPath: '/dashboard/editorial' },
+        provider_staff: { label: 'Provider staff', color: 'bg-orange-100 text-orange-700 border-orange-200', icon: Scale, dashboardPath: '/dashboard/provider' },
+        donor: { label: 'Donor', color: 'bg-purple-100 text-purple-700 border-purple-200', icon: Users, dashboardPath: '/dashboard/stakeholder' },
         paralegal: {
             label: 'Paralegal',
             color: 'bg-orange-100 text-orange-700 border-orange-200',
@@ -95,6 +105,7 @@ const UserProfileButton = () => {
             <DropdownMenuTrigger asChild>
                 <Button
                     variant="ghost"
+                    aria-label={c("Open account menu")}
                     className="relative h-10 w-10 rounded-full p-0 hover:bg-gray-100/80 transition-all group"
                 >
                     <Avatar className="h-9 w-9 border border-gray-200 shadow-sm group-hover:shadow-md transition-shadow">
@@ -139,13 +150,20 @@ const UserProfileButton = () => {
                 {/* Dashboard Link */}
                 <DropdownMenuItem
                     className="p-3 cursor-pointer rounded-lg hover:bg-primary/5 focus:bg-primary/5"
-                    onClick={() => navigate(currentRole.dashboardPath)}
+                    onClick={() => navigate(dashboardPath(access?.roles))}
                 >
                     <LayoutDashboard className="mr-3 h-4 w-4 text-primary" />
                     <span className="font-medium">My Dashboard</span>
                 </DropdownMenuItem>
 
                 {/* Profile Settings */}
+                <DropdownMenuItem
+                    className="p-3 cursor-pointer rounded-lg hover:bg-gray-100 focus:bg-gray-100"
+                    onClick={() => navigate('/notifications')}
+                >
+                    <Bell className="mr-3 h-4 w-4 text-gray-500" />
+                    <span>{c("Updates and notifications")}</span>
+                </DropdownMenuItem>
                 <DropdownMenuItem
                     className="p-3 cursor-pointer rounded-lg hover:bg-gray-100 focus:bg-gray-100"
                     onClick={() => navigate('/profile')}
@@ -157,7 +175,7 @@ const UserProfileButton = () => {
                 <DropdownMenuSeparator className="my-2" />
 
                 {/* Sign Out */}
-                <SignOutButton>
+                <SignOutButton redirectUrl="/">
                     <DropdownMenuItem className="p-3 cursor-pointer rounded-lg hover:bg-red-50 focus:bg-red-50 text-red-600">
                         <LogOut className="mr-3 h-4 w-4" />
                         <span className="font-medium">Sign Out</span>

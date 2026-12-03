@@ -3,7 +3,9 @@ import { ConvexError } from "convex/values";
 
 export const platformRoles = [
   "admin",
+  "legal_reviewer",
   "staff",
+  "safeguarding_officer",
   "supervisor",
   "content_editor",
   "paralegal",

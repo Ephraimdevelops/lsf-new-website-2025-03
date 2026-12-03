@@ -1,16 +1,20 @@
+import BrandLoading from '@/components/shared/BrandLoading';
+import { BrandLoadingIcon } from '@/components/shared/BrandLoading';
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { ExternalLink, Save, RefreshCw } from 'lucide-react';
-import { useUser } from '@clerk/clerk-react';
+import { useClerk, useUser } from '@clerk/clerk-react';
 
 const AdminSettings = () => {
   const { toast } = useToast();
   const { user: clerkUser } = useUser();
+  const clerk = useClerk();
 
   // Fetch settings from database
   const dbSettings = useQuery(api.settings.getSettings);
@@ -75,22 +79,25 @@ const AdminSettings = () => {
   if (!dbSettings) {
     return (
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
-        <span className="ml-2 text-gray-500">Loading settings...</span>
+        <BrandLoading compact text="Loading settings..."/>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold font-panton">Admin Settings</h2>
-        {hasChanges && (
-          <span className="text-sm text-amber-600 bg-amber-50 px-3 py-1 rounded-full">
-            Unsaved changes
-          </span>
-        )}
-      </div>
+      <WorkHeader
+        eyebrow="System & account"
+        title="Site settings"
+        description="Update organization information, contact details, and social links."
+        action={
+          hasChanges ? (
+            <span className="text-sm text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+              Unsaved changes
+            </span>
+          ) : undefined
+        }
+      />
 
       <form onSubmit={handleSubmit}>
         <div className="space-y-6">
@@ -232,16 +239,7 @@ const AdminSettings = () => {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => {
-                      // Open Clerk's user profile modal
-                      const clerkBtn = document.querySelector('[data-clerk-user-button]');
-                      if (clerkBtn) {
-                        (clerkBtn as HTMLElement).click();
-                      } else {
-                        // Fallback: Open Clerk directly
-                        window.open('https://accounts.clerk.dev/user', '_blank');
-                      }
-                    }}
+                    onClick={() => clerk.openUserProfile()}
                     className="gap-2"
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -281,7 +279,7 @@ const AdminSettings = () => {
             >
               {isSubmitting ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <BrandLoadingIcon size={16}/>
                   Saving...
                 </>
               ) : (

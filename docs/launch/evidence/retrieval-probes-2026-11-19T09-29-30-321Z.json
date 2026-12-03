@@ -1,0 +1,58 @@
+{
+  "startedAt": "2026-11-19T09:29:30.321Z",
+  "completedAt": "2026-11-19T09:29:39.471Z",
+  "mode": "read_only_development_lexical_probes",
+  "backendWrites": 0,
+  "modelCalls": 0,
+  "results": [
+    {
+      "label": "mainland_constitution",
+      "status": "observed",
+      "passages": 4,
+      "distinctSources": 2,
+      "jurisdictions": [
+        "national",
+        "tanzania_mainland"
+      ]
+    },
+    {
+      "label": "katiba_sw",
+      "status": "observed",
+      "passages": 3,
+      "distinctSources": 2,
+      "jurisdictions": [
+        "zanzibar",
+        "national"
+      ]
+    },
+    {
+      "label": "employment",
+      "status": "observed",
+      "passages": 4,
+      "distinctSources": 2,
+      "jurisdictions": [
+        "tanzania_mainland",
+        "national"
+      ]
+    },
+    {
+      "label": "zanzibar",
+      "status": "observed",
+      "passages": 0,
+      "distinctSources": 0,
+      "jurisdictions": []
+    },
+    {
+      "label": "lsf_2025_figures",
+      "status": "observed",
+      "passages": 0,
+      "distinctSources": 0,
+      "jurisdictions": []
+    }
+  ],
+  "limitations": [
+    "Lexical retrieval only: misses do not prove absence from vector retrieval or the full corpus.",
+    "Passage counts do not establish current amendments, jurisdiction applicability or answer correctness.",
+    "Shared retrievers were probed; actual app/WhatsApp/Messenger/Instagram delivery was not."
+  ]
+}

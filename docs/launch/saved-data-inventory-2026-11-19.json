@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-19T09:00:00.000Z",
+  "mode": "offline_saved_snapshots",
+  "releaseReady": false,
+  "evidenceScope": {
+    "currentBackend": "unverified",
+    "releaseTarget": "unverified",
+    "independentLegalReview": "not_established_by_export",
+    "contactsActuallyReached": "not_checked",
+    "providerProfiles": "not_in_inputs",
+    "networkCalls": 0,
+    "approvalsOrWritesToBackend": 0
+  },
+  "snapshots": {
+    "baseline": {
+      "capturedAt": "2026-11-16T10:11:58.641Z",
+      "ageHours": 70.8,
+      "currentBackendVerified": false
+    },
+    "guideReviewQueue": {
+      "capturedAt": "2026-11-16T10:23:34.956Z",
+      "ageHours": 70.6,
+      "currentBackendVerified": false
+    },
+    "researchDrafts": {
+      "capturedAt": null,
+      "ageHours": null,
+      "currentBackendVerified": false
+    },
+    "externalPublishedDirectory": {
+      "capturedAt": "2026-11-16T20:54:26.702Z",
+      "ageHours": 60.1,
+      "currentBackendVerified": false
+    },
+    "referencePublicationOutcome": {
+      "capturedAt": "2026-11-17T04:21:44.533Z",
+      "ageHours": 52.6,
+      "currentBackendVerified": false
+    }
+  },
+  "sources": {
+    "observedRows": 133,
+    "duplicateRecordIds": 0,
+    "missingRecordIds": 0,
+    "statuses": {
+      "approved": 11,
+      "pending": 108,
+      "rejected": 0,
+      "withdrawn": 7,
+      "unknown": 7
+    },
+    "indexing": {
+      "ready": 126,
+      "processing": 0,
+      "failed": 0,
+      "unknown": 7
+    },
+    "sourceTypes": {
+      "legal_reference": 0,
+      "lsf_knowledge": 0,
+      "unknown": 133
+    },
+    "jurisdictions": {
+      "tanzania_mainland": 11,
+      "zanzibar": 3,
+      "national": 1,
+      "other": 111,
+      "unknown": 7
+    },
+    "missingMetadata": {
+      "publisher": 7,
+      "sourceUrl": 7,
+      "jurisdiction": 7,
+      "versionLabel": 7,
+      "reviewDueAt": 7
+    },
+    "approvedRowsWithFutureReviewDate": 11,
+    "approvedRowsWithExpiredOrMissingReviewDate": 0,
+    "currentLaunchEligible": null
+  },
+  "guides": {
+    "scope": "dated_review_queue_only",
+    "queueRows": 107,
+    "duplicateRecordIds": 0,
+    "withRelatedIndexedSource": 82,
+    "withoutRelatedIndexedSource": 25,
+    "reviewDueExpiredOrMissing": 0,
+    "missingMetadata": {
+      "jurisdiction": 0,
+      "sourceTitle": 0,
+      "sourceUrl": 0,
+      "reviewDueAt": 0
+    },
+    "relatedSourceIsNotClaimVerification": true,
+    "currentApprovedCorpus": null
+  },
+  "research": {
+    "scope": "saved_research_rows_only",
+    "rows": 71,
+    "duplicateLogicalKeys": 0,
+    "kinds": {
+      "organisation": 17,
+      "centre": 20,
+      "pathway": 34,
+      "unknown": 0
+    },
+    "archived": 0,
+    "rowsWithPublicReferenceInThisSnapshot": 0,
+    "laterPublicationOutcomeRows": 48,
+    "currentVerifiedIntake": null
+  },
+  "publicContacts": {
+    "scope": "dated_public_query_results_only",
+    "regionCatalogue": "application_routing_constants",
+    "fixtureAssessment": "explicit_labels_only_unlabelled_test_records_unverified",
+    "observedServices": 1,
+    "observedParalegals": 0,
+    "excludedExplicitFixtures": 0,
+    "servicesAfterFixtureExclusion": 1,
+    "paralegalsAfterFixtureExclusion": 0,
+    "serviceMissingFields": {
+      "phone": 0,
+      "openingHours": 1,
+      "lastVerifiedAt": 0,
+      "physicalLocation": 0
+    },
+    "unknownServiceRegions": 0,
+    "unknownParalegalRegions": 0,
+    "coverage": [
+      {
+        "region": "Arusha",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Dar es Salaam",
+        "observedServiceOffices": 1,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Dodoma",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Geita",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Iringa",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Kagera",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Katavi",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Kigoma",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Kilimanjaro",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Lindi",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Manyara",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Mara",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Mbeya",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Morogoro",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Mtwara",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Mwanza",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Njombe",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Pwani",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Rukwa",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Ruvuma",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Shinyanga",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Simiyu",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Singida",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Songwe",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Tabora",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Tanga",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Kaskazini Pemba",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Kaskazini Unguja",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Kusini Pemba",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Kusini Unguja",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      },
+      {
+        "region": "Mjini Magharibi",
+        "observedServiceOffices": 0,
+        "observedParalegalContacts": 0,
+        "declaredServiceCoverage": 0,
+        "currentAssignableProviders": null
+      }
+    ],
+    "regionsWithoutObservedContact": [
+      "Arusha",
+      "Dodoma",
+      "Geita",
+      "Iringa",
+      "Kagera",
+      "Katavi",
+      "Kigoma",
+      "Kilimanjaro",
+      "Lindi",
+      "Manyara",
+      "Mara",
+      "Mbeya",
+      "Morogoro",
+      "Mtwara",
+      "Mwanza",
+      "Njombe",
+      "Pwani",
+      "Rukwa",
+      "Ruvuma",
+      "Shinyanga",
+      "Simiyu",
+      "Singida",
+      "Songwe",
+      "Tabora",
+      "Tanga",
+      "Kaskazini Pemba",
+      "Kaskazini Unguja",
+      "Kusini Pemba",
+      "Kusini Unguja",
+      "Mjini Magharibi"
+    ],
+    "currentNationalCoverage": null
+  },
+  "externalPublishedDirectory": {
+    "scope": "historical_data_quality_counts_only",
+    "counts": {
+      "published": 1443,
+      "invalid": 29,
+      "duplicates": 20,
+      "ambiguous": 84,
+      "usable": 1310
+    },
+    "usableIsNotVerifiedOrAssignable": true
+  },
+  "warnings": [
+    "Saved exports are dated observations, not a current backend or release-target audit.",
+    "Review queues are partial inventories; do not sum overlapping snapshot/queue counts.",
+    "Published contact names never establish assignable-provider identity, reviewed scope, capacity or acceptance.",
+    "Legacy source rows lack sourceType; legal references and LSF institutional reports cannot be reliably separated from this export.",
+    "A later publication outcome lists reviewed references absent from the older research snapshot; reconcile by logical key against a fresh authorised export."
+  ],
+  "requiredNextEvidence": [
+    "Fresh scoped exports with capture time, deployment identity and completeness bounds.",
+    "Legal source/guide provenance, current edition/jurisdiction and independent claim-level review.",
+    "Reconcile contacts and research references by stable logical keys; verify public location, phone, service scope, intake and review expiry.",
+    "Export independently reviewed provider scopes and memberships separately from public contacts.",
+    "Selective private migration manifest with checksums, ID/storage mappings, review evidence and exclusions; rehearse before production."
+  ],
+  "inputArtifacts": [
+    {
+      "artifact": "baseline.json",
+      "available": true,
+      "bytes": 229806,
+      "sha256": "98e3cbe1eb389669ebdf45bad03c32ebf39941f021f16b4a8fe7283e4a34224f"
+    },
+    {
+      "artifact": "guide-review-packet.json",
+      "available": true,
+      "bytes": 147481,
+      "sha256": "cc1f6155fe377532d1687a39b31e7087003c63559097d7246adb3c74c81851eb"
+    },
+    {
+      "artifact": "directory-current-drafts.json",
+      "available": true,
+      "bytes": 266685,
+      "sha256": "886184500aa60d76877f31ed0cfe8936fe9171453f205973f654f08bed83a8c7"
+    },
+    {
+      "artifact": "lsf-live-directory-quality.json",
+      "available": true,
+      "bytes": 167,
+      "sha256": "20d2f8d5428f9162a9fad2e1bce82ac3b50caa99338e7d0e58763945e81fe6df"
+    },
+    {
+      "artifact": "reviewed-reference-publication-outcome.json",
+      "available": true,
+      "bytes": 8638,
+      "sha256": "67f061311324e0a2eea03bcd397fda2bd7dcb347ba062757a376a220f4b60805"
+    }
+  ]
+}

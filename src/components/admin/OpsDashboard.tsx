@@ -1,3 +1,4 @@
+import BrandLoading from '@/components/shared/BrandLoading';
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,7 +33,7 @@ const OpsDashboard = () => {
     };
 
     if (!budget || !staleDocs || !systemStatus) {
-        return <div className="p-4 flex gap-2"><RefreshCw className="animate-spin" /> Loading Mission Control...</div>;
+        return <BrandLoading task="work"/>;
     }
 
     return (
@@ -55,11 +56,13 @@ const OpsDashboard = () => {
                         )}
                         <div>
                             <p className={`text-2xl font-bold ${budget.isLocked ? 'text-red-700' : 'text-green-700'}`}>
-                                {budget.isLocked ? 'LOCKED' : 'Active'}
+                                {budget.isLocked ? 'Allowance blocked' : budget.limit === null ? 'Monitoring only' : 'Within configured limit'}
                             </p>
                             <p className="text-sm text-gray-600">
-                                ${budget.usage.toFixed(2)} / ${budget.limit.toFixed(2)}
+                                ${budget.usage.toFixed(2)}{budget.limit === null ? ' · No limit configured' : ` / $${budget.limit.toFixed(2)}`}
                             </p>
+                            <p className="text-xs text-gray-600 mt-2">{budget.month} · App estimate including reservations, not the provider invoice.</p>
+                            {budget.unpricedCalls > 0 && <p role="status" className="text-xs text-amber-700 mt-1">Some AI costs need metering review.</p>}
                         </div>
                     </div>
                 </CardContent>
@@ -69,7 +72,7 @@ const OpsDashboard = () => {
             <Card className={`border-l-4 ${systemStatus.isMaintenance ? 'border-l-red-500 bg-red-100' : 'border-l-gray-300'}`}>
                 <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-bold uppercase text-gray-500 flex items-center justify-between">
-                        Saada AI Status
+                        Haki Yangu AI Status
                         <Power className="h-4 w-4" />
                     </CardTitle>
                 </CardHeader>
@@ -77,7 +80,7 @@ const OpsDashboard = () => {
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
                             <span className={`font-bold ${systemStatus.isMaintenance ? 'text-red-600' : 'text-green-600'}`}>
-                                {systemStatus.isMaintenance ? 'MAINTENANCE MODE' : 'OPERATIONAL'}
+                                {systemStatus.isMaintenance ? 'MAINTENANCE MODE' : 'ENABLED — READINESS UNVERIFIED'}
                             </span>
                         </div>
                         <Button
@@ -85,8 +88,9 @@ const OpsDashboard = () => {
                             onClick={handleKillSwitch}
                             className="w-full font-bold"
                         >
-                            {systemStatus.isMaintenance ? "RESTORE SYSTEM (Go Live)" : "KILL SWITCH (Emergency Stop)"}
+                            {systemStatus.isMaintenance ? "ENABLE HAKI YANGU AI" : "PAUSE HAKI YANGU AI"}
                         </Button>
+                        <p className="text-xs text-gray-600">This switch does not approve sources or confirm model uptime.</p>
                     </div>
                 </CardContent>
             </Card>
@@ -103,7 +107,7 @@ const OpsDashboard = () => {
                     {staleDocs.length === 0 ? (
                         <div className="flex items-center gap-2 text-green-600">
                             <CheckCircle className="h-5 w-5" />
-                            <span className="text-sm font-medium">All content is fresh</span>
+                            <span className="text-sm font-medium">No stale records in this check; approval is separate</span>
                         </div>
                     ) : (
                         <div className="max-h-24 overflow-y-auto space-y-2 pr-2">

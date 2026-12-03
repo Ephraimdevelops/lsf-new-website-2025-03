@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-19T14:03:38.855Z",
+  "target": "development",
+  "queryArea": "Dar es Salaam / Kinondoni",
+  "available": true,
+  "returned": 2,
+  "total": 2,
+  "hasNext": false,
+  "allContactOnly": true,
+  "privateContactRowsExported": false,
+  "modelCalls": 0,
+  "productionWrites": 0
+}

@@ -1,0 +1,111 @@
+{
+  "startedAt": "2026-11-19T09:21:02.108Z",
+  "mode": "authorised_hosted_development_synthetic",
+  "targetSha256": "8593761e8dc00cf0faab17701f3c2b57f4290c2645ddf8859bd2ea9bfa2cc1d5",
+  "releaseReady": false,
+  "checks": [
+    {
+      "label": "Kiswahili vocabulary",
+      "status": "complete",
+      "elapsedMs": 688,
+      "replyCharacters": 94,
+      "citations": 0,
+      "citationKinds": []
+    }
+  ],
+  "limitations": [
+    "Synthetic hosted tests are not representative-user/device acceptance.",
+    "Per-channel DM delivery and physical provider availability are not exercised.",
+    "A 60-minute expiry timestamp does not prove later scheduled deletion.",
+    "Shared-ledger cost changes may include concurrent development work."
+  ],
+  "budgetOnly": true,
+  "initial": {
+    "checkedAt": 1795080064983,
+    "consentVersion": "haki-website-ai-v2",
+    "createdAt": 1795080063167,
+    "exists": true,
+    "expiresAt": 1795083663167,
+    "exposureCount": 0,
+    "reportCount": 0,
+    "revoked": false,
+    "savedFactCount": 0,
+    "spending": {
+      "guest": {
+        "committedMicroUsd": 112534,
+        "reservedMicroUsd": 0
+      },
+      "month": "2026-11",
+      "shared": {
+        "committedMicroUsd": 3667980,
+        "reservedMicroUsd": 83
+      },
+      "unpricedCalls": 0
+    },
+    "storedTurns": 0,
+    "turnStates": []
+  },
+  "overGuestAllowanceRejectedWithoutCharge": true,
+  "beforeClear": {
+    "checkedAt": 1795080074076,
+    "consentVersion": "haki-website-ai-v2",
+    "createdAt": 1795080063167,
+    "exists": true,
+    "expiresAt": 1795083663167,
+    "exposureCount": 1,
+    "reportCount": 0,
+    "revoked": false,
+    "savedFactCount": 0,
+    "spending": {
+      "guest": {
+        "committedMicroUsd": 112534,
+        "reservedMicroUsd": 0
+      },
+      "month": "2026-11",
+      "shared": {
+        "committedMicroUsd": 3667980,
+        "reservedMicroUsd": 83
+      },
+      "unpricedCalls": 0
+    },
+    "storedTurns": 2,
+    "turnStates": [
+      {
+        "locale": "sw",
+        "status": "complete"
+      },
+      {
+        "locale": "en",
+        "status": "failed"
+      }
+    ]
+  },
+  "afterClear": {
+    "checkedAt": 1795080076474,
+    "consentVersion": "haki-website-ai-v2",
+    "createdAt": 1795080063167,
+    "exists": true,
+    "expiresAt": 1795083663167,
+    "exposureCount": 0,
+    "reportCount": 0,
+    "revoked": true,
+    "savedFactCount": 0,
+    "spending": {
+      "guest": {
+        "committedMicroUsd": 112534,
+        "reservedMicroUsd": 0
+      },
+      "month": "2026-11",
+      "shared": {
+        "committedMicroUsd": 3667980,
+        "reservedMicroUsd": 83
+      },
+      "unpricedCalls": 0
+    },
+    "storedTurns": 0,
+    "turnStates": []
+  },
+  "clearVerified": true,
+  "clearedCapabilityRejected": true,
+  "completedAt": "2026-11-19T09:21:16.901Z"
+}

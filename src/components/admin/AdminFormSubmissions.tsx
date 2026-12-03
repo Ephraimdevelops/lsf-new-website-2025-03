@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -66,7 +68,6 @@ const AdminFormSubmissions = () => {
     // Mutations
     const updateContactStatus = useMutation(api.formSubmissions.updateContactStatus);
     const updateWhistleblower = useMutation(api.formSubmissions.updateWhistleblowerReport);
-    const reviewParalegal = useMutation(api.formSubmissions.reviewParalegalApplication);
     const deleteContact = useMutation(api.formSubmissions.deleteContact);
 
     const handleContactStatusChange = async (id: Id<"contact_submissions">, status: "new" | "read" | "replied" | "archived") => {
@@ -75,10 +76,6 @@ const AdminFormSubmissions = () => {
 
     const handleWhistleblowerStatusChange = async (id: Id<"whistleblower_reports">, status: "new" | "investigating" | "resolved" | "dismissed") => {
         await updateWhistleblower({ id, status });
-    };
-
-    const handleParalegalReview = async (id: Id<"paralegal_applications">, status: "pending" | "under_review" | "approved" | "rejected") => {
-        await reviewParalegal({ id, status });
     };
 
     const getStatusBadge = (status: string) => {
@@ -110,11 +107,12 @@ const AdminFormSubmissions = () => {
     };
 
     return (
-        <div className="p-6">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-neutral-900">Form Submissions</h1>
-                <p className="text-neutral-600 mt-1">Review and manage all form submissions</p>
-            </div>
+        <div className="space-y-6">
+            <WorkHeader
+                eyebrow="Website & publishing"
+                title="Form Submissions"
+                description="Review and manage contact messages and inbound form submissions."
+            />
 
             {/* Quick Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -366,25 +364,7 @@ const AdminFormSubmissions = () => {
                                                     </span>
                                                 </div>
                                             </div>
-                                            <div className="flex gap-2">
-                                                {app.status === 'pending' && (
-                                                    <Button size="sm" variant="outline" onClick={() => handleParalegalReview(app._id, 'under_review')}>
-                                                        Start Review
-                                                    </Button>
-                                                )}
-                                                {app.status === 'under_review' && (
-                                                    <>
-                                                        <Button size="sm" onClick={() => handleParalegalReview(app._id, 'approved')}>
-                                                            <CheckCircle className="h-4 w-4 mr-1" />
-                                                            Approve
-                                                        </Button>
-                                                        <Button size="sm" variant="destructive" onClick={() => handleParalegalReview(app._id, 'rejected')}>
-                                                            <XCircle className="h-4 w-4 mr-1" />
-                                                            Reject
-                                                        </Button>
-                                                    </>
-                                                )}
-                                            </div>
+                                            <Link to={`/dashboard/paralegal-reviews/${app._id}`} className="rounded-lg bg-[#8a1538] px-4 py-2 text-sm font-bold text-white">Review application</Link>
                                         </div>
                                     </div>
                                 ))}

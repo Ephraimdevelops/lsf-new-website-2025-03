@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-11-19T09:31:16.844Z",
+  "scope": "production function metadata read only; no source upload/data export/activation",
+  "backendWrites": 0,
+  "productionChanged": false,
+  "status": "observed",
+  "productionTargetSha256": "7b2e77b50f92e767c8a8b8e49bb15bc30c7b9d8336d7bce3f4fa54477ebbc057",
+  "sameAsReviewedDevelopment": false,
+  "functionCount": 174,
+  "newGuestFunctionsPresent": false,
+  "recordParity": "not_established_by_function_metadata",
+  "frontendTarget": "not_verified_by_this_check"
+}

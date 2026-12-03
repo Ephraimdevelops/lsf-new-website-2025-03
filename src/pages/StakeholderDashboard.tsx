@@ -1,68 +1,37 @@
-import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import BrandLoading from '@/components/shared/BrandLoading';
+import { WorkHeader, WorkAction, WorkStats } from "@/components/dashboard/WorkArea";
+import { useLanguage } from "@/providers/LanguageProvider";
+import { useCopy } from "@/i18n/useCopy";
+import { useState } from 'react';
+import { useQuery } from 'convex/react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { api } from '../../convex/_generated/api';
+import Layout from '@/components/layout/Layout';
+import { usePersonalGreeting } from '@/hooks/usePersonalGreeting';
+import PersonalAvatar from '@/components/dashboard/PersonalAvatar';
+import ParalegalIllustration from '@/components/paralegal/ParalegalIllustration';
+import SearchFilterBar from '@/components/shared/SearchFilterBar';
+import { impactMetrics, impactOverviewKeys, impactReportingVersion, formatImpactValue, impactPeriod, qualityLabel, type ImpactValues } from '../../shared/impactReporting';
 
-const StakeholderDashboard = () => {
-  // Reusing the same query for now. In a real app, this would be a specific query.
-  const data = useQuery(api.users.getDashboardData);
-  const loading = data === undefined;
-  const error = data === null;
-
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Failed to load stakeholder dashboard.</div>;
-
-  const { user } = data;
-  // Mock projects for now
-  const projects = [
-    {
-      id: "1",
-      title: "Community Outreach Program",
-      description: "Funding and oversight for Q4 outreach.",
-      status: "Active",
-      startDate: "2023-10-01",
-      endDate: "2023-12-31"
-    },
-    {
-      id: "2",
-      title: "Legal Aid Clinic Expansion",
-      description: "Planning phase for new clinics in rural areas.",
-      status: "Planning",
-      startDate: "2024-01-15"
-    }
-  ];
-
-  return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">Stakeholder Dashboard</h1>
-      <p>Welcome, {user?.email}!</p>
-      <h2 className="text-xl font-semibold mt-6 mb-2">Your Projects</h2>
-      {projects.length === 0 ? (
-        <p>No projects assigned.</p>
-      ) : (
-        <table className="min-w-full border mt-2">
-          <thead>
-            <tr>
-              <th className="border px-4 py-2">Project Name</th>
-              <th className="border px-4 py-2">Role</th>
-              <th className="border px-4 py-2">Status</th>
-              <th className="border px-4 py-2">Start Date</th>
-              <th className="border px-4 py-2">End Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {projects.map((p) => (
-              <tr key={p.id}>
-                <td className="border px-4 py-2">{p.title}</td>
-                <td className="border px-4 py-2">{p.description}</td>
-                <td className="border px-4 py-2">{p.status}</td>
-                <td className="border px-4 py-2">{p.startDate}</td>
-                <td className="border px-4 py-2">{p.endDate}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
-};
-
-export default StakeholderDashboard; 
+export default function StakeholderDashboard(){
+  const c = useCopy();
+  const {locale} = useLanguage();
+ const access=useQuery(api.users.currentAccess);const allowed=access?.roles.some(role=>['stakeholder','donor'].includes(role));
+ const reports=useQuery(api.reporting.listSnapshots,allowed?{status:'approved'}:'skip');const {greeting}=usePersonalGreeting();
+ const [params]=useSearchParams();const view=params.get('view')||'overview';const [search,setSearch]=useState('');const [days,setDays]=useState('all');
+ const latest=reports?.[0];const selected=reports?.find(report=>report._id===params.get('id'));
+ const visible=(reports??[]).filter(report=>(days==='all'||report.values.periodDays===Number(days))&&`${impactPeriod(report.periodStart,report.periodEnd)} ${report.values.periodDays} days ${report.definitionVersion}`.toLowerCase().includes(search.trim().toLowerCase()));
+ const base='/dashboard/stakeholder';
+ const reportLink=(id:string)=>`${base}?view=report&id=${id}`;
+ const metrics=(values:ImpactValues,overview=false)=><WorkStats items={(overview
+   ? impactOverviewKeys.map(key=>impactMetrics.find(metric=>metric.key===key)!)
+   : impactMetrics).map(metric=>({label:locale==='sw'?metric.sw:metric.en,value:formatImpactValue(values[metric.key],metric.unit,locale==='sw')}))}/>;
+ return <Layout><main className="work-page mx-auto max-w-5xl space-y-6 px-4 py-8">
+  <WorkHeader eyebrow={c("Haki Yangu")} title={view==='reports'?c('Reports'):view==='meaning'?c('What the figures mean'):c('Overview')} description={c("See the work done. Understand what the figures mean.")} action={undefined}/>
+  <nav aria-label={c("Partner work areas")} className="work-tabs">{[['overview','Overview'],['reports','Reports'],['meaning','What the figures mean']].map(([key,label])=><Link key={key} to={`${base}${key==='overview'?'':`?view=${key}`}`} aria-current={view===key?'page':undefined} className={`rounded-xl border px-4 py-3 text-sm font-semibold ${view===key?'bg-primary text-white':'bg-white text-primary'}`}>{c(label)}</Link>)}<Link className="rounded-xl border bg-white px-4 py-3 text-sm font-semibold text-primary" to="/profile">{c("Account")}</Link></nav>
+  {access===undefined?<BrandLoading compact text={c("Loading access…")}/>:!allowed?<p role="alert">{c("An approved donor or stakeholder role is required.")}</p>:<>
+  <p className="work-subtle">{c("Approved summary figures only. Small groups are hidden to protect people’s privacy.")}</p>
+  {view==='meaning'?<section className="space-y-4"><div className="rounded-2xl border bg-[#FFF4E8] p-5"><h3 className="font-semibold">{c("Hidden does not mean zero.")}</h3><p className="mt-2 text-sm leading-6">{c("“Hidden for privacy” means a figure cannot be shown safely. “Not available” means there is no usable figure. A displayed 0 means none were counted. Counts from 1 to 4 are hidden. Rates and averages are also hidden when the groups are too small.")}</p></div><p className="text-sm text-neutral-600">{c("These are service records, not a count of unique people or proof of legal outcomes. Report periods can overlap: do not add them together. The open-case figure includes older cases.")}</p>{impactMetrics.map(metric=><article key={metric.key} className="rounded-2xl border bg-white p-5"><h3 className="font-semibold">{locale==='sw'?metric.sw:metric.en}</h3><p className="mt-2 text-sm leading-6 text-neutral-600">{locale==='sw'?metric.meaningSw:metric.meaning}</p></article>)}<p className="text-sm text-neutral-600">{c("Current calculation version: ")+impactReportingVersion+". "+c("Check the version shown on each report before comparing figures.")}</p></section>:reports===undefined?<BrandLoading compact text={c("Loading approved reports…")}/>:view==='reports'?<section className="space-y-4"><SearchFilterBar value={search} onChange={setSearch} placeholder={c("Find a report by date or version")} label={c("Period")} title={c("Reporting period")} count={days==='all'?0:1} onReset={()=>{setSearch('');setDays('all');}}><label className="text-sm font-medium">{c("Period length")}<select className="mt-2 block min-h-12 w-full rounded-xl border p-3" value={days} onChange={event=>setDays(event.target.value)}><option value="all">{c("All periods")}</option>{[7,30,90,365].map(n=><option key={n} value={n}>{n}{c(" days")}</option>)}</select></label></SearchFilterBar><p className="text-xs text-neutral-500">{c("The 12 most recent approved reports. Search covers this list.")}</p>{visible.length?visible.map(report=><article key={report._id} className="rounded-2xl border bg-white p-5"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{impactPeriod(report.periodStart,report.periodEnd)}</h3><span className="rounded-full bg-[#E9F5F1] px-3 py-1 text-xs text-[#176A67]">{c("Approved")}</span></div><p className="mt-2 text-sm text-neutral-600">{report.values.periodDays}{c(" days · Calculation ")}{report.definitionVersion}</p><Link className="mt-3 inline-block min-h-11 py-3 font-semibold text-primary underline" to={reportLink(report._id)}>{c("Read report")}</Link></article>):<p>{c("No approved reports match these choices.")}</p>}</section>:view==='report'&&!selected?<section className="rounded-2xl border bg-white p-5"><h3 className="font-semibold">{c("This report is not in the recent approved list.")}</h3><Link className="mt-3 inline-block text-primary underline" to={`${base}?view=reports`}>{c("Choose an available report")}</Link></section>:!latest?<section className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{c("The first report is still being prepared.")}</h3><p className="mt-2 text-sm text-neutral-600">{c("An LSF reviewer must approve a report before it appears here. You can already read what the figures mean.")}</p><Link className="mt-3 inline-block text-primary underline" to={`${base}?view=meaning`}>{c("What the figures mean")}</Link></section>:(()=>{const report=view==='report'?selected!:latest;return <section className="space-y-5"><div className="rounded-2xl border bg-white p-5"><p className="text-xs font-semibold uppercase text-primary">{c("Approved · ")}{report.values.periodDays}{c(" days")}</p><h3 className="mt-2 text-lg font-semibold">{impactPeriod(report.periodStart,report.periodEnd)}</h3><p className="mt-2 text-sm text-neutral-600">{c("Prepared ")}{new Date(report.generatedAt).toLocaleDateString('en-TZ')}{report.approvedAt?` · Approved ${new Date(report.approvedAt).toLocaleDateString('en-TZ')}`:''}</p><p className="mt-1 text-xs text-neutral-500">{c("Calculation ")}{report.definitionVersion}</p></div>{metrics(report.values,view!=='report')}{view!=='report'&&<Link className="inline-block rounded-xl bg-primary px-5 py-3 font-semibold text-white" to={reportLink(report._id)}>{c("Read full report")}</Link>}<div className="rounded-2xl border bg-[#FFF4E8] p-5"><h3 className="font-semibold">{c("Read these figures with care.")}</h3><p className="mt-2 text-sm leading-6">{c("Hidden figures are not zero. These periods may overlap, so do not add reports together.")}</p>{report.qualityFlags.length?<ul className="mt-3 list-disc space-y-2 pl-5 text-sm">{report.qualityFlags.map(flag=><li key={flag}>{qualityLabel(flag)}</li>)}</ul>:<p className="mt-2 text-sm">{c("No automatic quality flags were recorded. This does not guarantee complete data.")}</p>}<Link className="mt-3 inline-block py-2 font-semibold text-primary underline" to={`${base}?view=meaning`}>{c("What the figures mean")}</Link></div></section>;})()}
+  </>}
+ </main></Layout>;
+}

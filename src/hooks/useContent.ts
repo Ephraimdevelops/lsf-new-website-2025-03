@@ -99,7 +99,7 @@ export const useHeroSlides = () => {
 
 // Hook for Publications
 export const usePublications = (category?: string) => {
-  const publicationsData = useQuery(api.publications.get);
+  const publicationsData = useQuery(api.publications.get, {});
   const createMutation = useMutation(api.publications.create);
   const updateMutation = useMutation(api.publications.update);
   const deleteMutation = useMutation(api.publications.remove);
@@ -153,7 +153,7 @@ export const usePublications = (category?: string) => {
 
 // Hook for News
 export const useNews = (category?: string) => {
-  const newsData = useQuery(api.news.get);
+  const newsData = useQuery(api.news.get, {});
   const createMutation = useMutation(api.news.create);
   const updateMutation = useMutation(api.news.update);
   const deleteMutation = useMutation(api.news.remove);
@@ -309,7 +309,7 @@ export const useTestimonials = () => {
   const seedTestimonials = async () => {
     try {
       await seedMutation();
-      toast({ title: 'Success', description: 'Testimonials seeded successfully' });
+      toast({ title: 'Sample seeding disabled', description: 'Add verified testimonials and upload their images in the admin editor.' });
     } catch (err) {
       toast({ title: 'Error', description: 'Failed to seed testimonials', variant: 'destructive' });
       throw err;

@@ -1,0 +1,79 @@
+{
+  "startedAt": "2026-11-19T09:00:30.521Z",
+  "completedAt": "2026-11-19T09:00:39.898Z",
+  "mode": "synthetic_local_network_blocked",
+  "backendOrModelCalls": 0,
+  "sourceSha256": "d3a269fd7ea9b9e48fe7bfa530ed87e6f1ea94b8019ae0ba343d0b552a1ab103",
+  "results": [
+    {
+      "locale": "en",
+      "width": 320,
+      "logLabel": "Conversation with Haki Yangu AI",
+      "live": "polite",
+      "language": "en",
+      "questions": 2,
+      "overflow": false,
+      "unnamedVisibleButtons": 0,
+      "consentNamedAndDescribed": true,
+      "dialogLanguageCorrect": true,
+      "tabAndShiftTabContained": true,
+      "enterSends": true,
+      "typingRetainsComposerFocus": true,
+      "escapeCancelsClear": true
+    },
+    {
+      "locale": "sw",
+      "width": 375,
+      "logLabel": "Mazungumzo na Haki Yangu AI",
+      "live": "polite",
+      "language": "sw",
+      "questions": 2,
+      "overflow": false,
+      "unnamedVisibleButtons": 0,
+      "consentNamedAndDescribed": true,
+      "dialogLanguageCorrect": true,
+      "tabAndShiftTabContained": true,
+      "enterSends": true,
+      "typingRetainsComposerFocus": true,
+      "escapeCancelsClear": true
+    },
+    {
+      "locale": "en",
+      "width": 1024,
+      "logLabel": "Conversation with Haki Yangu AI",
+      "live": "polite",
+      "language": "en",
+      "questions": 2,
+      "overflow": false,
+      "unnamedVisibleButtons": 0,
+      "consentNamedAndDescribed": true,
+      "dialogLanguageCorrect": true,
+      "tabAndShiftTabContained": true,
+      "enterSends": true,
+      "typingRetainsComposerFocus": true,
+      "escapeCancelsClear": true
+    },
+    {
+      "locale": "sw",
+      "width": 1024,
+      "logLabel": "Mazungumzo na Haki Yangu AI",
+      "live": "polite",
+      "language": "sw",
+      "questions": 2,
+      "overflow": false,
+      "unnamedVisibleButtons": 0,
+      "consentNamedAndDescribed": true,
+      "dialogLanguageCorrect": true,
+      "tabAndShiftTabContained": true,
+      "enterSends": true,
+      "typingRetainsComposerFocus": true,
+      "escapeCancelsClear": true
+    }
+  ],
+  "escapeDeclinesConsentWithoutProcessing": true,
+  "limitations": [
+    "Mock replies do not establish real model language quality or hosted multi-turn behaviour.",
+    "Accessibility-tree/keyboard checks do not replace VoiceOver/TalkBack or representative-user acceptance.",
+    "No physical device or hosted website was tested."
+  ]
+}

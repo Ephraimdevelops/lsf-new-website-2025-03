@@ -1,8 +1,13 @@
+import { applicationFileProjection } from "./lib/privateFileDelivery";
 import { v } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
-import { requireAnyRole } from "./lib/auth";
+import { requireAnyRole, requireAuthenticatedUser } from "./lib/auth";
+import { issueManagedUpload, requireCleanOwnedUpload } from "./lib/managedUploads";
+import { enforceRateLimit } from "./lib/rateLimits";
+import { digestBytes } from "./lib/uploadPolicy";
 import {
     activateParalegalRoleForUser,
     markParalegalProfileJoined,
@@ -26,7 +31,8 @@ const MAX_SUBMISSIONS_PER_WINDOW = 3; // 3 submissions per hour
 // Helper: Check Rate Limit
 async function checkRateLimit(
     ctx: MutationCtx,
-    identifier: string
+    identifier: string,
+    maximum = MAX_SUBMISSIONS_PER_WINDOW,
 ): Promise<{ allowed: boolean; remaining: number; resetAt: number }> {
     const now = Date.now();
     const existing = await ctx.db
@@ -36,20 +42,20 @@ async function checkRateLimit(
 
     if (!existing) {
         await ctx.db.insert("rate_limits", { identifier, count: 1, windowStart: now });
-        return { allowed: true, remaining: MAX_SUBMISSIONS_PER_WINDOW - 1, resetAt: now + RATE_LIMIT_WINDOW };
+        return { allowed: true, remaining: maximum - 1, resetAt: now + RATE_LIMIT_WINDOW };
     }
 
-    if (now - existing.windowStart > RATE_LIMIT_WINDOW) {
+    if (now - existing.windowStart >= RATE_LIMIT_WINDOW) {
         await ctx.db.patch(existing._id, { count: 1, windowStart: now });
-        return { allowed: true, remaining: MAX_SUBMISSIONS_PER_WINDOW - 1, resetAt: now + RATE_LIMIT_WINDOW };
+        return { allowed: true, remaining: maximum - 1, resetAt: now + RATE_LIMIT_WINDOW };
     }
 
-    if (existing.count >= MAX_SUBMISSIONS_PER_WINDOW) {
+    if (existing.count >= maximum) {
         return { allowed: false, remaining: 0, resetAt: existing.windowStart + RATE_LIMIT_WINDOW };
     }
 
     await ctx.db.patch(existing._id, { count: existing.count + 1 });
-    return { allowed: true, remaining: MAX_SUBMISSIONS_PER_WINDOW - existing.count - 1, resetAt: existing.windowStart + RATE_LIMIT_WINDOW };
+    return { allowed: true, remaining: maximum - existing.count - 1, resetAt: existing.windowStart + RATE_LIMIT_WINDOW };
 }
 
 // Helper: Validate Honeypot
@@ -81,7 +87,8 @@ export const submitContact = mutation({
         }
 
         // 2. Rate Limit Check
-        const identifier = args.clientIdentifier || "anonymous_contact";
+        await enforceRateLimit(ctx, "public-contact:global", 100, 60 * 60 * 1000);
+        const identifier = await digestBytes(new TextEncoder().encode(normalizeEmail(args.email)));
         const rateCheck = await checkRateLimit(ctx, `contact:${identifier}`);
         if (!rateCheck.allowed) {
             throw new Error(`Rate limit exceeded. Try again in ${Math.ceil((rateCheck.resetAt - Date.now()) / 60000)} minutes.`);
@@ -195,11 +202,7 @@ export const submitWhistleblowerReport = mutation({
         // Honeypot check (redundant if using whistleblower.ts but good for safety)
         if (args.roleTitle && !validateHoneypot(args.roleTitle)) return { success: true, id: "rejected" };
 
-        const identifier = args.clientIdentifier || "anonymous_whistleblower";
-        const rateCheck = await checkRateLimit(ctx, `whistleblower:${identifier}`);
-        if (!rateCheck.allowed) {
-            throw new Error(`Rate limit exceeded. Try again in ${Math.ceil((rateCheck.resetAt - Date.now()) / 60000)} minutes.`);
-        }
+        await enforceRateLimit(ctx, "public-whistleblower:global", 60, 60 * 60 * 1000);
 
         const reportType = normalizeText(args.reportType, "Report type", 120);
         const description = normalizeText(args.description, "Description", 8000);
@@ -286,6 +289,11 @@ export const updateWhistleblowerReport = mutation({
 // PARALEGAL APPLICATIONS
 // ==========================================
 
+export const generateParalegalDocumentUploadUrl = mutation({ args: {}, handler: async (ctx) => {
+    const { user } = await requireAuthenticatedUser(ctx);
+    return await issueManagedUpload(ctx, user._id, "application");
+} });
+
 export const submitParalegalApplication = mutation({
     args: {
         fullName: v.string(),
@@ -300,11 +308,15 @@ export const submitParalegalApplication = mutation({
         languages: v.optional(v.array(v.string())),
         resumeUrl: v.optional(v.string()),
         idDocumentUrl: v.optional(v.string()),
+        resumeStorageId: v.optional(v.id("_storage")),
+        idDocumentStorageId: v.optional(v.id("_storage")),
+        certificateStorageId: v.optional(v.id("_storage")),
         // Security fields
         clientIdentifier: v.optional(v.string()),
         roleTitle: v.optional(v.string()), // Honeypot
     },
     handler: async (ctx, args) => {
+        const authenticated = await requireAuthenticatedUser(ctx);
         // 1. Honeypot Check
         if (!validateHoneypot(args.roleTitle)) {
             console.log("[SECURITY] Paralegal app honeypot triggered");
@@ -312,14 +324,14 @@ export const submitParalegalApplication = mutation({
         }
 
         // 2. Rate Limit Check
-        const identifier = args.clientIdentifier || "anonymous_paralegal";
-        const rateCheck = await checkRateLimit(ctx, `paralegal:${identifier}`);
+        const rateCheck = await checkRateLimit(ctx, `paralegal:${authenticated.user._id}`);
         if (!rateCheck.allowed) {
             throw new Error(`Rate limit exceeded. Try again in ${Math.ceil((rateCheck.resetAt - Date.now()) / 60000)} minutes.`);
         }
 
         const fullName = normalizeText(args.fullName, "Full name", 160);
         const email = normalizeEmail(args.email);
+        if (authenticated.identity.email?.toLowerCase() !== email) throw new Error("Application email must match the signed-in account.");
         const phone = normalizeText(args.phone, "Phone", 40);
         const region = normalizeText(args.region, "Region", 80);
         const district = normalizeText(args.district, "District", 80);
@@ -330,18 +342,28 @@ export const submitParalegalApplication = mutation({
         const languages = args.languages?.map((language) => normalizeText(language, "Language", 80));
         const resumeUrl = normalizeOptionalText(args.resumeUrl, "Resume URL", 1000);
         const idDocumentUrl = normalizeOptionalText(args.idDocumentUrl, "ID document URL", 1000);
+        if (resumeUrl || idDocumentUrl) throw new Error("Upload application documents through the secure upload form rather than external URLs.");
+        for (const storageId of [args.resumeStorageId, args.idDocumentStorageId, args.certificateStorageId].filter(Boolean)) {
+            await requireCleanOwnedUpload(ctx, storageId!, authenticated.user._id, "application");
+            const metadata = await ctx.db.system.get(storageId!);
+            if (!metadata || metadata.size <= 0 || metadata.size > 10 * 1024 * 1024) throw new Error("Application files must exist and be 10MB or smaller.");
+            const type = metadata.contentType?.toLowerCase() ?? "";
+            if (!["application/pdf", "image/jpeg", "image/png"].includes(type)) throw new Error("Application files must be PDF, JPEG or PNG documents.");
+        }
 
         // Check for duplicate applications
         const existing = await ctx.db
             .query("paralegal_applications")
-            .filter((q) => q.eq(q.field("email"), email))
-            .first();
+            .withIndex("by_email", (q) => q.eq("email", email))
+            .collect();
 
-        if (existing && existing.status === "pending") {
-            return { success: false, message: "An application with this email is already pending." };
+        const invitation = existing.find((application) => application.status === "pending" && Boolean(application.intakeOrigin));
+        if (existing.some((application) => application.status !== "rejected" && application._id !== invitation?._id)) {
+            return { success: false, message: "An application for this email already exists. Contact LSF if you need to update it." };
         }
+        if (invitation && (!args.idDocumentStorageId || !args.certificateStorageId)) throw new Error("Upload identity and paralegal credential evidence to complete the LSF invitation.");
 
-        const id = await ctx.db.insert("paralegal_applications", {
+        const applicationData = {
             fullName,
             email,
             phone,
@@ -354,9 +376,18 @@ export const submitParalegalApplication = mutation({
             languages,
             resumeUrl,
             idDocumentUrl,
+            resumeStorageId: args.resumeStorageId,
+            idDocumentStorageId: args.idDocumentStorageId,
+            certificateStorageId: args.certificateStorageId,
             submittedAt: Date.now(),
             status: "pending",
-        });
+            intakeOrigin: undefined,
+        } as const;
+        const id = invitation ? invitation._id : await ctx.db.insert("paralegal_applications", applicationData);
+        if (invitation) {
+            await ctx.db.patch(invitation._id, applicationData);
+            await ctx.db.insert("audit_logs", { action: "paralegal.invitation_completed", entityType: "paralegal_application", entityId: invitation._id, userId: authenticated.user._id, timestamp: Date.now() });
+        }
 
         // Send email notification to info@lsftz.org
         try {
@@ -400,7 +431,60 @@ export const listParalegalApplications = query({
             results = results.filter((app) => app.region === args.region);
         }
 
-        return results;
+        return await Promise.all(results.map(application => applicationFileProjection(ctx, application)));
+    },
+});
+
+// Mobile review lists receive only the fields needed to select a record.
+// Identity files and application narrative stay on the protected detail query.
+export const paralegalReviewQueue = query({
+    args: {},
+    handler: async (ctx) => {
+        await requireAnyRole(ctx, ["admin", "staff"]);
+        const [pending, underReview] = await Promise.all([
+            ctx.db.query("paralegal_applications").withIndex("by_status", (q) => q.eq("status", "pending")).collect(),
+            ctx.db.query("paralegal_applications").withIndex("by_status", (q) => q.eq("status", "under_review")).collect(),
+        ]);
+        return [...pending, ...underReview]
+            .sort((a, b) => a.submittedAt - b.submittedAt)
+            .map((application) => ({
+                _id: application._id,
+                fullName: application.fullName,
+                region: application.region,
+                district: application.district,
+                status: application.status,
+                intakeOrigin: application.intakeOrigin,
+                submittedAt: application.submittedAt,
+            }));
+    },
+});
+
+export const paralegalReviewQueuePage = query({
+    args: { status: v.union(v.literal("pending"), v.literal("under_review")), paginationOpts: paginationOptsValidator },
+    handler: async (ctx, args) => {
+        await requireAnyRole(ctx, ["admin", "staff"]);
+        const page = await ctx.db.query("paralegal_applications")
+            .withIndex("by_status", (q) => q.eq("status", args.status))
+            .order("asc").paginate(args.paginationOpts);
+        return { ...page, page: page.page.map((application) => ({
+            _id: application._id,
+            fullName: application.fullName,
+            region: application.region,
+            district: application.district,
+            status: application.status,
+            intakeOrigin: application.intakeOrigin,
+            submittedAt: application.submittedAt,
+        })) };
+    },
+});
+
+export const paralegalApplicationForReview = query({
+    args: { id: v.id("paralegal_applications") },
+    handler: async (ctx, args) => {
+        await requireAnyRole(ctx, ["admin", "staff"]);
+        const application = await ctx.db.get(args.id);
+        if (!application) return null;
+        return applicationFileProjection(ctx, application);
     },
 });
 
@@ -409,17 +493,30 @@ export const reviewParalegalApplication = mutation({
         id: v.id("paralegal_applications"),
         status: v.union(v.literal("pending"), v.literal("under_review"), v.literal("approved"), v.literal("rejected")),
         reviewNotes: v.optional(v.string()),
-        reviewedBy: v.optional(v.string()),
+        reviewedBy: v.optional(v.string()), // Accepted for older clients, never trusted.
     },
     handler: async (ctx, args) => {
         const { user } = await requireAnyRole(ctx, ["admin", "staff"]);
+        if (args.status === "approved") await requireAnyRole(ctx, ["admin"]);
         const application = await ctx.db.get(args.id);
         if (!application) throw new Error("Paralegal application not found");
-
+        if (user.email?.toLowerCase() === application.email.toLowerCase()) throw new Error("You cannot review your own paralegal application.");
+        if (args.status === application.status) return { success: true };
+        if (args.status === "pending") throw new Error("An application cannot return to pending after review begins.");
+        if (args.status === "under_review" && application.status !== "pending") throw new Error("Only pending applications can enter review.");
+        if (args.status === "under_review" && application.intakeOrigin) throw new Error("The applicant must complete the invitation and upload credentials before review can begin.");
+        if ((args.status === "approved" || args.status === "rejected") && (args.reviewNotes?.trim().length ?? 0) < 10) throw new Error("Record a decision reason of at least 10 characters.");
+        if ((args.status === "approved" || args.status === "rejected") && application.status !== "under_review") throw new Error("Start review before making a final decision.");
+        if (args.status === "approved" && !(application.idDocumentStorageId || application.idDocumentUrl)) throw new Error("Identity evidence is required before approval.");
+        if (args.status === "approved" && !application.certificateStorageId) throw new Error("Paralegal credential evidence is required before approval.");
+        if (["approved", "rejected"].includes(application.status) && application.status !== args.status) {
+            throw new Error("Final decisions require a separate supervised change process.");
+        }
         const now = Date.now();
-        const { id, ...updates } = args;
-        await ctx.db.patch(id, {
-            ...updates,
+        await ctx.db.patch(args.id, {
+            status: args.status,
+            reviewNotes: args.reviewNotes?.trim(),
+            reviewedBy: user._id,
             isVerified: args.status === "approved" ? true : application.isVerified,
             approvedAt: args.status === "approved" ? now : application.approvedAt,
             reviewedAt: now,
@@ -429,11 +526,19 @@ export const reviewParalegalApplication = mutation({
                 .query("users")
                 .withIndex("by_email", (q) => q.eq("email", application.email.toLowerCase()))
                 .first();
-            if (matchingUser) {
+            if (matchingUser && !matchingUser.isDeleted) {
                 await activateParalegalRoleForUser(ctx, { userId: matchingUser._id, grantedBy: user._id, now });
                 await markParalegalProfileJoined(ctx, application._id, now);
             }
         }
+        await ctx.db.insert("audit_logs", {
+            action: "paralegal.application_reviewed",
+            entityType: "paralegal_application",
+            entityId: args.id,
+            userId: user._id,
+            timestamp: now,
+            metadata: { previousStatus: application.status, status: args.status },
+        });
         return { success: true };
     },
 });

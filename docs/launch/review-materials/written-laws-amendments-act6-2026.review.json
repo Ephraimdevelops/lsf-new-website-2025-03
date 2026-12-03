@@ -1,0 +1,27 @@
+{
+  "preparedAt": "2026-11-19T13:16:11.274680+00:00",
+  "status": "downloaded_for_independent_review_not_uploaded_or_approved",
+  "title": "Written Laws (Miscellaneous Amendments) Act, 2026 (Act 6/2026)",
+  "sourceUrl": "https://oagmis.oag.go.tz/portal/acts/341/download",
+  "catalogueUrl": "https://oagmis.oag.go.tz/portal/acts/341",
+  "alternateOfficialCatalogue": "https://elibrary.osg.go.tz/items/ad66c960-f124-4eb9-9122-26cc82576af9",
+  "publisher": "Government Printer, Dodoma",
+  "language": "en",
+  "proposedSourceType": "legal_reference",
+  "jurisdiction": "requires part-by-part review; do not assume uniform application",
+  "publicationDateFromGazette": "2026-10-02",
+  "assentDateFromPdf": "2026-09-19",
+  "commencementDateReportedByCatalogue": "2026-10-02",
+  "commencementIndependentlyApproved": false,
+  "pages": 64,
+  "sha256": "84dd7460ff86c7c24958ade7a427532b20f220b33d4a9aace8026ed76323ae0a",
+  "priorityReconciliation": [
+    "Criminal Procedure Act Cap.20, section4 (Part VII)",
+    "Prisons Act Cap.58 (Part XIII)",
+    "Interpretation of Laws Act Cap.1, section85 (Part XI)",
+    "Other amended Acts require scope and dependent-guide review"
+  ],
+  "reviewerIdentity": null,
+  "backendWrites": 0,
+  "approvalsGranted": 0
+}

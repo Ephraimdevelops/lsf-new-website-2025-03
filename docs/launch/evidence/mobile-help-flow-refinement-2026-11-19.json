@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-11-19T14:14:12.083068+00:00",
+  "scope": "mobile source, development public directory endpoint and local verification",
+  "contracts": {
+    "passed": 1171,
+    "failed": 0,
+    "scannerListenerTestsRun": false
+  },
+  "nativeTypes": "passed",
+  "webTypes": "passed",
+  "backendTypes": "passed",
+  "webBuild": "passed; existing bundle-size warnings",
+  "security": "passed; 482 public functions classified",
+  "expoWebExport": "passed; not native device acceptance",
+  "actualBrowserObservation": "Expo Find Help rendered its clean entry form without listings; complete phone-viewport walkthrough not established",
+  "liveDirectoryEvidence": "mobile-public-paralegal-search-2026-11-19.json",
+  "productionChanged": false,
+  "storeReleasePerformed": false,
+  "providerActivationPerformed": false,
+  "streamingVoiceRecognitionImplemented": false,
+  "sourceSha256": {
+    "mobile/app/(tabs)/index.tsx": "ba811c2005deeda93381c0a6795868ea0190401a04d378e6391695c9d23be00c",
+    "mobile/app/find-services.tsx": "24969a892b8525e75fec1e79c69eff251d0124e9efb1912f3f7dad22d0968604",
+    "mobile/app/intake.tsx": "3422b1a3de05b2ba05db3a5d4da8c7ead1fcb64b814af3bbe4e93780baeee40f",
+    "mobile/src/intake/IntakeVoice.tsx": "25b201f7989990989d8620a713d0cb02a76ba64a148f9fcf73cda39bc97af137",
+    "mobile/src/intake/RequestDeliverySummary.tsx": "0a18ff48936a7071d28174f9c7914742e6cf9e24baa1d606112d711d3464ecf5",
+    "mobile/src/components/ParalegalSearchResults.tsx": "f592c6a5875b2b9e9a9c60cc7afc11b0835219e9d787997d79b2efca5f5c3505",
+    "shared/requestDeliveryCopy.ts": "4ea32f2525ba12642fb8bbc18f88181b9e1cd010161dd2cf5b5d2362833b0254",
+    "convex/paralegals.ts": "ca2b94af31a9876fb06c3b93006ff28217c5359a0e05026cb5bb346e4d8ccba3",
+    "convex/ops.ts": "649be2e14325fc8ebccf72d9a06936203dd85e40f39fd5f6fb0b5244ed1f05bc"
+  }
+}

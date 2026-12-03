@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "mode": "live_read_only",
+  "startedAt": "2026-11-19T13:14:56.614Z",
+  "completedAt": "2026-11-19T13:15:27.267Z",
+  "target": {
+    "type": "development",
+    "matchedConfiguration": true,
+    "urlSha256": "8593761e8dc00cf0faab17701f3c2b57f4290c2645ddf8859bd2ea9bfa2cc1d5"
+  },
+  "releaseReady": false,
+  "approvalsOrBackendWrites": 0,
+  "publicQueries": {
+    "guides": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:14:56.615Z",
+      "total": 11,
+      "categories": {
+        "Consumer problems and money": 2,
+        "Documents and public services": 8,
+        "Zanzibar-specific pathways": 1
+      },
+      "jurisdictions": {
+        "tanzania_mainland": 10,
+        "zanzibar": 1
+      }
+    },
+    "services": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:14:57.097Z",
+      "total": 1,
+      "byRegion": {
+        "Dar es Salaam": 1
+      },
+      "missingPhone": 0,
+      "missingCoordinates": 1,
+      "missingHours": 1,
+      "missingVerificationDate": 0,
+      "closedOrLimitedIntake": 1,
+      "fixtureAssessment": "not_independently_verified"
+    },
+    "paralegals": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:14:57.407Z",
+      "total": 0,
+      "byRegion": {},
+      "missingPhone": 0,
+      "missingCoordinates": 0,
+      "assignableProviders": null,
+      "fixtureAssessment": "not_independently_verified"
+    },
+    "references": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:14:57.690Z",
+      "returned": 48,
+      "resultLimitPerQuery": 8,
+      "totalPublished": 48,
+      "scopes": {
+        "preparation": 34,
+        "published_contact": 14
+      },
+      "exclusionTraversalComplete": true,
+      "queries": 7
+    }
+  },
+  "metadata": {
+    "documents": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:15:00.086Z",
+      "completedAt": "2026-11-19T13:15:05.544Z",
+      "paginationComplete": true,
+      "pages": 3,
+      "total": 143,
+      "approval": {
+        "approved": 11,
+        "pending": 118,
+        "unknown": 7,
+        "withdrawn": 7
+      },
+      "indexing": {
+        "ready": 136,
+        "unknown": 7
+      },
+      "jurisdictions": {
+        "national": 11,
+        "other": 111,
+        "tanzania_mainland": 11,
+        "unknown": 7,
+        "zanzibar": 3
+      },
+      "approvedWithFutureReview": 11,
+      "approvedReadyWithFutureReview": 11,
+      "missingMetadata": {
+        "publisher": 7,
+        "sourceUrl": 17,
+        "jurisdiction": 7,
+        "versionLabel": 7,
+        "reviewDueAt": 7
+      },
+      "sourceTypes": {
+        "legal_reference": 102,
+        "lsf_knowledge": 10,
+        "unknown": 31
+      },
+      "publicationStatuses": {
+        "draft": 2,
+        "published": 6,
+        "unknown": 135
+      },
+      "classifiedCurrentLegalEvidence": 0,
+      "currentPublishedLsfEvidence": 0,
+      "withoutIndexedPassages": 0,
+      "legalEligibility": "not_established_by_metadata",
+      "constitutionCandidates": [
+        {
+          "jurisdiction": "national",
+          "approval": "approved",
+          "indexing": "ready",
+          "reviewCurrent": true
+        },
+        {
+          "jurisdiction": "zanzibar",
+          "approval": "approved",
+          "indexing": "ready",
+          "reviewCurrent": true
+        },
+        {
+          "jurisdiction": "zanzibar",
+          "approval": "pending",
+          "indexing": "ready",
+          "reviewCurrent": true
+        }
+      ]
+    },
+    "legal_guides": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:15:05.545Z",
+      "completedAt": "2026-11-19T13:15:09.885Z",
+      "paginationComplete": true,
+      "pages": 3,
+      "total": 114,
+      "approvalStatuses": {
+        "approved": 11,
+        "pending": 97,
+        "rejected": 1,
+        "retired": 5
+      },
+      "withFutureReview": 114,
+      "approvedWithFutureReview": 11
+    },
+    "saada_research_pdfs": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:15:09.886Z",
+      "completedAt": "2026-11-19T13:15:14.588Z",
+      "paginationComplete": true,
+      "pages": 3,
+      "total": 137,
+      "archived": 7,
+      "linkedDocument": 134,
+      "unlinked": 3,
+      "linkedIndexing": {
+        "ready": 134,
+        "unknown": 3
+      },
+      "linkedApproval": {
+        "approved": 9,
+        "pending": 118,
+        "unknown": 3,
+        "withdrawn": 7
+      },
+      "ocrReview": {
+        "pending": 6,
+        "unknown": 131
+      }
+    },
+    "directory_research": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:15:14.588Z",
+      "completedAt": "2026-11-19T13:15:17.453Z",
+      "paginationComplete": true,
+      "pages": 2,
+      "total": 71,
+      "archived": 0,
+      "exactPublishedReferences": "use_public_exclusion_traversal",
+      "currentReferenceMetadataCount": 48
+    },
+    "providers": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:15:17.453Z",
+      "completedAt": "2026-11-19T13:15:18.880Z",
+      "paginationComplete": true,
+      "pages": 1,
+      "total": 0,
+      "statuses": {},
+      "reviewedCurrent": 0,
+      "missingValidScope": 0,
+      "missingOwnerAvailability": 0,
+      "affiliationNotReady": 0,
+      "noOfferCapacity": 0,
+      "offerableProfiles": 0,
+      "distinctOfferableProviders": 0,
+      "scope": "Some declared scope only; actual request fit, sharing consent and acceptance remain necessary."
+    },
+    "organizations": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:15:18.880Z",
+      "completedAt": "2026-11-19T13:15:20.384Z",
+      "paginationComplete": true,
+      "pages": 1,
+      "total": 3,
+      "verification": {
+        "verified": 3
+      },
+      "agreements": {
+        "active": 2,
+        "none": 1
+      },
+      "safeguardingReady": 2,
+      "missingAgreementVersion": 1,
+      "missingFocalContact": 3,
+      "metadataReady": 2,
+      "contactOwnership": "not_verified_by_metadata"
+    },
+    "professionals": {
+      "status": "observed",
+      "capturedAt": "2026-11-19T13:15:20.384Z",
+      "completedAt": "2026-11-19T13:15:21.923Z",
+      "paginationComplete": true,
+      "pages": 1,
+      "total": 2,
+      "latestApplications": 2,
+      "explicitFixtures": 1,
+      "possibleTestLabels": 1,
+      "applicationStatuses": {
+        "approved": 1,
+        "under_review": 1
+      },
+      "potentialNonTestApplications": 1,
+      "potentialReadyForScopeSetup": 0,
+      "missingAmongPotential": {
+        "hasIdEvidence": 1,
+        "hasCertificate": 1,
+        "hasReviewer": 0,
+        "verified": 1,
+        "onboardingComplete": 1,
+        "ethicsAccepted": 1,
+        "conductAccepted": 1,
+        "safeguardingCompleted": 1,
+        "unambiguousActiveAccount": 0
+      },
+      "missingRoutingProfileAmongPotential": 1,
+      "scope": "Non-test status is provisional; application location is not declared service coverage.",
+      "resources": {
+        "currentApprovedTrainingModules": 0,
+        "currentRequiredTrainingModules": 0,
+        "secureUploadConfigurationPresent": true,
+        "uploadRuntimeTested": false
+      }
+    }
+  },
+  "flags": {
+    "LSF_PUBLIC_PARALEGAL_DIRECTORY_ENABLED": "enabled",
+    "WEBSITE_AI_ENABLED": "disabled"
+  },
+  "externalPublishedDirectory": {
+    "status": "observed",
+    "capturedAt": "2026-11-19T13:15:27.265Z",
+    "scope": "fixed publisher adapter endpoint; contacts only",
+    "sourcePage": "https://lsftz.org/legal-help",
+    "stats": {
+      "published": 1443,
+      "invalid": 29,
+      "duplicates": 21,
+      "ambiguous": 82,
+      "usable": 1311
+    },
+    "regionCatalogue": "application_routing_constants",
+    "byRegion": {
+      "Arusha": 9,
+      "Dar es Salaam": 21,
+      "Dodoma": 55,
+      "Geita": 41,
+      "Iringa": 37,
+      "Kagera": 67,
+      "Katavi": 13,
+      "Kigoma": 38,
+      "Kilimanjaro": 63,
+      "Lindi": 40,
+      "Manyara": 24,
+      "Mara": 57,
+      "Mbeya": 27,
+      "Morogoro": 71,
+      "Mtwara": 26,
+      "Mwanza": 58,
+      "Njombe": 16,
+      "Pwani": 32,
+      "Rukwa": 28,
+      "Ruvuma": 22,
+      "Shinyanga": 136,
+      "Simiyu": 19,
+      "Singida": 43,
+      "Songwe": 47,
+      "Tabora": 51,
+      "Tanga": 72,
+      "Kaskazini Pemba": 37,
+      "Kaskazini Unguja": 11,
+      "Kusini Pemba": 44,
+      "Kusini Unguja": 21,
+      "Mjini Magharibi": 34
+    },
+    "regionsWithoutUsableContact": [],
+    "unknownRegionRows": 51,
+    "missingWard": 1311,
+    "platformVerificationOrAvailability": "not_established"
+  },
+  "limitations": [
+    "Paginated queries are separate observations, not an atomic database snapshot.",
+    "Public contacts do not establish verified assignable provider accounts, capacity or acceptance.",
+    "Metadata approval does not establish independent claim-level legal correctness.",
+    "Projection v2 distinguishes explicit source types and metadata-ready providers; absent legacy fields remain unknown. Public references are separately enumerated using exclusions.",
+    "No actual contact, real channel retrieval, provider acceptance or production activation is tested."
+  ]
+}

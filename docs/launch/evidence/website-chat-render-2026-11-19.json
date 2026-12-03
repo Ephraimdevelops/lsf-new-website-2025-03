@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-19",
+  "synthetic": true,
+  "browser": "Headless Chrome on macOS; exact emulated viewport via private debugging pipe",
+  "network": "Blocked; temporary browser profile; no live backend/model",
+  "compiler": "Application automatic JSX runtime",
+  "coverageLimit": "Programmatic clicks, focus containment and visual layout only; not hosted/native/real-user acceptance",
+  "scenarios": [
+    {
+      "scenario": "answer-sw-375",
+      "width": 375,
+      "scrollWidth": 375,
+      "dialogFocus": false,
+      "overflowControls": []
+    },
+    {
+      "scenario": "consent-en-320",
+      "width": 320,
+      "scrollWidth": 320,
+      "dialogFocus": true,
+      "overflowControls": []
+    },
+    {
+      "scenario": "clear-en-375",
+      "width": 375,
+      "scrollWidth": 375,
+      "dialogFocus": true,
+      "overflowControls": []
+    },
+    {
+      "scenario": "unavailable-en-375",
+      "width": 375,
+      "scrollWidth": 375,
+      "dialogFocus": false,
+      "overflowControls": []
+    },
+    {
+      "scenario": "answer-sw-320",
+      "width": 320,
+      "scrollWidth": 320,
+      "dialogFocus": false,
+      "overflowControls": []
+    },
+    {
+      "scenario": "answer-en-1024",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "dialogFocus": false,
+      "overflowControls": []
+    },
+    {
+      "scenario": "route-sw-375",
+      "width": 375,
+      "scrollWidth": 375,
+      "dialogFocus": false,
+      "overflowControls": []
+    },
+    {
+      "scenario": "route-en-1024",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "dialogFocus": false,
+      "overflowControls": []
+    }
+  ],
+  "screenshots": [
+    "website-chat-answer-sw-375-2026-11-19.png",
+    "website-chat-consent-en-320-2026-11-19.png",
+    "website-chat-clear-en-375-2026-11-19.png",
+    "website-chat-unavailable-en-375-2026-11-19.png",
+    "website-chat-answer-sw-320-2026-11-19.png",
+    "website-chat-answer-en-1024-2026-11-19.png",
+    "website-chat-route-sw-375-2026-11-19.png",
+    "website-chat-route-en-1024-2026-11-19.png"
+  ],
+  "sourceSha256": {
+    "src/components/shared/chatbot/LSFChatbot.tsx": "24593f97920f95471d5b9bad91c3525d9f8d73b77b0b63072e63e06d3aa5e040",
+    "src/components/shared/chatbot/LSFChatbotFullPage.tsx": "2a21de2895f134a410500a92acaf5f119b9df91b58279c3cfc21db58570c83a9",
+    "src/lib/websiteAi/client.ts": "12b498f9e83d8c6f4f1616a8b11a14cff118d9e5848fbfcb495374f5d98e5484",
+    "convex/websiteAi.ts": "860482a86cb0fc336b3ee7f6f36ffeb6c3f7f875f0ec7bdb5bcb4e8dbc5d068f",
+    "convex/websiteSessions.ts": "52640cc053041cc3c2c8efc6fc96649dd441cebdd7050cc3f6b87e367841b147",
+    "convex/ops.ts": "9962e1f710d22533790901db4d1e82b72508962a73f7aa15b1321585889a7f37",
+    "convex/chatbotProxy.ts": "6655288ba91364fdceafe9ecf92b19dd6bca7bd7bffd6ead47f87e0a86e1215a",
+    "convex/lib/websiteSession.ts": "7e2d3c0c8a88e1290b152aa93d31eb6d5cbdb81a11818a9479c58e5442838183",
+    "convex/lib/websiteBoundary.ts": "b0147df8fe9e3ddd558f0b569a9fdc2cd3d50b3060d09fa0bd8d39a65410063a",
+    "convex/lib/socialPublicTools.ts": "a4d7bc0af69a25931a909730717d444a596720f89db542ae63d7c5a14b018904",
+    "convex/lib/meteredAi.ts": "d26442e8d774eae3dfa87b2a260cee55a244276b8d837fedd27fdea1c821d674",
+    ".env.example": "b75da48277273025b871aa4c7f7e7666da0a52ef7db72a8629684a2a82f9c636"
+  },
+  "baselineHead": "0035bd9d3e9af85be8d26809bac1870a32065aae",
+  "uncommittedSource": true
+}

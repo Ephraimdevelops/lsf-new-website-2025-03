@@ -1,0 +1,2924 @@
+{
+  "checkedAt": "2026-11-19T13:09:58.793Z",
+  "scope": "development knowledge document identity and extraction only",
+  "records": [
+    {
+      "title": "NSSF-hosted fund complaint decision confirmation form",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/cba3106d-8d34-4579-8932-c360bf1d1761",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/cba3106d-8d34-4579-8932-c360bf1d1761",
+      "bytes": 79998,
+      "sha256": "abd52c8f8755e92d2efd530470d2927daf2aabdb30d8ff5c56c9c262300fce0a",
+      "status": "pdf_parsed",
+      "pages": 1,
+      "extractableCharacters": 2048,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Sheria ya Mahakama za Kadhi Nam8/2023: Swahili Gazette counterpart candidate",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/e115778c-e039-477f-ae2d-d6c1d31e490a",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/e115778c-e039-477f-ae2d-d6c1d31e490a",
+      "bytes": 295313,
+      "sha256": "07242761e340a30d805f39cf01a01f2d5cd216223b8dfa893993813a8e0feefe",
+      "status": "pdf_parsed",
+      "pages": 20,
+      "extractableCharacters": 32051,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Zanzibar Environmental Management Act3/2015 Gazette source",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/d32c6943-42e9-4e3b-884e-c7a9460f936f",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/d32c6943-42e9-4e3b-884e-c7a9460f936f",
+      "bytes": 391715,
+      "sha256": "e6a5eddd4d1c8183920e93e86574744d5b4a6eb4ee2fe6bd87c07cec88c09128",
+      "status": "pdf_parsed",
+      "pages": 48,
+      "extractableCharacters": 66706,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Local Customary Law Declaration No4 GN436: repository1967 versus cited1963",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/d0cd6a90-ceaa-405a-bf75-a3e2e65fb9f6",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/d0cd6a90-ceaa-405a-bf75-a3e2e65fb9f6",
+      "bytes": 240099,
+      "sha256": "e3a772e37849d2c65461c9243cd23b7756a651952bf79ff0b5167ed80cf582a6",
+      "status": "pdf_parsed",
+      "pages": 10,
+      "extractableCharacters": 24675,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Local Customary Law Declaration No2 GN303/1963",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/f3710701-0f0a-4c42-a54b-6b7ab69426ed",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/f3710701-0f0a-4c42-a54b-6b7ab69426ed",
+      "bytes": 187362,
+      "sha256": "c6c256f9dbcd5f6cc236d6c0423196399440109749bf1a2c51101af386227244",
+      "status": "pdf_parsed",
+      "pages": 3,
+      "extractableCharacters": 2846,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Zanzibar Persons with Disabilities Act8/2022, Gazette7067B",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/391f18ad-2921-4612-9eb0-ee133fb27e4d",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/391f18ad-2921-4612-9eb0-ee133fb27e4d",
+      "bytes": 298945,
+      "sha256": "b35131a332162e53e1c2f6ce73759c4edd5468be1a737c7121fb74dd99a4ea0f",
+      "status": "pdf_parsed",
+      "pages": 28,
+      "extractableCharacters": 32830,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Islamic Law Restatement Act",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/11a83439-9303-424d-930d-b8b4e7166a8e",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/11a83439-9303-424d-930d-b8b4e7166a8e",
+      "bytes": 520116,
+      "sha256": "c9a5f197f2cb213ed3bc78ceb85078d6c03d2603ba3bb18b3ed981fc83bcba73",
+      "status": "pdf_parsed",
+      "pages": 4,
+      "extractableCharacters": 2785,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Social Security Schemes Benefits Amendment Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/2b2cffa0-7654-4ca7-86ea-4931aa91ab44",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/2b2cffa0-7654-4ca7-86ea-4931aa91ab44",
+      "bytes": 231516,
+      "sha256": "5f3aa5a09da166e9b1de9d6570cb5cb4b66a6b76964900e38319f76e99284d2e",
+      "status": "pdf_parsed",
+      "pages": 8,
+      "extractableCharacters": 9730,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Social Security Schemes Benefits Amendment Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/cc3bb094-07a4-4551-8799-f92d85f27937",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/cc3bb094-07a4-4551-8799-f92d85f27937",
+      "bytes": 684547,
+      "sha256": "3e15eecd045a7cc3b95d7df368608bb9704a7f0b1cd11d05f3a4430da01b1baf",
+      "status": "pdf_parsed",
+      "pages": 4,
+      "extractableCharacters": 5299,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Social Security Schemes Benefits Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/fc900784-6850-4df3-92bd-777bd7cda76f",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/fc900784-6850-4df3-92bd-777bd7cda76f",
+      "bytes": 392618,
+      "sha256": "6d1341c6e626f38397b084250f5aad4533c204423b459c353c70288961720d00",
+      "status": "fetch_or_parse_failed",
+      "errorType": "ValueError"
+    },
+    {
+      "title": "Guidelines for Consumer Complaint Handling",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/fe2faad1-b458-4984-a27d-433e3ed8acaf",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/fe2faad1-b458-4984-a27d-433e3ed8acaf",
+      "bytes": 239896,
+      "sha256": "4c679a0beddfaa12931190e052a474e4da30fcb315eef1652aaaac5ec35f198e",
+      "status": "pdf_parsed",
+      "pages": 6,
+      "extractableCharacters": 8600,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Complaints Handling Guideline updated December2020",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/accbedee-afe7-4468-90ed-710b72b75042",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/accbedee-afe7-4468-90ed-710b72b75042",
+      "bytes": 112345,
+      "sha256": "bedd690627c2b55d4a2d493a75746c52ba111e80df5de6e0f942e6006e1ff3f6",
+      "status": "pdf_parsed",
+      "pages": 2,
+      "extractableCharacters": 2430,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Registered Legal Aid Provider Organisations public list",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/0ce43e8f-05cc-4e15-9ef8-503ff49cec2d",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/0ce43e8f-05cc-4e15-9ef8-503ff49cec2d",
+      "bytes": 68629,
+      "sha256": "b13c109b9a10341c0c30fd99f5762e2d53c5c39eac7f429e8ae8c19c2e80244d",
+      "status": "pdf_parsed",
+      "pages": 2,
+      "extractableCharacters": 2177,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Electronic and Postal Communications Consumer Protection Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7c2d86d8-af9e-4a92-910e-5b6bc84e8be0",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7c2d86d8-af9e-4a92-910e-5b6bc84e8be0",
+      "bytes": 147623,
+      "sha256": "b830aafdb0e74ff11cfa65a26312beb45ddd77f6361e7971bcf6a514f112061c",
+      "status": "pdf_parsed",
+      "pages": 14,
+      "extractableCharacters": 21799,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Zanzibar Children Court Rules Gazette reproduction",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/f9e866a6-0735-460a-8187-6865c194dcd9",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/f9e866a6-0735-460a-8187-6865c194dcd9",
+      "bytes": 778797,
+      "sha256": "d1b1a81a71f6033bf2ce7ca17047da92ffbee831ad1bf39fbbb2d1318b820304",
+      "status": "pdf_parsed",
+      "pages": 144,
+      "extractableCharacters": 213407,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Workers Compensation Amendment Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/74da7abc-5ace-4e80-80dd-c5266878c3aa",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/74da7abc-5ace-4e80-80dd-c5266878c3aa",
+      "bytes": 217366,
+      "sha256": "85863161e0197bff7613d486a6e14bae8d2de3b80b5e8564d8b16f5252887b5c",
+      "status": "pdf_parsed",
+      "pages": 12,
+      "extractableCharacters": 17763,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Workers Compensation Regulations repository consolidated candidate",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/413a4cc4-3c93-4b47-b067-6c39a010a3ef",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/413a4cc4-3c93-4b47-b067-6c39a010a3ef",
+      "bytes": 413700,
+      "sha256": "0000f4b9d011293181262b75a66bc43bf9b338e31a0ed43f111fece5ec111ecb",
+      "status": "pdf_parsed",
+      "pages": 26,
+      "extractableCharacters": 79115,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Workers Compensation Regulations original Gazette",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/65a40f1c-b089-4157-a6e6-06923fb61dbc",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/65a40f1c-b089-4157-a6e6-06923fb61dbc",
+      "bytes": 692998,
+      "sha256": "e0571eafabf55e10958733155c33567cb00456b919aec6c83988bcee82aa6c8d",
+      "status": "pdf_parsed",
+      "pages": 59,
+      "extractableCharacters": 99814,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "District Land and Housing Tribunal Regulations original Gazette",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/2e31baae-bc7e-4e33-bc2d-9ea32a78a33a",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/2e31baae-bc7e-4e33-bc2d-9ea32a78a33a",
+      "bytes": 795181,
+      "sha256": "5c89f0744e2c60fed7cd67285c6496aebdb54b534ea3744c750561ec29a639e1",
+      "status": "pdf_parsed",
+      "pages": 28,
+      "extractableCharacters": 46757,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Children Act Gazette",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/708548c9-06d5-4aa3-abe6-777e0eec8909",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/708548c9-06d5-4aa3-abe6-777e0eec8909",
+      "bytes": 1050347,
+      "sha256": "2997c5168406851282abf2e3d75086f10192c613ab283c9e23c94e54c7ab6fce",
+      "status": "pdf_parsed",
+      "pages": 112,
+      "extractableCharacters": 169282,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Abuse of Dominant Position Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/9698dc2a-0e43-4dc7-af2a-60f62f1a136d",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/9698dc2a-0e43-4dc7-af2a-60f62f1a136d",
+      "bytes": 349348,
+      "sha256": "0499c16902df2711af4285e557ccb95eac0f8a78035dfcb59884d465056b07b8",
+      "status": "pdf_parsed",
+      "pages": 9,
+      "extractableCharacters": 14413,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Standard Form Consumer Contracts Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/65a7ef36-f8f9-464b-ad51-fa96250a211c",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/65a7ef36-f8f9-464b-ad51-fa96250a211c",
+      "bytes": 506990,
+      "sha256": "677b00d839b6dbbf1efe9fd6e8ebec5ade9aaff4bf7fee455e250d9e2fae9a3b",
+      "status": "pdf_parsed",
+      "pages": 36,
+      "extractableCharacters": 68031,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Fair Competition Amendment Act",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/6a9d4ab1-3f17-4faf-a58a-5bfea03e862a",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/6a9d4ab1-3f17-4faf-a58a-5bfea03e862a",
+      "bytes": 391097,
+      "sha256": "af1f70230914d2960f5b936e26ec2d705eb35c3cbdbd0b40e0101e6c15293efd",
+      "status": "pdf_parsed",
+      "pages": 12,
+      "extractableCharacters": 22391,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Fair Competition Tribunal Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/30d15ead-9b6d-41c3-a5c5-ceb3398a8fed",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/30d15ead-9b6d-41c3-a5c5-ceb3398a8fed",
+      "bytes": 2773767,
+      "sha256": "9b02d3993e89f49365f540c8f3043f43921afb000e93d58affcc6e2fea125421",
+      "status": "pdf_parsed",
+      "pages": 30,
+      "extractableCharacters": 37846,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Consumer Complaint Handling Procedure",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/8623d1a3-efdd-46a9-b0dc-f9d6f6fdcd4b",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/8623d1a3-efdd-46a9-b0dc-f9d6f6fdcd4b",
+      "bytes": 1908818,
+      "sha256": "33412744fb0cac260b751bd6f3d598589fefdde836803c1abe38be49ef973378",
+      "status": "pdf_parsed",
+      "pages": 26,
+      "extractableCharacters": 33707,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Labour Court Rules readable counterpart",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/5a47fc77-ae1e-43f0-991a-5b6ec348daf6",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/5a47fc77-ae1e-43f0-991a-5b6ec348daf6",
+      "bytes": 935016,
+      "sha256": "39b7993d833203c2d09e8704f1449b14adc6b45754b8d77268b951467c8bf4c2",
+      "status": "pdf_parsed",
+      "pages": 39,
+      "extractableCharacters": 163701,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Employment General Regulations Gazette counterpart",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/27e12343-2d14-44a2-9df2-e06b82e3af4a",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/27e12343-2d14-44a2-9df2-e06b82e3af4a",
+      "bytes": 917982,
+      "sha256": "c01776c927adead4393474d4889e3376158b69b23f95ee2e9bf74c6a8dbc55d5",
+      "status": "pdf_parsed",
+      "pages": 72,
+      "extractableCharacters": 97804,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Employment Act Gazette counterpart",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/1fc9e7f0-8cca-4129-939c-37a7c62cbdf7",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/1fc9e7f0-8cca-4129-939c-37a7c62cbdf7",
+      "bytes": 548061,
+      "sha256": "8d57076a9c177c08d41cb07771ed532a256ac4f5f432bd8030e74fd4144b0041",
+      "status": "pdf_parsed",
+      "pages": 108,
+      "extractableCharacters": 159140,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Labour Relations Act Gazette",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/1b0fdb32-25af-469a-b060-a1906ef0d316",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/1b0fdb32-25af-469a-b060-a1906ef0d316",
+      "bytes": 493501,
+      "sha256": "6a7a96f583c7d8136e2132c0c032e5780f68f654f543f67d27ade508058db9e5",
+      "status": "pdf_parsed",
+      "pages": 68,
+      "extractableCharacters": 105362,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Penal Act Gazette",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/f1a83719-c810-40a9-bcdc-f5c2a15c334a",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/f1a83719-c810-40a9-bcdc-f5c2a15c334a",
+      "bytes": 849476,
+      "sha256": "9709c1cc810d417047705f6ce26c594376cab044f592d7634c9b81990e2274b3",
+      "status": "pdf_parsed",
+      "pages": 176,
+      "extractableCharacters": 297175,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Criminal Procedure amendment Gazette",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/82a1438a-eb0f-4b0e-b02b-1a3f5ec1d2be",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/82a1438a-eb0f-4b0e-b02b-1a3f5ec1d2be",
+      "bytes": 208435,
+      "sha256": "441ad73466ba45ebc1406d6bcac5dd7934c0f393500e5a920831cc9d83e3fa55",
+      "status": "pdf_parsed",
+      "pages": 12,
+      "extractableCharacters": 10717,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Criminal Procedure Act Gazette",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/0a286c4e-8942-4d2e-9e32-6f15a278fbb8",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/0a286c4e-8942-4d2e-9e32-6f15a278fbb8",
+      "bytes": 1388028,
+      "sha256": "04cf988baae4f3f9fe745af5098de4e54577aae17387bd7bd94a7e59851ee35c",
+      "status": "pdf_parsed",
+      "pages": 237,
+      "extractableCharacters": 391677,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Kadhis Court Rules of Procedure Gazette",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/2ff81f56-8636-4610-be6e-3f9ae71b2d82",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/2ff81f56-8636-4610-be6e-3f9ae71b2d82",
+      "bytes": 519725,
+      "sha256": "bbaf260133454d9c815fba35cd3077979d18aba6d81e1c83ddbfe2dc9108e49d",
+      "status": "pdf_parsed",
+      "pages": 64,
+      "extractableCharacters": 100585,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Kadhi\u2019s Courts Act 2023, published February 2024",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/69781ce3-23f5-4d73-966d-56b421c1fe72",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/69781ce3-23f5-4d73-966d-56b421c1fe72",
+      "bytes": 251471,
+      "sha256": "a38044f94dab972b70ff615cb9ac8b6fab8b89ef648cd616c15301b2477001c4",
+      "status": "pdf_parsed",
+      "pages": 24,
+      "extractableCharacters": 30088,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE LEGAL SECTOR LAWS (MISCELLANEOUS AMENDMENTS) ACT NO. 11 OF 2023",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/40c1089b-1388-41e8-9094-ebbd0c0c1397",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/40c1089b-1388-41e8-9094-ebbd0c0c1397",
+      "bytes": 518396,
+      "sha256": "6ecfc75650da91624f467ca7cc0885be4ecb10f09fc96a5c10b8bc204127d3cc",
+      "status": "pdf_parsed",
+      "pages": 32,
+      "extractableCharacters": 45428,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE LEGAL AID ACT, CHAPTER 21",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/f891045c-971e-4f9a-8e62-e526f44e482c",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/f891045c-971e-4f9a-8e62-e526f44e482c",
+      "bytes": 426193,
+      "sha256": "c542a3d7629541686b972ff6ced6de0c2d58e4680200c53bd2a9286d7d5bee42",
+      "status": "pdf_parsed",
+      "pages": 29,
+      "extractableCharacters": 47927,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT,  2024",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/c5718eb0-924e-49dd-aad0-0775b4df2964",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/c5718eb0-924e-49dd-aad0-0775b4df2964",
+      "bytes": 481463,
+      "sha256": "9532617fdbd294349b25ec90177f563f7ef5babb32897838e42a51fb9d4bca4d",
+      "status": "pdf_parsed",
+      "pages": 16,
+      "extractableCharacters": 21505,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": true,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT NO. 2, 2025",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/0c25e07c-c3ea-4cea-b7a9-1ac82909b045",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/0c25e07c-c3ea-4cea-b7a9-1ac82909b045",
+      "bytes": 173901,
+      "sha256": "b92496b514b272665e7d9d0d738a973c7c3d868c282b4ee51f2c229b0aa56d46",
+      "status": "pdf_parsed",
+      "pages": 14,
+      "extractableCharacters": 17388,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT, NO. 1 OF  2025",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/3dd2e811-734a-4443-8cd1-b482b5f03164",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/3dd2e811-734a-4443-8cd1-b482b5f03164",
+      "bytes": 295174,
+      "sha256": "d279f62abda5a2ecd77be54778144d74b46adaafe55291c1624b6f8e26f53f90",
+      "status": "pdf_parsed",
+      "pages": 20,
+      "extractableCharacters": 24419,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE CIVIL PROCEDURE CODE (APPROVED FORMS) (AMENDMENT) NOTICE, 2022 G.N 355 OF 2022",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/942d6c03-63dc-491e-acb8-4fa516332c34",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/942d6c03-63dc-491e-acb8-4fa516332c34",
+      "bytes": 535086,
+      "sha256": "b0b0a0cce7b9b35c4df451c15c655945054d9bf77f9a095905f5404ef1e676c0",
+      "status": "pdf_parsed",
+      "pages": 6,
+      "extractableCharacters": 6299,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE COMMISSION FOR HUMAN RIGHTS AND GOOD GOVERNANCE ACT, CHAPTER 391 R.E 2023",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/3b9dc826-5593-40c6-aeee-8783d2144af6",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/3b9dc826-5593-40c6-aeee-8783d2144af6",
+      "bytes": 679798,
+      "sha256": "ef8d5791fec7ad5f769b8b065efa131f5ad4e3a8d538b0ccefc1a177cbe27362",
+      "status": "pdf_parsed",
+      "pages": 30,
+      "extractableCharacters": 52242,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE JUDICATURE AND APPLICATION OF LAWS ACT, CHAPTER 358 R.E. 2023",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/17b4a75f-e550-457e-b810-a8eedb1bf67b",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/17b4a75f-e550-457e-b810-a8eedb1bf67b",
+      "bytes": 572043,
+      "sha256": "e5a0335df213b1937e2d14670c1c066e01073ede9127499a0660850ad70769bd",
+      "status": "pdf_parsed",
+      "pages": 14,
+      "extractableCharacters": 21898,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE PUBLIC SERVICE SOCIAL SECURITY FUND ACT, CHAPTER 371 (R.E 2023 A.S. 2025)",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/0f9f8cb1-d8ca-4d31-af8a-afc762b8490e",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/0f9f8cb1-d8ca-4d31-af8a-afc762b8490e",
+      "bytes": 535618,
+      "sha256": "b5c92ea1a2663edf5b2f5b777be840710804f2085f06078cf9ad3d96f84ba447",
+      "status": "pdf_parsed",
+      "pages": 47,
+      "extractableCharacters": 85115,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE NATIONAL SOCIAL SECURITY FUND ACT, CHAPTER 50 R.E. 2023.",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/3ad61164-d883-4ef3-9e8e-7ba89c5ade68",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/3ad61164-d883-4ef3-9e8e-7ba89c5ade68",
+      "bytes": 773203,
+      "sha256": "2a820e67ed109cd360595ab9c732b7006e94027e16e5a0d4b751ff5e197bec98",
+      "status": "pdf_parsed",
+      "pages": 50,
+      "extractableCharacters": 92853,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "CODE OF CONDUCT AND PRACTICE FOR RECONCILIATORS, NEGOTIATORS, MEDIATORS AND ARBITRATORS REGULATIONS, GN NO. 148  OF 2021",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/6b3356ed-a865-499f-b5e7-1abd897b9b95",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/6b3356ed-a865-499f-b5e7-1abd897b9b95",
+      "bytes": 925331,
+      "sha256": "26aa1004b9bf42067aff1dd60fcc2d30fc1725b7d09d66fee5a36edfe3bd9f71",
+      "status": "pdf_parsed",
+      "pages": 14,
+      "extractableCharacters": 29384,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "RECONCILIATION, NEGOTIATION, MEDIATION AND ARBITRATION (PRACTITIONERS ACCREDITATION) REGULATIONS, 2021. G.N 147 OF 2021.",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/2245aac0-e419-4415-8539-ed5fec6f3f62",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/2245aac0-e419-4415-8539-ed5fec6f3f62",
+      "bytes": 1227471,
+      "sha256": "add4122ebd44795f916f359a04e76e86002cdfdc75db7db99c3f0f007a88f625",
+      "status": "pdf_parsed",
+      "pages": 20,
+      "extractableCharacters": 37562,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE ARBITRATION (RULES OF PROCEDURE) REGULATIONS,  GN NO 146 OF 2021",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/c896ce5d-7855-4dee-85d0-01fe63600777",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/c896ce5d-7855-4dee-85d0-01fe63600777",
+      "bytes": 2262748,
+      "sha256": "8aa7aef85ee063084a71423cc54b194d05be901323bc0c1d4e1ab541887edd15",
+      "status": "pdf_parsed",
+      "pages": 49,
+      "extractableCharacters": 93112,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE ARBITRATION ACT, CHAPTER 15, R.E 2023",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/19420725-0543-43a0-b9f6-1f25c2075bad",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/19420725-0543-43a0-b9f6-1f25c2075bad",
+      "bytes": 814537,
+      "sha256": "e7d8263559a3d6ed2cd53e93c89b594765925c0f368445ce29ad70b4c2040157",
+      "status": "pdf_parsed",
+      "pages": 62,
+      "extractableCharacters": 111376,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE WHISTLEBLOWER AND  WITNESS PROTECTION ACT, CHAPTER 446, R.E. 2023",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/5dca2942-3b81-4576-8b6a-a9cfededae47",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/5dca2942-3b81-4576-8b6a-a9cfededae47",
+      "bytes": 550518,
+      "sha256": "e7523e2b5d1bd812da96e1a4bc97c6913406418257ae833572a7cf6a8c618fd4",
+      "status": "pdf_parsed",
+      "pages": 10,
+      "extractableCharacters": 14875,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE LAW REFORM (FATAL ACCIDENTS AND MISCELLANEOUS PROVISIONS) (JUDICIAL REVIEW PROCEDURE AND FEES) RULES, GN NO. 324 OF 2014",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/b9178350-4921-4bfb-8d6f-0a8e70b92369",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/b9178350-4921-4bfb-8d6f-0a8e70b92369",
+      "bytes": 4261771,
+      "sha256": "67c4a947fd71d8a4c1f06316d8133d3a745014563a08fbad75a714763f635db6",
+      "status": "pdf_parsed",
+      "pages": 9,
+      "extractableCharacters": 11369,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE TANZANIA COURT OF APPEAL (AMENDMENT) RULES, GN 188 OF 2024",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/1479f1be-3bf4-45de-943d-542d1a5bb31e",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/1479f1be-3bf4-45de-943d-542d1a5bb31e",
+      "bytes": 444281,
+      "sha256": "aad85aea8b6ab059f2c1746fe2139c8ac91d9246e3646e21b79235f25a3521e0",
+      "status": "pdf_parsed",
+      "pages": 23,
+      "extractableCharacters": 29489,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (GENERAL) REGULATIONS, GN NO. 45 OF 2017",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/8e8883bc-c499-4590-898e-7e49e23cf270",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/8e8883bc-c499-4590-898e-7e49e23cf270",
+      "bytes": 369876,
+      "sha256": "fb8ec43376e8d4619a5735e72effdda221384195d5bfdfb034dcae3a17be204a",
+      "status": "pdf_parsed",
+      "pages": 17,
+      "extractableCharacters": 22291,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Tanzania Court of Appeal Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/853d432c-fbe2-42bd-87a5-bef45eaa9fbe",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/853d432c-fbe2-42bd-87a5-bef45eaa9fbe",
+      "bytes": 284860,
+      "sha256": "d1235b521afea1dfd117b8aadf38b777044017c9e64660ff7ddeac9e1d1094aa",
+      "status": "pdf_parsed",
+      "pages": 103,
+      "extractableCharacters": 194689,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "TCRA Complaints Committee Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/19e45b62-1d03-47dd-94c7-bea9f123fa83",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/19e45b62-1d03-47dd-94c7-bea9f123fa83",
+      "bytes": 156747,
+      "sha256": "ad57ac61ee21de25c82ba3a66c9ff37dee37ff2dddde9ed4d9ad4ab1f864193b",
+      "status": "pdf_parsed",
+      "pages": 11,
+      "extractableCharacters": 16914,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "EWURA Consumer Complaints Settlement Procedure Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/70327533-5909-47be-bec7-aa682a108e36",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/70327533-5909-47be-bec7-aa682a108e36",
+      "bytes": 543540,
+      "sha256": "b21a141babc91b390c931f6f8817076432957b69a7956aa3621597c43ae253fd",
+      "status": "pdf_parsed",
+      "pages": 44,
+      "extractableCharacters": 66878,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Kanuni za Ada za Tume ya Usuluhishi na Uamuzi za Mwaka2025",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/08351183-4636-47e5-9ecb-6f8eb0fffe9c",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/08351183-4636-47e5-9ecb-6f8eb0fffe9c",
+      "bytes": 201495,
+      "sha256": "1f06a9f5bbb54697876b1ce16406d5ba0d0697413b0c0083ff565f8360037e69",
+      "status": "pdf_parsed",
+      "pages": 4,
+      "extractableCharacters": 3662,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Environmental Management Amendment Act",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/ec9ab4ab-d30b-47cb-b091-d94a7f071bce",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/ec9ab4ab-d30b-47cb-b091-d94a7f071bce",
+      "bytes": 210481,
+      "sha256": "924baaed560cb0b3577ac52b2ee704d40f547bd52e0b529b5a506caaaad89f00",
+      "status": "pdf_parsed",
+      "pages": 14,
+      "extractableCharacters": 22802,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": true,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Environmental Management Act, Cap. 191",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7bb1fe61-a896-4fc2-a99b-b4e45feca0ff",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7bb1fe61-a896-4fc2-a99b-b4e45feca0ff",
+      "bytes": 1267357,
+      "sha256": "12a73786a078b645e593b9a3734d4bd0b99321b12e2001b7c9b29bb9ab8c1ff8",
+      "status": "pdf_parsed",
+      "pages": 142,
+      "extractableCharacters": 278777,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "HIV and AIDS Prevention and Control Act, Cap. 431",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/50e3069c-1b01-49d2-9ffd-5b1b8325ad4a",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/50e3069c-1b01-49d2-9ffd-5b1b8325ad4a",
+      "bytes": 655687,
+      "sha256": "50177c64c906f2e707528cb994bf7073a6b96a6514e7e457242118f5eb4d7d25",
+      "status": "pdf_parsed",
+      "pages": 30,
+      "extractableCharacters": 53291,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Immigration Act, Cap. 54",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/ffb401f6-1c87-4c03-9a84-440e30541367",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/ffb401f6-1c87-4c03-9a84-440e30541367",
+      "bytes": 717284,
+      "sha256": "7f60d80ac9e8e199f0dc26b0372d1087f16a7cd87404d465277ecb6b372bf39f",
+      "status": "pdf_parsed",
+      "pages": 42,
+      "extractableCharacters": 74578,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Land Acquisition Act, Cap. 118",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/581b29bc-8ad9-4c6e-8b19-3a56e38f27dd",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/581b29bc-8ad9-4c6e-8b19-3a56e38f27dd",
+      "bytes": 628923,
+      "sha256": "a7cef935eb70c42897019669e8944d93a92bef5be24c96869d58fa449f84935b",
+      "status": "pdf_parsed",
+      "pages": 24,
+      "extractableCharacters": 48531,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Prevention and Combating of Corruption Act, Cap. 329",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/cded4033-b6ac-4c40-916b-231401e877d2",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/cded4033-b6ac-4c40-916b-231401e877d2",
+      "bytes": 695661,
+      "sha256": "2150d0cc3ad7af1944a347116f0819be07b8c888555dfee978d918e57b54ea0f",
+      "status": "pdf_parsed",
+      "pages": 38,
+      "extractableCharacters": 71274,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Refugees Act, Cap. 37",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/f9c6efdb-7f6b-4930-9ffd-46d803be6c64",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/f9c6efdb-7f6b-4930-9ffd-46d803be6c64",
+      "bytes": 671856,
+      "sha256": "25f96ad86ba683c1debbcad3662650a5732ce5ea259eb48a600e58f033dd72f8",
+      "status": "pdf_parsed",
+      "pages": 32,
+      "extractableCharacters": 61511,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Workers Compensation Act, Cap. 263",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/5bf8314a-c06d-4d4e-99fa-3f35f7e05684",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/5bf8314a-c06d-4d4e-99fa-3f35f7e05684",
+      "bytes": 869007,
+      "sha256": "8a7528905a06d1f1dac7744d46f9f9d2e65780561b343b398a54b217e035cb70",
+      "status": "pdf_parsed",
+      "pages": 68,
+      "extractableCharacters": 131705,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Fair Competition Commission Procedure Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/a07e2abd-6634-4f5e-987b-d1f0b81a3249",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/a07e2abd-6634-4f5e-987b-d1f0b81a3249",
+      "bytes": 749789,
+      "sha256": "a378de8a324f9324fa8efe5c914fc39d7bb126931823238f4cd633f0a675dea7",
+      "status": "pdf_parsed",
+      "pages": 95,
+      "extractableCharacters": 190246,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Electronic Case Management System external user guide",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7c5e6eab-f93b-4acb-8042-ff959e5a720d",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7c5e6eab-f93b-4acb-8042-ff959e5a720d",
+      "bytes": 2427606,
+      "sha256": "5354d4562501788b9ee6ba9670212e581bf03a383a7a4ae5b4f3c472edd34065",
+      "status": "pdf_parsed",
+      "pages": 45,
+      "extractableCharacters": 40443,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Electronic Filing Rules, 2018",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/867cb433-5eb7-469a-a172-f1e8c64857d1",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/867cb433-5eb7-469a-a172-f1e8c64857d1",
+      "bytes": 608414,
+      "sha256": "0b233b534323c25050bab3db4fe88fd4c4f34b659cd6b53bbca445b15487b3ab",
+      "status": "pdf_parsed",
+      "pages": 26,
+      "extractableCharacters": 39235,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Primary Courts (Administration of Estates) Amendment Rules, 2025",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7645fad3-0c4b-40d2-b0a5-77ae00cebcc5",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7645fad3-0c4b-40d2-b0a5-77ae00cebcc5",
+      "bytes": 473666,
+      "sha256": "b23b294a09a6e62b01406f97f63d63e3750d02151b825aa2e15291cd707b7132",
+      "status": "pdf_parsed",
+      "pages": 20,
+      "extractableCharacters": 26307,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Probate (Amendment) Rules, 2025",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/3707c423-30d8-4be7-b674-5cf4215dce87",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/3707c423-30d8-4be7-b674-5cf4215dce87",
+      "bytes": 523478,
+      "sha256": "536289083edba503f553c9393eb96897211dc4104e34e3ccb4b0176f104a7501",
+      "status": "pdf_parsed",
+      "pages": 29,
+      "extractableCharacters": 43287,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Personal Data Protection Personal Data Collection and Processing Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/8ecd7860-a4a2-4179-8ac2-61bbc01d3c6f",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/8ecd7860-a4a2-4179-8ac2-61bbc01d3c6f",
+      "bytes": 260425,
+      "sha256": "f9adfdb2b956c8c9b4c6e4c10aecf8aa8a87909480b6f3c724b6d1a3b454a0aa",
+      "status": "pdf_parsed",
+      "pages": 38,
+      "extractableCharacters": 54331,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Bank of Tanzania Financial Consumer Protection Amendment Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/a2ab7be3-b032-4038-ba05-477c164b22b9",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/a2ab7be3-b032-4038-ba05-477c164b22b9",
+      "bytes": 325749,
+      "sha256": "4f4871240e6573ce02b8d5cf1e2fa5f6090fd9bad286aa3dec8cf531b8e9547f",
+      "status": "pdf_parsed",
+      "pages": 15,
+      "extractableCharacters": 22870,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Tanzania Court of Appeal Amendment Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/c923df4c-54b2-4766-a762-d58b0deb8d12",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/c923df4c-54b2-4766-a762-d58b0deb8d12",
+      "bytes": 150697,
+      "sha256": "ab265b26887fa2615a4b6d7e79f5793ac7cc5335b600413b36af5651b7553147",
+      "status": "pdf_parsed",
+      "pages": 1,
+      "extractableCharacters": 875,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Probate Rules consolidated mirror",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/04510805-8721-4210-b794-7c7c433619b8",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/04510805-8721-4210-b794-7c7c433619b8",
+      "bytes": 989849,
+      "sha256": "3bc2bbeabc824a9d05deb289d5a1d18df2e1003fc59f572ac0e36a041c928df2",
+      "status": "pdf_parsed",
+      "pages": 45,
+      "extractableCharacters": 166761,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Labour Institutions Act, Cap. 300",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/865d1252-60e9-4497-8e9a-75386d97978e",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/865d1252-60e9-4497-8e9a-75386d97978e",
+      "bytes": 724788,
+      "sha256": "6c687a5f225cb99110df6abe28a22f7cc1a33bc115ee760ccd9c7ece93dd5593",
+      "status": "pdf_parsed",
+      "pages": 44,
+      "extractableCharacters": 77435,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Criminal Procedure Act annual supplement",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7ef9925f-3286-4309-a7c8-b13bc310d705",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7ef9925f-3286-4309-a7c8-b13bc310d705",
+      "bytes": 1899008,
+      "sha256": "3215c18e37ceee7c55be5eb9961f941b93d82f88a8dccdd22de63c64d038d2e5",
+      "status": "pdf_parsed",
+      "pages": 264,
+      "extractableCharacters": 506901,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Births and Deaths Registration Act, Cap. 108",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/30e77b62-ae83-4dda-b808-414d904fcbde",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/30e77b62-ae83-4dda-b808-414d904fcbde",
+      "bytes": 591272,
+      "sha256": "818dd7883b3c3dc37d9d170c6351722b0f85eb9367cdb3e5e8c45ee635a9852e",
+      "status": "pdf_parsed",
+      "pages": 16,
+      "extractableCharacters": 30084,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Zanzibar Employment Act",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/2d46eae2-78fb-4058-be51-8b898ceabe75",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/2d46eae2-78fb-4058-be51-8b898ceabe75",
+      "bytes": 11073655,
+      "sha256": "a18daef05e4165099d925a0cfc3c23f349af0bfe79aa08f4d44f3617fc7d5a5b",
+      "status": "pdf_parsed",
+      "pages": 114,
+      "extractableCharacters": 148035,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "LABOUR COURT RULES, GN NO. 106 OF 2007",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/10dcef70-6258-4a60-8fc6-62c58c07b838",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/10dcef70-6258-4a60-8fc6-62c58c07b838",
+      "bytes": 12076981,
+      "sha256": "845d1f08aa87d426bca3248b79d12ca0a714a7af85061a98d83daf3746101e80",
+      "status": "pdf_parsed",
+      "pages": 57,
+      "extractableCharacters": 83616,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE EMPLOYMENT AND LABOUR RELATIONS (GENERAL) REGULATIONS, GN NO. 47 OF 2017",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/e945dc35-8a84-4e22-a4a0-f3ecb37931b8",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/e945dc35-8a84-4e22-a4a0-f3ecb37931b8",
+      "bytes": 11934738,
+      "sha256": "c42b94d05053bb8231269992f6943d6cd33279525b682a872d8a740fcadb138e",
+      "status": "pdf_parsed",
+      "pages": 72,
+      "extractableCharacters": 66308,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (MEDIATION AND ARBITRATION) RULES, GN NO. 64 OF 2007",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/de79caba-3331-4e05-8bd7-7251e4e5e2ea",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/de79caba-3331-4e05-8bd7-7251e4e5e2ea",
+      "bytes": 5595297,
+      "sha256": "350c4df75d2cb4e068468854ac4b18880605031c47ddb4785687c1776afb0514",
+      "status": "pdf_parsed",
+      "pages": 19,
+      "extractableCharacters": 28312,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (MEDIATION AND ARBITRATION GUIDELINES) GN NO. 67 OF 2007",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/444e2704-a986-4738-8a88-f87f734ca53b",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/444e2704-a986-4738-8a88-f87f734ca53b",
+      "bytes": 5626754,
+      "sha256": "7a3a17c0bf9bd1e9d8a9a1d3d335d8f8215e6a963a61754d7a4e5a351fe17831",
+      "status": "pdf_parsed",
+      "pages": 19,
+      "extractableCharacters": 27987,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Government Proceedings Act, Cap. 5",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/4e00ddd9-675b-4669-9bf9-fa47b16e5048",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/4e00ddd9-675b-4669-9bf9-fa47b16e5048",
+      "bytes": 574289,
+      "sha256": "5faed28b70df47979c9b1e27045481d1bbc32ff0dd47e53e76adaffdef86581d",
+      "status": "pdf_parsed",
+      "pages": 14,
+      "extractableCharacters": 24834,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Basic Rights and Duties Enforcement Act, Cap. 3",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/97a40b7f-8ac3-40ae-aed0-65dd7a8fa645",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/97a40b7f-8ac3-40ae-aed0-65dd7a8fa645",
+      "bytes": 544065,
+      "sha256": "34fe7dc16eaf75226ed2ef0cc08b5e533d2936653ef93df62dae649b477c3abd",
+      "status": "pdf_parsed",
+      "pages": 8,
+      "extractableCharacters": 13502,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Court Fees Rules, original Gazette mirror",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/e3d46e6c-755e-4d59-b7f4-bfddb04edf81",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/e3d46e6c-755e-4d59-b7f4-bfddb04edf81",
+      "bytes": 240229,
+      "sha256": "d87e3d11a06c8141d3886bdc3630c1ea8aec24beae8eb172eba4afc8db0ba365",
+      "status": "pdf_parsed",
+      "pages": 15,
+      "extractableCharacters": 23034,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Mkakati wa Taifa wa Kisekta wa Kutokomeza Ukeketaji",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/d7890631-3969-4ea2-9283-c30145c70d1e",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/d7890631-3969-4ea2-9283-c30145c70d1e",
+      "bytes": 4037865,
+      "sha256": "09b5db3d6cba3d22d19eeacd3de4977637bc057d6abf4b60654008b00d98e44f",
+      "status": "pdf_parsed",
+      "pages": 100,
+      "extractableCharacters": 257900,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "National Multisectoral Strategy to End FGM",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/828c5b44-d32c-46dd-a3a6-9abba76b6aa8",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/828c5b44-d32c-46dd-a3a6-9abba76b6aa8",
+      "bytes": 4471599,
+      "sha256": "07597614697a057139991ca472e19cf4459b6498422bed60915c82ac08cf7396",
+      "status": "pdf_parsed",
+      "pages": 119,
+      "extractableCharacters": 307940,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "National Plan of Action to End Violence Against Women and Children II",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/96e7334c-58c9-4242-b300-e3f0b5c56d91",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/96e7334c-58c9-4242-b300-e3f0b5c56d91",
+      "bytes": 1670994,
+      "sha256": "1fa125af2460f51307a4f306d5e1b09e444c2d3fd537d446e274857afd46eb68",
+      "status": "pdf_parsed",
+      "pages": 165,
+      "extractableCharacters": 374588,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Law of the Child Juvenile Court Procedure Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/2569a368-330d-40d9-a40e-5dcc5ed7ede4",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/2569a368-330d-40d9-a40e-5dcc5ed7ede4",
+      "bytes": 1657737,
+      "sha256": "71a1a47f90227c85564d5a0a327b42cc884340a6dd2da73d0a655045e0ecb5e9",
+      "status": "pdf_parsed",
+      "pages": 79,
+      "extractableCharacters": 338782,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Magistrates Courts Act, Cap. 11",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/9d9d7519-6872-4e2d-8f99-0e996921b33b",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/9d9d7519-6872-4e2d-8f99-0e996921b33b",
+      "bytes": 930852,
+      "sha256": "189ac61a6af84a6e564c07f9b3f58aad91ed5a1a7ebe67f8793212b08f3d4a37",
+      "status": "pdf_parsed",
+      "pages": 80,
+      "extractableCharacters": 165096,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "National Guideline for Safe Homes",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/be2d21ec-dbf1-4f33-9bdb-f8152eba9d62",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/be2d21ec-dbf1-4f33-9bdb-f8152eba9d62",
+      "bytes": 1126491,
+      "sha256": "86af95d9aa4bb91ccc9d6668ba8540f57850d59d05ade81f59a0539df30ec822",
+      "status": "pdf_parsed",
+      "pages": 76,
+      "extractableCharacters": 135442,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "WCF WCC-1 compensation claim",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/eaf7b6e5-0b44-490e-9a58-0599bb7da930",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/eaf7b6e5-0b44-490e-9a58-0599bb7da930",
+      "bytes": 571109,
+      "sha256": "5346b8609206156ad7d1da9703d1dd22ee1f7b2d45b90516f8c5ecdbb9226751",
+      "status": "pdf_parsed",
+      "pages": 4,
+      "extractableCharacters": 7809,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "WCF WCN-1 occupational accident disease death notification",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7006387a-dac5-41fb-9674-fe464aa0151e",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7006387a-dac5-41fb-9674-fe464aa0151e",
+      "bytes": 229137,
+      "sha256": "800c06dbe1fe61429ab555ac896b858c32c07018e5c82f12ea23cb09450ea208",
+      "status": "pdf_parsed",
+      "pages": 2,
+      "extractableCharacters": 5311,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Court Fees Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/d260ef1a-f6b7-4605-8833-06f6afa9abd4",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/d260ef1a-f6b7-4605-8833-06f6afa9abd4",
+      "bytes": 430431,
+      "sha256": "bb7be9e1ba7d5c8ad000613a96d97aea29efdbe4773368f972435f6db35d96d7",
+      "status": "pdf_parsed",
+      "pages": 14,
+      "extractableCharacters": 22523,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Zanzibar Legal Aid Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/b6ddd062-a8b2-4c64-a530-e772e999f41b",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/b6ddd062-a8b2-4c64-a530-e772e999f41b",
+      "bytes": 358293,
+      "sha256": "1cffbcafb058b356a451557ed38131f4f02d5288de49512eb9a238ea7d1c2226",
+      "status": "pdf_parsed",
+      "pages": 20,
+      "extractableCharacters": 25130,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Legal Aid Regulations, original instrument mirror",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/4ea37adf-8301-45fa-85cb-b821e0d2a07f",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/4ea37adf-8301-45fa-85cb-b821e0d2a07f",
+      "bytes": 374247,
+      "sha256": "dbeba356afb63d50f8d8a78634916f93c2e7681d838c6c1c5237f3503f84bdf9",
+      "status": "pdf_parsed",
+      "pages": 21,
+      "extractableCharacters": 52818,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Constitution of Zanzibar, English government-hosted copy",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/d0ce1e93-0bb8-4fc4-b848-ca0466adf610",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/d0ce1e93-0bb8-4fc4-b848-ca0466adf610",
+      "bytes": 1783311,
+      "sha256": "43e5ea6305ef79df495ccb1f08d014b5d91b857e849ef0cd2b23fccd0962f56e",
+      "status": "pdf_parsed",
+      "pages": 60,
+      "extractableCharacters": 161217,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Magistrates Courts Small Claims Procedure Rules",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/c477f3a3-10cf-4b86-8e98-4c595ac6caea",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/c477f3a3-10cf-4b86-8e98-4c595ac6caea",
+      "bytes": 408738,
+      "sha256": "5b335a1b527ba227c7d86e365c26db5715f2034b6cbca8dcbf3c4bd46a44ac34",
+      "status": "pdf_parsed",
+      "pages": 17,
+      "extractableCharacters": 26290,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Anti-Trafficking in Persons Act, Cap. 432",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/c5e6c1c7-a0a0-4d76-b112-4ecfe5f9458b",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/c5e6c1c7-a0a0-4d76-b112-4ecfe5f9458b",
+      "bytes": 635809,
+      "sha256": "c2bc29e39ed54df0de9c4f3d7a4ea91e92a07324b794e88d74e8fab159bff10c",
+      "status": "pdf_parsed",
+      "pages": 28,
+      "extractableCharacters": 46451,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Personal Data Protection Complaints Settlement Procedures Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7c060049-8dba-4801-a05d-f113b1eb0886",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7c060049-8dba-4801-a05d-f113b1eb0886",
+      "bytes": 188831,
+      "sha256": "b478825c86acfddaa5f87c405d4d87d3132c563e33087732a6d2ae4dbdc9075d",
+      "status": "pdf_parsed",
+      "pages": 29,
+      "extractableCharacters": 40734,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Bank of Tanzania Financial Consumer Protection Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/0db5aae5-445e-4d2b-9788-ab25a2c47513",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/0db5aae5-445e-4d2b-9788-ab25a2c47513",
+      "bytes": 590265,
+      "sha256": "0b2c2bdc03f14a6a06a7488e08c0eb18174bfe5ab54a13deb47d978bf6c9189f",
+      "status": "pdf_parsed",
+      "pages": 34,
+      "extractableCharacters": 56617,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Guidelines for Handling Financial Consumer Complaints",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/376fd100-d9e1-402f-9c77-f3c6262a5d1f",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/376fd100-d9e1-402f-9c77-f3c6262a5d1f",
+      "bytes": 1113558,
+      "sha256": "2da211dee0acf959131dfb38f568122ed2f0a4f741123f1ca9abae5449e8d30f",
+      "status": "pdf_parsed",
+      "pages": 18,
+      "extractableCharacters": 31322,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Fair Competition Act, Cap. 285",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/cb7bfb96-5f3e-4530-8c96-e8eec372e2e2",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/cb7bfb96-5f3e-4530-8c96-e8eec372e2e2",
+      "bytes": 991466,
+      "sha256": "9abb3196e38da5f3363d59102a995c8b9f1261012a9f6164451627781aeaf538",
+      "status": "pdf_parsed",
+      "pages": 100,
+      "extractableCharacters": 186791,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Law of Contract Act, Cap. 345",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/d5b31d40-7f98-4f43-9a36-e2e20663cf02",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/d5b31d40-7f98-4f43-9a36-e2e20663cf02",
+      "bytes": 840093,
+      "sha256": "e7cbaf3b266457d8f2809119d9230b6e801cd096ee6c2e3bccf7dc7887146aac",
+      "status": "pdf_parsed",
+      "pages": 62,
+      "extractableCharacters": 126710,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Persons with Disabilities Act, Cap. 183",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/19e2e7e3-ca2b-4ec6-822b-c352c78d543d",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/19e2e7e3-ca2b-4ec6-822b-c352c78d543d",
+      "bytes": 750507,
+      "sha256": "98cc8cb37556d073eb49d5b57fde28dce6cd8805d9abfc7dd60b6f7c989b1c53",
+      "status": "pdf_parsed",
+      "pages": 50,
+      "extractableCharacters": 94637,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Evidence Act, Cap. 6",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7113abd8-1c80-4f45-8337-a62efb6b0252",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7113abd8-1c80-4f45-8337-a62efb6b0252",
+      "bytes": 885952,
+      "sha256": "900e26d118c30eb6c00f8f6f5131cf35ff5555f17e474d9141caba066038baaa",
+      "status": "pdf_parsed",
+      "pages": 74,
+      "extractableCharacters": 139440,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Probate and Administration of Estates Act, Cap. 352",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/8debded6-029b-402d-811c-25074a3e83bf",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/8debded6-029b-402d-811c-25074a3e83bf",
+      "bytes": 885814,
+      "sha256": "eed7a6d29170c932b25eb42ee7a0d95138b103ff4f7ceae19c8f7fd316aec87e",
+      "status": "pdf_parsed",
+      "pages": 72,
+      "extractableCharacters": 143432,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "District Land and Housing Tribunal Amendment Regulations",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/12eb9b74-a236-4f1c-aa13-310022efa826",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/12eb9b74-a236-4f1c-aa13-310022efa826",
+      "bytes": 339928,
+      "sha256": "a6b99607249d8341d27c4065c8e24783e5b491e88db64689cb0c68020e44582a",
+      "status": "pdf_parsed",
+      "pages": 6,
+      "extractableCharacters": 6609,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Labour Laws Amendments Act",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/a36746ba-a6d0-4831-9895-d4655a28a736",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/a36746ba-a6d0-4831-9895-d4655a28a736",
+      "bytes": 163685,
+      "sha256": "8b936bb10b5ac0d3179cf3618d0e78ea9c4863f109a6de791d0118bc099de6d7",
+      "status": "pdf_parsed",
+      "pages": 16,
+      "extractableCharacters": 21314,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": true
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "NSSF-hosted fund complaint decision confirmation form",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Sheria ya Mahakama za Kadhi Nam8/2023: Swahili Gazette counterpart candidate",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Zanzibar Environmental Management Act3/2015 Gazette source",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Local Customary Law Declaration No4 GN436: repository1967 versus cited1963",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Local Customary Law Declaration No2 GN303/1963",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Zanzibar Persons with Disabilities Act8/2022, Gazette7067B",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Islamic Law Restatement Act",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Social Security Schemes Benefits Amendment Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Social Security Schemes Benefits Amendment Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Social Security Schemes Benefits Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Guidelines for Consumer Complaint Handling",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Complaints Handling Guideline updated December2020",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Registered Legal Aid Provider Organisations public list",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Electronic and Postal Communications Consumer Protection Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Zanzibar Children Court Rules Gazette reproduction",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Workers Compensation Amendment Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Workers Compensation Regulations repository consolidated candidate",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Workers Compensation Regulations original Gazette",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "District Land and Housing Tribunal Regulations original Gazette",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Children Act Gazette",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Abuse of Dominant Position Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Standard Form Consumer Contracts Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Fair Competition Amendment Act",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Fair Competition Tribunal Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Consumer Complaint Handling Procedure",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Labour Court Rules readable counterpart",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Employment General Regulations Gazette counterpart",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Employment Act Gazette counterpart",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Labour Relations Act Gazette",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Penal Act Gazette",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Criminal Procedure amendment Gazette",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Criminal Procedure Act Gazette",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Kadhis Court Rules of Procedure Gazette",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Kadhi\u2019s Courts Act 2023, published February 2024",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE LEGAL SECTOR LAWS (MISCELLANEOUS AMENDMENTS) ACT NO. 11 OF 2023",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE LEGAL AID ACT, CHAPTER 21",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT,  2024",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT NO. 2, 2025",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT, NO. 1 OF  2025",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE CIVIL PROCEDURE CODE (APPROVED FORMS) (AMENDMENT) NOTICE, 2022 G.N 355 OF 2022",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE COMMISSION FOR HUMAN RIGHTS AND GOOD GOVERNANCE ACT, CHAPTER 391 R.E 2023",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE JUDICATURE AND APPLICATION OF LAWS ACT, CHAPTER 358 R.E. 2023",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE PUBLIC SERVICE SOCIAL SECURITY FUND ACT, CHAPTER 371 (R.E 2023 A.S. 2025)",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE NATIONAL SOCIAL SECURITY FUND ACT, CHAPTER 50 R.E. 2023.",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "CODE OF CONDUCT AND PRACTICE FOR RECONCILIATORS, NEGOTIATORS, MEDIATORS AND ARBITRATORS REGULATIONS, GN NO. 148  OF 2021",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "RECONCILIATION, NEGOTIATION, MEDIATION AND ARBITRATION (PRACTITIONERS ACCREDITATION) REGULATIONS, 2021. G.N 147 OF 2021.",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE ARBITRATION (RULES OF PROCEDURE) REGULATIONS,  GN NO 146 OF 2021",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE ARBITRATION ACT, CHAPTER 15, R.E 2023",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE WHISTLEBLOWER AND  WITNESS PROTECTION ACT, CHAPTER 446, R.E. 2023",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE LAW REFORM (FATAL ACCIDENTS AND MISCELLANEOUS PROVISIONS) (JUDICIAL REVIEW PROCEDURE AND FEES) RULES, GN NO. 324 OF 2014",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE TANZANIA COURT OF APPEAL (AMENDMENT) RULES, GN 188 OF 2024",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (GENERAL) REGULATIONS, GN NO. 45 OF 2017",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Tanzania Court of Appeal Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "TCRA Complaints Committee Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "EWURA Consumer Complaints Settlement Procedure Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Kanuni za Ada za Tume ya Usuluhishi na Uamuzi za Mwaka2025",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Environmental Management Amendment Act",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Environmental Management Act, Cap. 191",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "HIV and AIDS Prevention and Control Act, Cap. 431",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Immigration Act, Cap. 54",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Land Acquisition Act, Cap. 118",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Prevention and Combating of Corruption Act, Cap. 329",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Refugees Act, Cap. 37",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Workers Compensation Act, Cap. 263",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Fair Competition Commission Procedure Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Electronic Case Management System external user guide",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Electronic Filing Rules, 2018",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Primary Courts (Administration of Estates) Amendment Rules, 2025",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Probate (Amendment) Rules, 2025",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Personal Data Protection Personal Data Collection and Processing Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Bank of Tanzania Financial Consumer Protection Amendment Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Tanzania Court of Appeal Amendment Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Probate Rules consolidated mirror",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Labour Institutions Act, Cap. 300",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Criminal Procedure Act annual supplement",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Births and Deaths Registration Act, Cap. 108",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Zanzibar Employment Act",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "LABOUR COURT RULES, GN NO. 106 OF 2007",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE EMPLOYMENT AND LABOUR RELATIONS (GENERAL) REGULATIONS, GN NO. 47 OF 2017",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (MEDIATION AND ARBITRATION) RULES, GN NO. 64 OF 2007",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (MEDIATION AND ARBITRATION GUIDELINES) GN NO. 67 OF 2007",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Government Proceedings Act, Cap. 5",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Basic Rights and Duties Enforcement Act, Cap. 3",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Court Fees Rules, original Gazette mirror",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Mkakati wa Taifa wa Kisekta wa Kutokomeza Ukeketaji",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "National Multisectoral Strategy to End FGM",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "National Plan of Action to End Violence Against Women and Children II",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Law of the Child Juvenile Court Procedure Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Magistrates Courts Act, Cap. 11",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "National Guideline for Safe Homes",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "WCF WCC-1 compensation claim",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "WCF WCN-1 occupational accident disease death notification",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Court Fees Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Zanzibar Legal Aid Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Legal Aid Regulations, original instrument mirror",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Constitution of Zanzibar, English government-hosted copy",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Magistrates Courts Small Claims Procedure Rules",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Anti-Trafficking in Persons Act, Cap. 432",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Personal Data Protection Complaints Settlement Procedures Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Bank of Tanzania Financial Consumer Protection Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Guidelines for Handling Financial Consumer Complaints",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Fair Competition Act, Cap. 285",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Law of Contract Act, Cap. 345",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Persons with Disabilities Act, Cap. 183",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Evidence Act, Cap. 6",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Probate and Administration of Estates Act, Cap. 352",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "District Land and Housing Tribunal Amendment Regulations",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Labour Laws Amendments Act",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    }
+  ],
+  "backendWrites": 0,
+  "approvalsGranted": 0,
+  "currentLawCertified": false,
+  "limitations": [
+    "A PDF hash/title/date does not establish current law or complete amendments.",
+    "Text extraction and first-page inspection do not verify all OCR, tables or figures.",
+    "A website upload date or search result is not a constitutional amendment date.",
+    "No failed publisher download was silently substituted or marked verified."
+  ]
+}

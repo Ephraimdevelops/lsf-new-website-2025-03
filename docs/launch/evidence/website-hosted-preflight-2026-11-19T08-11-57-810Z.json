@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-11-19T08:11:57.810Z",
+  "target": {
+    "type": "development",
+    "matchedConfiguration": true,
+    "urlSha256": "8593761e8dc00cf0faab17701f3c2b57f4290c2645ddf8859bd2ea9bfa2cc1d5"
+  },
+  "backendWrites": 0,
+  "modelCalls": 0,
+  "enabledByThisCheck": false,
+  "releaseReady": false,
+  "settings": {
+    "OPENAI_API_KEY": {
+      "observed": true,
+      "present": true
+    },
+    "SAADA_CHAT_MODEL": {
+      "observed": true,
+      "configured": false,
+      "value": null
+    },
+    "SAADA_MONTHLY_BUDGET_USD": {
+      "observed": true,
+      "value": 5
+    },
+    "WEBSITE_AI_ENABLED": {
+      "observed": true,
+      "value": "unset"
+    },
+    "WEBSITE_AI_RETENTION_MINUTES": {
+      "observed": true,
+      "value": null
+    },
+    "WEBSITE_AI_MONTHLY_BUDGET_USD": {
+      "observed": true,
+      "value": null
+    }
+  },
+  "deployedFunctions": {
+    "websiteAi:start": false,
+    "websiteAi:ask": false,
+    "websiteAi:clear": false,
+    "websiteSessions:purge": false,
+    "websiteSessions:create": false,
+    "websiteSessions:context": false,
+    "aiUsage:reserveWebsite": false,
+    "aiUsage:settleWebsite": false,
+    "ops:getSystemStatus": true,
+    "sara:getReadiness": true,
+    "chatbotProxy:sendMessage": true
+  },
+  "systemStatus": {
+    "observed": true,
+    "isMaintenance": false,
+    "guestCapabilityAdvertised": false,
+    "guestCapabilityFieldPresent": false
+  },
+  "limitations": [
+    "Key presence is not validity, available credit or model permission.",
+    "Configured budget is not proof of live ledger enforcement.",
+    "Function existence is not proof of cron scheduling, cleanup or compatible deployed logic.",
+    "No session is created and no model/case/channel action is invoked."
+  ],
+  "functionSpecObserved": true,
+  "completedAt": "2026-11-19T08:12:16.537Z"
+}

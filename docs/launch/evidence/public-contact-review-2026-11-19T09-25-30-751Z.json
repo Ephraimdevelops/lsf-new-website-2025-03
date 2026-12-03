@@ -1,0 +1,234 @@
+{
+  "startedAt": "2026-11-19T09:25:30.751Z",
+  "completedAt": "2026-11-19T09:25:46.396Z",
+  "mode": "read_only_publisher_crosscheck",
+  "releaseReady": false,
+  "records": [
+    {
+      "title": "TAWLA Mwanza — published contact",
+      "sourceUrl": "https://www.tawla.or.tz/contact-us/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "WoteSawa public referral contact — published contact",
+      "sourceUrl": "https://www.wotesawa.or.tz/contact-us",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "KIWOHEDE shelter programme lead — published contact",
+      "sourceUrl": "https://kiwohede.or.tz/kiota-uk-2/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": false,
+      "sensitiveProgrammeLead": true,
+      "sensitiveAddressWithheld": true,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "TAWLA Dodoma — published contact",
+      "sourceUrl": "https://www.tawla.or.tz/contact-us/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "LHRC Arusha Legal Aid Clinic — published contact",
+      "sourceUrl": "https://legalaid.humanrights.or.tz/en/contact",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": false,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "TAWLA head office — published contact",
+      "sourceUrl": "https://www.tawla.or.tz/contact-us/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": false,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "Women's Legal Aid Centre — published contact",
+      "sourceUrl": "https://wlac.or.tz/contact-feedback.php",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": false,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "LHRC Kinondoni Legal Aid Clinic — published contact",
+      "sourceUrl": "https://legalaid.humanrights.or.tz/en/contact",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "WiLDAF legal aid clinic — published contact",
+      "sourceUrl": "https://wildaftanzania.or.tz/legal-aid-clinic/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "TAWLA Mbeya — published contact",
+      "sourceUrl": "https://www.tawla.or.tz/contact-us/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "LHRC Dodoma Legal Aid Clinic — published contact",
+      "sourceUrl": "https://legalaid.humanrights.or.tz/en/contact",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "TAWLA Arusha — published contact",
+      "sourceUrl": "https://www.tawla.or.tz/contact-us/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "ZLSC Zanzibar — published contact",
+      "sourceUrl": "https://zlsc.or.tz/get-in-touch/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": true,
+      "storedPhoneAppearsOnPublisherPage": true,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    },
+    {
+      "title": "TAWLA Tanga — published contact",
+      "sourceUrl": "https://www.tawla.or.tz/contact-us/",
+      "sourceStatus": "observed",
+      "storedPhonePresent": false,
+      "storedPhoneAppearsOnPublisherPage": null,
+      "recordHasPublicAddress": true,
+      "sensitiveProgrammeLead": false,
+      "sensitiveAddressWithheld": null,
+      "contactOwnerReached": false,
+      "intakeOrOpeningConfirmed": false
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://www.tawla.or.tz/contact-us/",
+      "status": "observed",
+      "checkedAt": "2026-11-19T09:25:32.445Z",
+      "sha256": "1758d84540983b4d169103009608d217882d54a31c94448aaa9f1063ff10a0a3",
+      "publishedPhoneCount": 7
+    },
+    {
+      "url": "https://www.wotesawa.or.tz/contact-us",
+      "status": "observed",
+      "checkedAt": "2026-11-19T09:25:34.559Z",
+      "sha256": "1c50f78a0e6711162a06ae7c096b7aeea2c619fa33c8c439e2db8715aa6a7ad6",
+      "publishedPhoneCount": 3
+    },
+    {
+      "url": "https://kiwohede.or.tz/kiota-uk-2/",
+      "status": "observed",
+      "checkedAt": "2026-11-19T09:25:36.789Z",
+      "sha256": "3736282ae0047faa19617d5ddb21cbd31f1a49df18ea6f9dcae3826ba3f17ae7",
+      "publishedPhoneCount": 3
+    },
+    {
+      "url": "https://legalaid.humanrights.or.tz/en/contact",
+      "status": "observed",
+      "checkedAt": "2026-11-19T09:25:37.927Z",
+      "sha256": "2530bbb36d4cec8a1dcba6a9c9eb9e8e192751296d04636767ebb018a0a03355",
+      "publishedPhoneCount": 10
+    },
+    {
+      "url": "https://wlac.or.tz/contact-feedback.php",
+      "status": "observed",
+      "checkedAt": "2026-11-19T09:25:39.565Z",
+      "sha256": "0bb3fe544ac9bdbe24b9fd83aae658508b760c5066d51b8849f6c054a5ad1818",
+      "publishedPhoneCount": 1
+    },
+    {
+      "url": "https://wildaftanzania.or.tz/legal-aid-clinic/",
+      "status": "observed",
+      "checkedAt": "2026-11-19T09:25:43.055Z",
+      "sha256": "8cf2ce1fb43e7a594cb3f548a7ecd36c6b79d88c4e0165ec1150984347349369",
+      "publishedPhoneCount": 4
+    },
+    {
+      "url": "https://zlsc.or.tz/get-in-touch/",
+      "status": "observed",
+      "checkedAt": "2026-11-19T09:25:46.395Z",
+      "sha256": "913735e04e6a4803ebcff6b2717680f9df2fe81a019f205521fa0669ab325501",
+      "publishedPhoneCount": 2
+    }
+  ],
+  "limitations": [
+    "Phone text occurrence is not proof of present ownership, response, availability or acceptance.",
+    "Publisher pages can contain conflicting or outdated blocks; matches still need review.",
+    "A parser miss or page redirect is unresolved evidence, not proof that a number is wrong.",
+    "No contact was called or messaged and no directory record/approval was changed.",
+    "Restricted programme locations are not published by this report."
+  ]
+}

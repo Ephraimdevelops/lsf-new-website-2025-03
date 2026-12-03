@@ -2,6 +2,20 @@
 
 Expo/React Native client for the shared LSF digital justice platform.
 
+## Testing on a physical iPhone
+
+This project uses Expo SDK 58. Use Expo Go for SDK 58 on your iPhone.
+
+From `mobile/`, install dependencies with `npm ci`, then run:
+
+```bash
+npx expo start --go --clear
+```
+
+Stop any previous Metro server with Ctrl+C first. Keep the iPhone and computer on the same network, then scan the new QR code with the iPhone camera. For a network that blocks local connections, restart with `npx expo start --go --tunnel --clear`.
+
+Expo Go uses the service-list fallback for native Mapbox maps. Full native-feature testing requires a new development build. Generated native folders from SDK 57 must be regenerated for SDK 58 before the next native build; existing build outputs are not upgraded by changing JavaScript dependencies.
+
 ## Architecture
 
 - Expo Router and TypeScript
@@ -23,7 +37,7 @@ EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_<development-instance>
 EXPO_PUBLIC_EAS_PROJECT_ID=<eas-project-id-for-push-tokens>
 ```
 
-The app may reuse the parent development Convex URL. It will only reuse the parent Clerk key when that key begins with `pk_test_`; production Clerk keys are deliberately rejected during local development.
+The app can browse public screens with only `EXPO_PUBLIC_CONVEX_URL`. Clerk is required for sign-in, personal records, submissions, and staff actions. The app may reuse the parent development Convex URL. It only reuses the parent Clerk key when that key begins with `pk_test_`; a production key on local Expo web opens public guest screens but cannot sign in there. A correctly configured production native build can still use its production Clerk key.
 
 The Clerk development instance must expose a JWT template named `convex` and enable the selected email/password verification methods.
 
@@ -41,19 +55,18 @@ Presentation data must be real Convex data, not hardcoded private records in the
 ```bash
 npm install
 npm run env:check
-npm run prototype
 npm run typecheck
 npm run ios
 npm run android
 npm run web
 ```
 
-`npm run prototype` starts a web-based prototype review mode with mock data and screen navigation. It is for design review only and does not bypass production Clerk/Convex requirements.
 
 ## Current connected slice
 
 - language selection and onboarding
 - secure email signup, verification and sign-in
+- email-code account recovery and new password setup
 - shared Clerk-to-Convex identity bootstrap
 - beneficiary home and stable five-tab navigation
 - progressive legal-help intake with consent and safety states
@@ -72,11 +85,10 @@ npm run web
 - profile, privacy/security, support, and about screens
 - SARA mobile assistant with structured paralegal recommendation cards
 - paralegal finder
-- prototype review mode for walking through implemented mobile screens without live auth
 
 ## Deliberately incomplete
 
-- phone authentication and account recovery UX
+- phone authentication
 - governed legal knowledge publishing
 - SARA source/citation display
 - verified emergency/hotline contacts
@@ -195,3 +207,7 @@ Use at least one iOS device and one Android device. Simulators are not enough fo
 ## Security status
 
 Clerk Expo is pinned outside the disclosed authorization-bypass advisory range. Current npm audit output still reports Expo/Metro/React Native toolchain advisories whose proposed automatic fix is an incompatible Expo downgrade. Do not run `npm audit fix --force`; review compatible upstream patches when Expo publishes them.
+
+## October 2026 release guard
+
+Production EAS builds now require explicit production Convex, live Clerk and valid EAS UUID configuration. They do not inherit the parent development environment. `npm run release:config` applies the same guard locally; failure is expected until production values are configured. The Android production profile emits an app bundle. See `../docs/haki-yangu/release-2026-10-19/README.md` for the release gates and evidence; JavaScript export alone is not a signed native release.

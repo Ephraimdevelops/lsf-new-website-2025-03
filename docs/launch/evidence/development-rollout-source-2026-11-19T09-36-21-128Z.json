@@ -1,0 +1,793 @@
+{
+  "capturedAt": "2026-11-19T09:36:21.128Z",
+  "scope": "final local backend/shared fingerprints after authorised development rollout and metadata additions",
+  "sourceFiles": 196,
+  "sources": [
+    {
+      "path": "convex/_generated/api.d.ts",
+      "sha256": "d670efaac367c8c59b6b04b1de473a88c5708498a45ad9d13bd08f611b48402e"
+    },
+    {
+      "path": "convex/_generated/api.js",
+      "sha256": "f513058549831e85376f8d19cafaf2a4a770b6eb1b859fb371141f2c9dec0d70"
+    },
+    {
+      "path": "convex/_generated/dataModel.d.ts",
+      "sha256": "d70591b280b4c77c0b82243785056025463e4d4b115412deb71dc443114b4d99"
+    },
+    {
+      "path": "convex/_generated/server.d.ts",
+      "sha256": "b0c8d708aaa165b10633bb6181dea1af4b9976a71ad001d75f42785ddfbca458"
+    },
+    {
+      "path": "convex/_generated/server.js",
+      "sha256": "aea87b3ee367e0e870f3da81ffce8babd8ea1aea695a1e38689841aebc09a1e8"
+    },
+    {
+      "path": "convex/accessRequests.ts",
+      "sha256": "597af36302e7b645821f1a3056da2d782b3198b396ee4868f5374aee858e5ce7"
+    },
+    {
+      "path": "convex/accountDeletion.ts",
+      "sha256": "b6b2ed8297332911fe72086190509aa4d5d661c2b5e76671859deae9025c97e0"
+    },
+    {
+      "path": "convex/admin.ts",
+      "sha256": "2f2d6c98d9f12aee58261de474515789837bc047c7ec237ae5da841414099fc0"
+    },
+    {
+      "path": "convex/aiCorrections.ts",
+      "sha256": "5a1295af8cd256e4f377372984ad0cf3ef583731facfeee1fb109a0dce4aa4e7"
+    },
+    {
+      "path": "convex/aiQuality.ts",
+      "sha256": "9c582759414edb65f5cd48e284ba2d69d0ad1b054b1aa2a00b3c33b82f24cf9f"
+    },
+    {
+      "path": "convex/aiUsage.ts",
+      "sha256": "93955c8756328d75d255251ca58774f3edbde006e53dfe3270ce0dd510b0f939"
+    },
+    {
+      "path": "convex/analytics.ts",
+      "sha256": "f79a05aecc2fa8d845a0cb6a30c41624de348d65027cb06aa7d5a24fb8f9a618"
+    },
+    {
+      "path": "convex/auth.config.ts",
+      "sha256": "6c313c3d222d3263cc54e81ea010c22c9cba09cb8f1f1bb1d4b419b754171659"
+    },
+    {
+      "path": "convex/caseDocumentRequests.ts",
+      "sha256": "26974e1c54f33fc4ae45c6a3cd09ef148b1429fb894cada97d656e1a3d9910e7"
+    },
+    {
+      "path": "convex/caseManagement.ts",
+      "sha256": "c66122cb39a450c2f4eeab5323217ceb4ba92a42f8eae40c01a4025b7582c7de"
+    },
+    {
+      "path": "convex/chatbotProxy.ts",
+      "sha256": "6655288ba91364fdceafe9ecf92b19dd6bca7bd7bffd6ead47f87e0a86e1215a"
+    },
+    {
+      "path": "convex/conversationMemory.ts",
+      "sha256": "5a9c353ca1f3f49657d11c66771c80ee41ce39110753d090c56a41d006658e49"
+    },
+    {
+      "path": "convex/crons.ts",
+      "sha256": "67c01718653d45cc84e4ea3ec6c60b952765690c118492b64a669691181b8e87"
+    },
+    {
+      "path": "convex/debug.ts",
+      "sha256": "999b230fb5b486267a3c95835fc101e01200b8cf31dd16e17cbd614bfe29e7e4"
+    },
+    {
+      "path": "convex/directoryResearch.ts",
+      "sha256": "6b36178c0ed2b45be10eac39e3f80f4eb5e3b2a5586c06af3f8d3726f7ee5c64"
+    },
+    {
+      "path": "convex/documentBrief.ts",
+      "sha256": "137fda3c8ace6abde09d9f02380bf25cdca90f8183f5711c5c1a6d4f47f9314f"
+    },
+    {
+      "path": "convex/embeddingMaintenance.ts",
+      "sha256": "4ff8ecc5f23277d84df0c5b16510f7dfb2cb1383be97c9f6763b231e3afd802e"
+    },
+    {
+      "path": "convex/formSubmissions.ts",
+      "sha256": "c32b599683d92adf0abdae5e7284c22e2eb41b26f23ab6470de984f7b5ec7d71"
+    },
+    {
+      "path": "convex/hakiYanguSeed.ts",
+      "sha256": "2e25b1b0d084829210822aeb731c87a1011e5806fca671e7efc8eca09d38dadb"
+    },
+    {
+      "path": "convex/helpExceptions.ts",
+      "sha256": "a1110bdb8633ad40e195b61eba3cb2e9d04eaeffa5c001587090c9cb68e6e524"
+    },
+    {
+      "path": "convex/helpRouting.ts",
+      "sha256": "c3138f431276f22b283bf7dbf85ac5cf51d3ba8198cad92ea50441631bc43e93"
+    },
+    {
+      "path": "convex/hero.ts",
+      "sha256": "280ef50d18895ee43367976a72d1de837c7f93d029621cb1252f907b4a8bf88b"
+    },
+    {
+      "path": "convex/heros.ts",
+      "sha256": "52b6506ad4da08b5d263814bcfd5a6574388ac9b0bf82a957fc7427bc5c0ed06"
+    },
+    {
+      "path": "convex/http.ts",
+      "sha256": "55a3a63ec4e931a9776d165ceca86278644147e465e01ed770f93192f8d9df48"
+    },
+    {
+      "path": "convex/init.ts",
+      "sha256": "693bb49b18e7ebfae1c1b65d305c8a374c098c38eae541507842be863561f6f4"
+    },
+    {
+      "path": "convex/intakeAudio.ts",
+      "sha256": "357ef7c2fd773b434d8b4ff7d0b2c76eab848a7dbcd3624c46a74101238d47af"
+    },
+    {
+      "path": "convex/intakeClarification.ts",
+      "sha256": "12294fdc82c569e767aa21dba93d66cc389ee1b4667333f85294170616d1b1fe"
+    },
+    {
+      "path": "convex/intakeClarificationActions.ts",
+      "sha256": "9228b7fa727abbe0006bc66533bfdd2a09a7e99267d457cf0a55e540ee89e8f7"
+    },
+    {
+      "path": "convex/journeyAnalytics.ts",
+      "sha256": "13b900e7e6e6ea4962b928daf71264a1016ce75342dfc3b58c9742287cc712cc"
+    },
+    {
+      "path": "convex/justiceServices.ts",
+      "sha256": "6a00dac10233254eb5dd586bab2b825ad2b0a676f8464c7a9f8136303863a2b7"
+    },
+    {
+      "path": "convex/legalHelp.ts",
+      "sha256": "dde0ad6300f1528db0668350259db5b037b66cdac1cda7d15dbf76a6a417e00d"
+    },
+    {
+      "path": "convex/lib/aiCorrections.ts",
+      "sha256": "48b6376fbce5ad06d26a80b5b740a4d00000e2bce9ea5183663fe19a649f948e"
+    },
+    {
+      "path": "convex/lib/aiPricing.ts",
+      "sha256": "72a0dbb9eb931c7e70ed4ccf24853a5e11923fb183b01b07b0d9910bed13b9df"
+    },
+    {
+      "path": "convex/lib/answerEvidenceDelivery.ts",
+      "sha256": "20ad5ab7ca254d4b2830894494b978cf13d6fd60a04dc61a2173c4844120a612"
+    },
+    {
+      "path": "convex/lib/audioDuration.ts",
+      "sha256": "e6f43c98cde56d3a9dfedfe9ed1702448eb84d60f01a4b35be9b601be007531d"
+    },
+    {
+      "path": "convex/lib/auth.ts",
+      "sha256": "1dcb2b8a3603dafba234a73686e5a97f0256f02a14f461baddecd321b66da140"
+    },
+    {
+      "path": "convex/lib/baseRoleLifecycle.ts",
+      "sha256": "5b55904d51027626c4028477d4e8a0ba11242cbe04c252e1ee55cec878d56b2a"
+    },
+    {
+      "path": "convex/lib/caseCreation.ts",
+      "sha256": "4e7a5be38abeae735c9309caee2e0e20b1ebf17df0e9084ac612314c0f633f49"
+    },
+    {
+      "path": "convex/lib/caseDocumentRequests.ts",
+      "sha256": "9d7d069319dac81b3a7dac4bdb07bdde68db93f30e05475b65ecf64c279f236e"
+    },
+    {
+      "path": "convex/lib/caseLifecycle.ts",
+      "sha256": "0bc28f08f29f7edf0a27c51926a2f9724b2d2afa36781a960e3343c9e3ddef6b"
+    },
+    {
+      "path": "convex/lib/caseParticipantAccess.ts",
+      "sha256": "9e54dfb55c8d2edb5fa221ddc71c99a12b93b505a3041d543d96f16a6af1983f"
+    },
+    {
+      "path": "convex/lib/caseRetry.ts",
+      "sha256": "f68b95c12a03ff9cb0f2bed9396c9ef456e07065cfdd3a4f808dd2ccf4b6013b"
+    },
+    {
+      "path": "convex/lib/conversationQualityCases.ts",
+      "sha256": "c4f507669473f274c43f9de1f40cc40fb94db90b6fe669fea8f3435e38db19cc"
+    },
+    {
+      "path": "convex/lib/conversationState.ts",
+      "sha256": "fd60459a1770d06af289f796d66e1fd3518d90dcfa052bd5a8387214cbfad547"
+    },
+    {
+      "path": "convex/lib/directoryLifecycle.ts",
+      "sha256": "279608f0a77f2cdb91d61d865fc3a06578705405918cbdd6af9bb99d5294b070"
+    },
+    {
+      "path": "convex/lib/geography.ts",
+      "sha256": "f857b8236378c1106778e1e04a01e1ceb3f27a75aa19e4c4e2efc50abb465cca"
+    },
+    {
+      "path": "convex/lib/guideLifecycle.ts",
+      "sha256": "4b1139162a59e7222c1f74c916c9530ec096f6c3ca1cb0af7ffe5e813d506a89"
+    },
+    {
+      "path": "convex/lib/guideSearch.ts",
+      "sha256": "4de68479ce592259e06d984ab774630ae13ae6fa02d24dd6e6d6838efb1b6ee1"
+    },
+    {
+      "path": "convex/lib/hakiYangu.ts",
+      "sha256": "272bfc8cf11b37d4e4d8f53eb9bc3de4ac64bdb96db0d9b837a2a078ed54f89b"
+    },
+    {
+      "path": "convex/lib/helpContext.ts",
+      "sha256": "a913067bb3ac1b014773ce3f120eb47c79ed2bc8302926b6a78c8f7330581d29"
+    },
+    {
+      "path": "convex/lib/helpExceptions.ts",
+      "sha256": "6303d82acbcae0439a3a9c34f360ae0659bd3962aadeeecd24e382fda78ac43e"
+    },
+    {
+      "path": "convex/lib/helpSubmission.ts",
+      "sha256": "091e2212a41f531f872fec5f8cebb6c60b22c86eaffec1fe1b69b0a89c479863"
+    },
+    {
+      "path": "convex/lib/journeyMetrics.ts",
+      "sha256": "ba37dad628c4f57b340bfc4e3c14ccc2093556076b26f2be36657a6d3b96533c"
+    },
+    {
+      "path": "convex/lib/legalEvidenceDelivery.ts",
+      "sha256": "51fcd11f381699b2d42cea03f3b5cb48449587fc64df6c76fad143b0848ba39b"
+    },
+    {
+      "path": "convex/lib/legalGuideContent.ts",
+      "sha256": "6d713e1c383b8cea6ff71bcb7a6c07d3cc5e69e076c2f4db9b93205ddf7b0388"
+    },
+    {
+      "path": "convex/lib/legalKnowledge.ts",
+      "sha256": "1b5fc148267b59642a5273836eba27d576ce1ed05972ed5b29280ebb2d29eebf"
+    },
+    {
+      "path": "convex/lib/legalRetrievalIntent.ts",
+      "sha256": "5ccc435f197e05fa63335f5222675bf54c851318362d3e357aefeed7508e84d3"
+    },
+    {
+      "path": "convex/lib/lsfInformation.ts",
+      "sha256": "8e555592d96167b3c97715027be4dc89f634f00fd490d9ec4c80d728c3a3a0e6"
+    },
+    {
+      "path": "convex/lib/managedUploads.ts",
+      "sha256": "f2c53b37eaadab36e7baf6c567d13d8afd2f351d0934eb3bf58074c400fbddb3"
+    },
+    {
+      "path": "convex/lib/matchingAccess.ts",
+      "sha256": "fa9c641591380a20eb880970a538cb32966ac6d8be76de916e4f4bb48f238216"
+    },
+    {
+      "path": "convex/lib/mediaHelpers.ts",
+      "sha256": "a4776185f627b00fe9d36f22fd02e49982716ae41f29e1899f866718ea02ad70"
+    },
+    {
+      "path": "convex/lib/metaInstagramConnection.ts",
+      "sha256": "9f3b763fef335ae39b554eccbda2da949ed1966c3c232057484aa11da3f728f3"
+    },
+    {
+      "path": "convex/lib/metaMessaging.ts",
+      "sha256": "fafb1eaeb5ba1d325923f4a16049550b18489b370a3b00402fc2efbf174908d3"
+    },
+    {
+      "path": "convex/lib/meteredAi.ts",
+      "sha256": "d26442e8d774eae3dfa87b2a260cee55a244276b8d837fedd27fdea1c821d674"
+    },
+    {
+      "path": "convex/lib/notifications.ts",
+      "sha256": "45f397e2ac8d7ffe27790836554e7dfb6c199a2f56cef3a959f30b6b93f0c30a"
+    },
+    {
+      "path": "convex/lib/organizationRouting.ts",
+      "sha256": "f04087de1a55d280bf225b8e680d1601ff8ac0d561775d30ea0ad935edeb2e25"
+    },
+    {
+      "path": "convex/lib/paralegalAccess.ts",
+      "sha256": "7ef675c75d1fc8559b704aa6080d6b3a064140654bb4e3d7bb2b0ce3e7b16fb4"
+    },
+    {
+      "path": "convex/lib/paralegalSearch.ts",
+      "sha256": "91d66e1f4988d4ee6e379824850587aab44a5224becde2da112efff4eb213e29"
+    },
+    {
+      "path": "convex/lib/pdfText.ts",
+      "sha256": "eba5468e9f0a2c83d9b555429acbab3409afa7cc4fabbeff87140fd03472f331"
+    },
+    {
+      "path": "convex/lib/presence.ts",
+      "sha256": "11617227cec59d09c2a97d15fe567678c291ca6d5785e10cff583a041a1efba4"
+    },
+    {
+      "path": "convex/lib/privateFileDelivery.ts",
+      "sha256": "c1da4b8344999d7880e71f9187a1b3fd73096c9b40a55b7f78d58e5ae042f070"
+    },
+    {
+      "path": "convex/lib/privateFileHttp.ts",
+      "sha256": "5ade342f3bfa0b7ef7bfb95c8431b68ca0fed02b4de41ae532321379a32b757b"
+    },
+    {
+      "path": "convex/lib/providerRoutingValidators.ts",
+      "sha256": "8549a550ffb1ef6d8a0cf4144fe7812fb85585329c49f29f96fbba5792170d0f"
+    },
+    {
+      "path": "convex/lib/publicHelpResources.ts",
+      "sha256": "5f093efd9b4028adde14a73fb84c45a5bb5a49dc6665c37f3f58391eb1261feb"
+    },
+    {
+      "path": "convex/lib/publicReferenceRevision.ts",
+      "sha256": "c6385b0e122158060ce9fd155bde8452d7e4d90aedda2926b82229de6df129d9"
+    },
+    {
+      "path": "convex/lib/publishedParalegals.ts",
+      "sha256": "de9e0029d22ba27ffb21d0ecda4556f4a12679479643d9cdad4f301430bb4e90"
+    },
+    {
+      "path": "convex/lib/rateLimits.ts",
+      "sha256": "8171514f023781c9ed945f96925d626f3918e8d18c91135eab889089ad3a54e2"
+    },
+    {
+      "path": "convex/lib/referenceDeliveryState.ts",
+      "sha256": "776657f1216f2ede8496a16ef0bfb1a05735adc19ee8bac0a34297174f39c42f"
+    },
+    {
+      "path": "convex/lib/referenceLookup.ts",
+      "sha256": "eecfc8b5edb75464e04979ee9a26886a25956ac130ec1d11b65672ee544bd1a5"
+    },
+    {
+      "path": "convex/lib/researchEntry.ts",
+      "sha256": "9c6094f521ab7d252512faffbe89f71cb65c3c44fa2365a880b0cded9d09f546"
+    },
+    {
+      "path": "convex/lib/researchPdfManifest.ts",
+      "sha256": "a1a9bc0863b86950f60365e512a255cabdbe64052721ca357b5c27c5d60b8d05"
+    },
+    {
+      "path": "convex/lib/routineCaseAccess.ts",
+      "sha256": "a27a1a2f54167a10aa159317147283816548bb301c2db989b700e946789ed20e"
+    },
+    {
+      "path": "convex/lib/routineRouting.ts",
+      "sha256": "76fe68f846c0e84bc5da7b7320fb3ff8b16270afba1337ea40dbeaed1a9e15bc"
+    },
+    {
+      "path": "convex/lib/routingLifecycle.ts",
+      "sha256": "ef8bee087f261c763118af74ed7d19fb8f333ea58d517be82cabda3e058d2e5b"
+    },
+    {
+      "path": "convex/lib/routingProgress.ts",
+      "sha256": "5ed940d11cc0562e36676e4c83144c2dabcc2fb2633782b9e57afac53861491d"
+    },
+    {
+      "path": "convex/lib/saadaAgent.ts",
+      "sha256": "608836f66e5cfad17b325595c4ab9a4cd12cd232a86104c00f4c02f7cf151818"
+    },
+    {
+      "path": "convex/lib/saadaAssistance.ts",
+      "sha256": "a52b9cec3440651c3384488248307db6d176c5bb72b85858cc39b18481681e97"
+    },
+    {
+      "path": "convex/lib/saadaConversation.ts",
+      "sha256": "165abbf73c54ba26cd137ea4988049c2e8f38430a434a3640704165b0a1d98ba"
+    },
+    {
+      "path": "convex/lib/saadaCosts.ts",
+      "sha256": "29094bb65749a71f0e5b40b568bef331e4c16d7e3a15b6ee6d5c1261661a1ef7"
+    },
+    {
+      "path": "convex/lib/saadaEvidence.ts",
+      "sha256": "68c305bdde4a6f92e80745e24add2821835fd669fb77f1ee502d36455e7aea42"
+    },
+    {
+      "path": "convex/lib/saadaIndexBatch.ts",
+      "sha256": "93b8eeb10a6a95cb763e9e5c8bd397247997ae3343bfecf9a40304d266669886"
+    },
+    {
+      "path": "convex/lib/saadaIndexRecovery.ts",
+      "sha256": "f36e706178f173fbb9830903eded7fceb93a536aade0f0f6d25a27e885c0fe7d"
+    },
+    {
+      "path": "convex/lib/saadaLanguage.ts",
+      "sha256": "6071f5888adcf53f876523878e8629e429431a0de15cd5f6e434eeb02de2731f"
+    },
+    {
+      "path": "convex/lib/saadaPrompt.ts",
+      "sha256": "61c8b77535ec38ed3720f31a151f6d909dff56a62e21c2471222ad02130ff5f9"
+    },
+    {
+      "path": "convex/lib/saadaSkills.ts",
+      "sha256": "9bdf052157386e66c3f1241fa66f267acbde927991e26c84076a2fe95a78aef6"
+    },
+    {
+      "path": "convex/lib/saadaSourceLifecycle.ts",
+      "sha256": "8454f993aea102131901f8047e4f39340f11e5278f287bc74c5e9d89dc8fbf4d"
+    },
+    {
+      "path": "convex/lib/saadaSourceMetadata.ts",
+      "sha256": "fc604d4e7f5833fe229b86fe6508a45b75841afb33cddfb8a7ae49b91abd96b9"
+    },
+    {
+      "path": "convex/lib/saadaSpeech.ts",
+      "sha256": "931d29c7c296b33aad6a2022e85f7b6c897e58d201b1a7aae0ba8d08b38bcac0"
+    },
+    {
+      "path": "convex/lib/saadaUploadMetadata.ts",
+      "sha256": "a75ccb5fb870d0aff61cd89e1a25b734f83d0de4dc95f0feb2ffeef9b54ffe38"
+    },
+    {
+      "path": "convex/lib/saadaVoice.ts",
+      "sha256": "e694611a81907aa9a3ce2acef4f3d5db9e3d6733a12d99edfe52012c6d137629"
+    },
+    {
+      "path": "convex/lib/safeContact.ts",
+      "sha256": "8685fdf79921b7e8f23aad9349cdee9b8b688980037d4b0e379a6a4019dd0625"
+    },
+    {
+      "path": "convex/lib/security.ts",
+      "sha256": "aa8f8a33e26f0849f5712a5770dd7b6c3b9182208e08f3ee5aef7cb0b905ed17"
+    },
+    {
+      "path": "convex/lib/socialAudio.ts",
+      "sha256": "d0fa81f580f1a069d262feca5c98dc148f5824cf638ee4989659d2840875e88a"
+    },
+    {
+      "path": "convex/lib/socialConversation.ts",
+      "sha256": "aaea22a3dab9e398cf5119aebf1c8153d2f06ab6cfa3b51d948bc9cb8b304249"
+    },
+    {
+      "path": "convex/lib/socialHandoff.ts",
+      "sha256": "171123a55d1c867c88f0a93b7dd0ab090e8c127e673411f52126f294c3da2615"
+    },
+    {
+      "path": "convex/lib/socialPublicTools.ts",
+      "sha256": "a4d7bc0af69a25931a909730717d444a596720f89db542ae63d7c5a14b018904"
+    },
+    {
+      "path": "convex/lib/socialTriage.ts",
+      "sha256": "6a9cfed5d7d48962e6b8f24493aaaf8e7a0c8165d2bc30830d92644732c224d6"
+    },
+    {
+      "path": "convex/lib/sourceApprovalReadiness.ts",
+      "sha256": "7b77d2bef4041199044d1868eeea550c768c9c266ebe98730e2fbf731a7226cb"
+    },
+    {
+      "path": "convex/lib/speechStream.ts",
+      "sha256": "26dd9d8e9d3e98b7b2527b68ee2eb6ec403e4db5a05a3425d672176b3f39fc16"
+    },
+    {
+      "path": "convex/lib/supportProximity.ts",
+      "sha256": "7aebe0917440d707a423010263f67fe9752b815a90e3a55c97cef39f492c4c5f"
+    },
+    {
+      "path": "convex/lib/uploadPolicy.ts",
+      "sha256": "9da3a448c932ff1c4bfcb75990c6a3ed3d0976ab36ed3ca1bf3d51a7c76a5e9f"
+    },
+    {
+      "path": "convex/lib/websiteBoundary.ts",
+      "sha256": "b0147df8fe9e3ddd558f0b569a9fdc2cd3d50b3060d09fa0bd8d39a65410063a"
+    },
+    {
+      "path": "convex/lib/websiteSession.ts",
+      "sha256": "67394cc3d8bd95dbf94338f8e85adaa032f683393f11047ad39873a7d0abfd86"
+    },
+    {
+      "path": "convex/lib/workerMatching.ts",
+      "sha256": "5329eb6086e022b5c3141f75bd5ea6857229602df6f742b34ccff7ea0b9651d7"
+    },
+    {
+      "path": "convex/lsfKnowledge.ts",
+      "sha256": "89cffc5946e9513367a4f7fa5a13f40d62b934c253e7aaec38cb5463c8e21a35"
+    },
+    {
+      "path": "convex/managedUploads.ts",
+      "sha256": "d9aa24129cd461479310f6a1e4a06810c5127707ac6cae9764c67ce158b9ff9d"
+    },
+    {
+      "path": "convex/media.ts",
+      "sha256": "5d898ea4eed0f2d02c5d520b4d66f6fece313159569e57a34a236b9df901e14d"
+    },
+    {
+      "path": "convex/metaInstagram.ts",
+      "sha256": "bcc676a5dee0aa3f96a9b822683628872094402ae5c36533aec921a0f88fefd1"
+    },
+    {
+      "path": "convex/metaInstagramActions.ts",
+      "sha256": "7ff305c07f2badace0a107bb63670cd39ce5c1bbc03a2e081d1088e8e70a3b6b"
+    },
+    {
+      "path": "convex/migrations.ts",
+      "sha256": "7925439aded436654ebf68dcbe1399d7c14949f6c5516ca74e0d097b8bfb700c"
+    },
+    {
+      "path": "convex/news.ts",
+      "sha256": "ac79e74d3c5e2b81ff0053cb25334b9b940f2ae61df0be2c06eb9368c636e496"
+    },
+    {
+      "path": "convex/newsletter.ts",
+      "sha256": "5902d9f6999bc03d4334a8333fc137170ab1fa3bf54f35831e2cc6a0bcbb9725"
+    },
+    {
+      "path": "convex/notifications.ts",
+      "sha256": "108a22212362c6c317cd603faebe078f2b54a61f5381687a78ba35ec0bd79c19"
+    },
+    {
+      "path": "convex/opportunities.ts",
+      "sha256": "91179da16d33025faf05e3e002a9fae5e6ae38dbf5b2df8804a8b9e869e7ca25"
+    },
+    {
+      "path": "convex/ops.ts",
+      "sha256": "9962e1f710d22533790901db4d1e82b72508962a73f7aa15b1321585889a7f37"
+    },
+    {
+      "path": "convex/paralegalLocation.ts",
+      "sha256": "e65a916e5c2f61f4c36ea1e857a103622f04b5441f5e3f21b71e0139dad698e7"
+    },
+    {
+      "path": "convex/paralegalRehearsal.ts",
+      "sha256": "5efce284917016f7395a252abe9b37c2c4b547c7e6d89e85dccb493bcc3958d8"
+    },
+    {
+      "path": "convex/paralegalTraining.ts",
+      "sha256": "45c50da2ca77ef29d95ccd51cab2a51fd0529651c312d2d2f64b3a52ed5e06e8"
+    },
+    {
+      "path": "convex/paralegals.ts",
+      "sha256": "4310ed0f31111eb18dabe9257d640e2b8f1829143e7bb27b02b1b4ee01da903d"
+    },
+    {
+      "path": "convex/pdfjs-dist.d.ts",
+      "sha256": "63b5b7c66491053fde5bfaba3e2b9fc6f9e3b793cfbcc2991af8abdd6877ca0d"
+    },
+    {
+      "path": "convex/personalDocuments.ts",
+      "sha256": "bef90de10dadc2788b68c93c344d1e467f128248224a9d42212047d7544bbff1"
+    },
+    {
+      "path": "convex/presence.ts",
+      "sha256": "3fad59cd085457deddeb32529d209d05a5d1df3bc1216cf4deb2826d150f6224"
+    },
+    {
+      "path": "convex/presentationReadiness.ts",
+      "sha256": "cdda669e052984370ca022e5b5858976d22616d0c9d25c752501a9e288256c13"
+    },
+    {
+      "path": "convex/privateFiles.ts",
+      "sha256": "02d73367a36930cb2db7d3393dd83e063cb941fb38b40baf3f9b840672de6313"
+    },
+    {
+      "path": "convex/programs.ts",
+      "sha256": "b786a8ea66f0a865e557b4f11eefbd615f7175e979055759c05c3e7ed002144e"
+    },
+    {
+      "path": "convex/providerInvitations.ts",
+      "sha256": "6f3c707d8a3fea960eb69e0f0be26a2789eeb0b47dc07d48c99d00eaa28e0ea9"
+    },
+    {
+      "path": "convex/providerRouting.ts",
+      "sha256": "490611db9ee3cbe732a96b0a621669675213589ea0819eb4a3d8b2b9c719f08f"
+    },
+    {
+      "path": "convex/publications.ts",
+      "sha256": "de2d4281b0e80c90f9b5a9bf7bc1746ca638f814f7085df442373b395203596b"
+    },
+    {
+      "path": "convex/quickLinks.ts",
+      "sha256": "626e1def3c679ca859e1943dd3317a18059aba5d57eda11ec4e6118c4aa4f834"
+    },
+    {
+      "path": "convex/referrals.ts",
+      "sha256": "4b6f0b5e8c978cc78ddc4781d9d1f266e15a6f37bb334f7c30d635e6fba3df87"
+    },
+    {
+      "path": "convex/reporting.ts",
+      "sha256": "8f65e99ab9e06bc21813f6ec9dcc4be07264f97dce419c4b148dcd4b836ad779"
+    },
+    {
+      "path": "convex/requestMessages.ts",
+      "sha256": "3eaf2a03c23fa0991270624fe083e59e3e348ce19e909a7adef5db0e662579db"
+    },
+    {
+      "path": "convex/resend.ts",
+      "sha256": "c25012654f137f47490731dfe1bc9d17b287e107ec8e7b63ab8b776434c8c1df"
+    },
+    {
+      "path": "convex/saadaActionConfirm.ts",
+      "sha256": "0fa7d829c9f126f0b241bc547cf27bae346a70b52f3e4578c2c73e80a9b32d09"
+    },
+    {
+      "path": "convex/saadaActionDrafts.ts",
+      "sha256": "ad491f636bff0ca0cd8f2e3e6a074b775b951bf4ec70b0c4dc1cda438f055f61"
+    },
+    {
+      "path": "convex/saadaEvaluations.ts",
+      "sha256": "2bbfdcfc7d1fee348854049bade184a52acbaca3c696334ee79fc2873c04186f"
+    },
+    {
+      "path": "convex/saadaMedia.ts",
+      "sha256": "68dbf7654223f741485aa66b1be8e41e0d4af7d09f49cc434f33a0960f92017e"
+    },
+    {
+      "path": "convex/saadaMediaActions.ts",
+      "sha256": "ed9d2506af9954197a3777f4316aa0593ba7b9ab1c55ade347e532bd77eca71f"
+    },
+    {
+      "path": "convex/saadaReadinessAudit.ts",
+      "sha256": "beb9608400766057480ab2b1bc92f862a190117ee4b0ed2c7313e8ac4dac0c19"
+    },
+    {
+      "path": "convex/saadaResearchPdfs.ts",
+      "sha256": "f82a24e3691bc02de20b47cc0c1c0b3c6e4e9b9c0fc3055e0fb4c71517641e3d"
+    },
+    {
+      "path": "convex/saadaUploadReceipts.ts",
+      "sha256": "f103c206f862dd000f1ddfcfafab0e4b1ccdeac69e09430aa4989351deb2e439"
+    },
+    {
+      "path": "convex/sara.ts",
+      "sha256": "357de917aa7d95053f9ceab8dea834ee25a11f45c43361417a8d576a6edb63dc"
+    },
+    {
+      "path": "convex/sara_actions.ts",
+      "sha256": "6ec630e4691dc950fd1f857bac2a618e84a4967506a9f744eb700e2e1b1776f7"
+    },
+    {
+      "path": "convex/sara_chat.ts",
+      "sha256": "a4e1b6dba113f9c759800a40db615e19f8ba6a634d3780a2244ba0356c06bb22"
+    },
+    {
+      "path": "convex/schema.ts",
+      "sha256": "f1c415c37aa413300917ee912e47372908daa1f984d478b22b794ca3b796fd5d"
+    },
+    {
+      "path": "convex/seedContent.ts",
+      "sha256": "ff009a357d8d3e8e52cf715ae2d5cbc375f69c4b2d2c4d2d5e09ca03a8d3db81"
+    },
+    {
+      "path": "convex/seo.ts",
+      "sha256": "9d5299c0094eac68d911342aa04baf433ec29ead610ddcf01589cee715783aa0"
+    },
+    {
+      "path": "convex/settings.ts",
+      "sha256": "0704158c94e68f270f05955f30c9b74c23b7d567b43996a4dc8bf6e54edfc56b"
+    },
+    {
+      "path": "convex/socialMessaging.ts",
+      "sha256": "5efe31755f5e88bfba58cb8a885d573e4b5d5955e100ffb726e1d77821ddea37"
+    },
+    {
+      "path": "convex/socialMessagingActions.ts",
+      "sha256": "e66508c88f3ad9dd85885a5209c6924c226ea1bb05504f0530e647834b220d36"
+    },
+    {
+      "path": "convex/socialVoice.ts",
+      "sha256": "d27b186b7521230e30817b75b74dabbaa89b27864346a1a81522aaafc4634f46"
+    },
+    {
+      "path": "convex/stats.ts",
+      "sha256": "a8959c687bca4d9f6bf8ea6ea3ebdb37d445ca9363e0beaeee135b4fc0e0dcf9"
+    },
+    {
+      "path": "convex/stories.ts",
+      "sha256": "e4fa8aa542ef40d0b6ee21f0e78961439a209906e3fbf53771da9a44f99f9d1e"
+    },
+    {
+      "path": "convex/team.ts",
+      "sha256": "a9fb0d6de75d7096eaed438cb5611c8d5d49ac1a6a188fc4dccfbe5f37193420"
+    },
+    {
+      "path": "convex/testimonials.ts",
+      "sha256": "8ee03d0b72a82a8821882b99a79a147e0e44fe4198c016528f87b19451a877f3"
+    },
+    {
+      "path": "convex/uploadRehearsal.ts",
+      "sha256": "b715d1c5831bbd65fe7dcecd7cda754270086ec27455758fcd20b57a351d94a6"
+    },
+    {
+      "path": "convex/usageInventory.ts",
+      "sha256": "baa82e8367722c5a1d2159698ba1bdfb6a5c6bc8b6819932d70d241b46c543d3"
+    },
+    {
+      "path": "convex/users.ts",
+      "sha256": "be780709fc77abfad1ab1b0217c098039c41585ca337e8f3a557d9017afe33a5"
+    },
+    {
+      "path": "convex/websiteAi.ts",
+      "sha256": "860482a86cb0fc336b3ee7f6f36ffeb6c3f7f875f0ec7bdb5bcb4e8dbc5d068f"
+    },
+    {
+      "path": "convex/websiteSessions.ts",
+      "sha256": "4e0688318849c2b71ff5da96d07faa497978449da1d146dc9b5779ce1ea70a2a"
+    },
+    {
+      "path": "convex/whistleblower.ts",
+      "sha256": "635c149c409ee6d1fb7a7c8b6956482f784334c663e2456819ad60455818001e"
+    },
+    {
+      "path": "shared/caseNextStep.ts",
+      "sha256": "2a593cdc50f4ca6f29d8a1dec4b0b9431c096dea12a8de24b452908b68dc1820"
+    },
+    {
+      "path": "shared/confirmedHelpContext.ts",
+      "sha256": "4cb388ea5a64e90c62b4e78bf06a8104656d0cc7ed516f88a343e31a4e9fd185"
+    },
+    {
+      "path": "shared/documentRequestActions.ts",
+      "sha256": "c82fe118518aaee7312541f212fcc9251c4376446f7067ad3b7856867c400635"
+    },
+    {
+      "path": "shared/findHelp.ts",
+      "sha256": "078a2aa113c165236e0c6e457a79db6cc1f5b2581de1633f9433bef3ac344f1c"
+    },
+    {
+      "path": "shared/helpIntakeContract.ts",
+      "sha256": "ccb5c0f174f9c849f278fad3a4920f5c12456a36d6a5347689be5a34c3b5866c"
+    },
+    {
+      "path": "shared/helpRoutingCopy.ts",
+      "sha256": "780b8c12294e03c4e9973b9fba7fb37c82dee6f7048f992123ad59ad098928c5"
+    },
+    {
+      "path": "shared/impactReporting.ts",
+      "sha256": "bcf3c07399a4835daca7fe2261ce38ed1f2e302a997778077541e9f5fd7d3959"
+    },
+    {
+      "path": "shared/intakeClarification.ts",
+      "sha256": "dad6f22be6190940a10ccf78b2217e1151944abd8afeabbce0c4c71ea2cbece6"
+    },
+    {
+      "path": "shared/intakeClarificationSession.ts",
+      "sha256": "c4d7e42a22ef6c30105e525a4cd6825b9818b750b7076fcfb96ab0142c70f19b"
+    },
+    {
+      "path": "shared/loadingCopy.ts",
+      "sha256": "c41dd9194708abf61b4f59d70b98146462282284cbeb12c5949d3b0d3a479d1d"
+    },
+    {
+      "path": "shared/notificationCopy.ts",
+      "sha256": "01d8b94817e1eb780e5c8e11df860dd2a4af3e56689733f0c0b2488b6d617f35"
+    },
+    {
+      "path": "shared/plainLanguage.ts",
+      "sha256": "289db9bdd86a6277ce8c4bba5f4c57a6fd9f05f425921f23bbbde65540ad73fd"
+    },
+    {
+      "path": "shared/privateFileDelivery.ts",
+      "sha256": "ef9ae6cebcb06f6b0510f531895a4028b8ba8af6b7ffada0f9bfa5c10fbd0d93"
+    },
+    {
+      "path": "shared/providerRouting.ts",
+      "sha256": "ff4d35988f090af5ca55a5fe38b57991039a7eb596e1c7f88cf2f8c7697a385b"
+    },
+    {
+      "path": "shared/publicDirectoryFetch.ts",
+      "sha256": "13c0f3802f6988b4ebf0d03ee85766d27ed45d508a90becb25130cb286d5f9d6"
+    },
+    {
+      "path": "shared/statusCopy.ts",
+      "sha256": "7fa58cc02071dd3ab03139a455eb7348823420202d7645bcc274fa61db9fa643"
+    },
+    {
+      "path": "shared/teamHandover.ts",
+      "sha256": "4dbf7c8c920e738bbd253dcd100ddb87b45c7a2f5ac3801d5e3fcb5f2caf8a41"
+    },
+    {
+      "path": "shared/voiceAudio.ts",
+      "sha256": "70ced555c09d40d5d174db47089f241bc2d5783f89111d221efbbbd2bc6e6860"
+    },
+    {
+      "path": "shared/websiteAiPolicy.ts",
+      "sha256": "c12ae937e0724727121905b322a53458490f56d6ef8585c6fbff56163ef83f21"
+    },
+    {
+      "path": "shared/workCaseJourney.ts",
+      "sha256": "e82c04aeb87cc2a5be27d53663f9b22b9805121782477360ffd29b6b25d20265"
+    }
+  ],
+  "productionChanged": false,
+  "remoteByteParity": "not_established_by_local_hashes"
+}

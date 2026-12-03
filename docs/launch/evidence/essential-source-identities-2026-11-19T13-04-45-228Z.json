@@ -1,0 +1,780 @@
+{
+  "checkedAt": "2026-11-19T13:04:45.228Z",
+  "scope": "development knowledge document identity and extraction only",
+  "records": [
+    {
+      "title": "Land Disputes Courts Act, Cap. 216",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/6cac157f-c3c2-4504-bb05-80382dabb76a",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/6cac157f-c3c2-4504-bb05-80382dabb76a",
+      "bytes": 640736,
+      "sha256": "eb0eb9437c9526395035f0fad83dc15f7e5a5e852943d55c9eb67ead9d18ce51",
+      "status": "pdf_parsed",
+      "pages": 26,
+      "extractableCharacters": 45067,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Land Disputes Courts Act, Cap. 216",
+      "copy": "publisher",
+      "url": "https://oagmis.oag.go.tz/portal/acts/revised/320/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://oagmis.oag.go.tz/portal/acts/revised/320/download",
+      "bytes": 640736,
+      "sha256": "eb0eb9437c9526395035f0fad83dc15f7e5a5e852943d55c9eb67ead9d18ce51",
+      "status": "pdf_parsed",
+      "pages": 26,
+      "extractableCharacters": 45067,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Personal Data Protection Act, 2022",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/9127c275-1f0a-42c7-a5cf-8a12fb718a89",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/9127c275-1f0a-42c7-a5cf-8a12fb718a89",
+      "bytes": 835674,
+      "sha256": "0c1ec2168bd30c95198eb70fee3db09052da83397100781df13e0bab8c77703f",
+      "status": "pdf_parsed",
+      "pages": 42,
+      "extractableCharacters": 65185,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Personal Data Protection Act, 2022",
+      "copy": "publisher",
+      "url": "https://pdpc.go.tz/documents/3/PERSONAL_DATA_PROTECTION_ACT_2022.pdf",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://pdpc.go.tz/documents/3/PERSONAL_DATA_PROTECTION_ACT_2022.pdf",
+      "bytes": 835674,
+      "sha256": "0c1ec2168bd30c95198eb70fee3db09052da83397100781df13e0bab8c77703f",
+      "status": "pdf_parsed",
+      "pages": 42,
+      "extractableCharacters": 65185,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Katiba ya Zanzibar ya 1984 \u2014 Toleo la 2020",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/611e00df-9f58-4619-b2a2-5a2a6d0f4a5f",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/611e00df-9f58-4619-b2a2-5a2a6d0f4a5f",
+      "bytes": 2243615,
+      "sha256": "acb6be3aa47f56505cce2dfd50a14bee0a0aab97b9c84e6318b879e8cd5815d4",
+      "status": "pdf_parsed",
+      "pages": 108,
+      "extractableCharacters": 145337,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Katiba ya Zanzibar ya 1984 \u2014 Toleo la 2020",
+      "copy": "publisher",
+      "url": "https://zaeca.go.tz/static/media/Katiba-ya-Zanzibar-ya-1984-Toleo-la-2020.8562a79d9a4994a540fe.pdf",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://zaeca.go.tz/static/media/Katiba-ya-Zanzibar-ya-1984-Toleo-la-2020.8562a79d9a4994a540fe.pdf",
+      "bytes": 2243615,
+      "sha256": "acb6be3aa47f56505cce2dfd50a14bee0a0aab97b9c84e6318b879e8cd5815d4",
+      "status": "pdf_parsed",
+      "pages": 108,
+      "extractableCharacters": 145337,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Village Land Act, Chapter 114",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/f93252ab-8ec8-407c-b4b4-1561cd0e4479",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/f93252ab-8ec8-407c-b4b4-1561cd0e4479",
+      "bytes": 996321,
+      "sha256": "f78c163958b2e1ba878a01fef9d5e8a52811fab6011061f642789403920de931",
+      "status": "pdf_parsed",
+      "pages": 104,
+      "extractableCharacters": 204343,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Village Land Act, Chapter 114",
+      "copy": "publisher",
+      "url": "https://elibrary.osg.go.tz/bitstreams/be79054f-2906-4c4e-ac46-cc357fa3eb13/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf;charset=UTF-8",
+      "finalUrl": "https://elibrary.osg.go.tz/server/api/core/bitstreams/be79054f-2906-4c4e-ac46-cc357fa3eb13/content",
+      "bytes": 996321,
+      "sha256": "f78c163958b2e1ba878a01fef9d5e8a52811fab6011061f642789403920de931",
+      "status": "pdf_parsed",
+      "pages": 104,
+      "extractableCharacters": 204343,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Law of the Child Act, Chapter 13",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/af8855d9-42bd-418e-beb1-2cbbb7664406",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/af8855d9-42bd-418e-beb1-2cbbb7664406",
+      "bytes": 865875,
+      "sha256": "3f08c46fccf036c82853b2bfe379d42e4f3df2b2d339af326204e24b3ac44eb7",
+      "status": "pdf_parsed",
+      "pages": 72,
+      "extractableCharacters": 137650,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Law of the Child Act, Chapter 13",
+      "copy": "publisher",
+      "url": "https://elibrary.osg.go.tz/bitstreams/fc075d3c-10dc-42ea-b4c0-3e99802c9ef0/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf;charset=UTF-8",
+      "finalUrl": "https://elibrary.osg.go.tz/server/api/core/bitstreams/fc075d3c-10dc-42ea-b4c0-3e99802c9ef0/content",
+      "bytes": 865875,
+      "sha256": "3f08c46fccf036c82853b2bfe379d42e4f3df2b2d339af326204e24b3ac44eb7",
+      "status": "pdf_parsed",
+      "pages": 72,
+      "extractableCharacters": 137650,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Law of Marriage Act, Chapter 29",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/01d385f3-e3be-4ea5-a4df-633c84b4de73",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/01d385f3-e3be-4ea5-a4df-633c84b4de73",
+      "bytes": 910582,
+      "sha256": "0230b8cc1997412f42a62d25e11fbf28c23c60616199ebbda668c73a2f1b5c12",
+      "status": "pdf_parsed",
+      "pages": 74,
+      "extractableCharacters": 146953,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Law of Marriage Act, Chapter 29",
+      "copy": "publisher",
+      "url": "https://oagmis.oag.go.tz/portal/acts/revised/134/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://oagmis.oag.go.tz/portal/acts/revised/134/download",
+      "bytes": 910582,
+      "sha256": "0230b8cc1997412f42a62d25e11fbf28c23c60616199ebbda668c73a2f1b5c12",
+      "status": "pdf_parsed",
+      "pages": 74,
+      "extractableCharacters": 146953,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Employment and Labour Relations Act, Chapter 366",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/5a2ed65c-0c5a-4ffe-beb4-013c5f709d9a",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/5a2ed65c-0c5a-4ffe-beb4-013c5f709d9a",
+      "bytes": 945664,
+      "sha256": "16b46130dede13b77fd925a1208ddc340f4cf46fb8c65457e5f8655859442280",
+      "status": "pdf_parsed",
+      "pages": 88,
+      "extractableCharacters": 159112,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Employment and Labour Relations Act, Chapter 366",
+      "copy": "publisher",
+      "url": "https://elibrary.osg.go.tz/bitstreams/e5eadaa6-57ca-4aa5-86e9-a51ca36bf578/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf;charset=UTF-8",
+      "finalUrl": "https://elibrary.osg.go.tz/server/api/core/bitstreams/e5eadaa6-57ca-4aa5-86e9-a51ca36bf578/content",
+      "bytes": 945664,
+      "sha256": "16b46130dede13b77fd925a1208ddc340f4cf46fb8c65457e5f8655859442280",
+      "status": "pdf_parsed",
+      "pages": 88,
+      "extractableCharacters": 159112,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Land Act, Chapter 113",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/e4d39dad-5c0b-439c-ad60-0cbab18d83e2",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/e4d39dad-5c0b-439c-ad60-0cbab18d83e2",
+      "bytes": 1492065,
+      "sha256": "a20814a7d879d3178bf749f78ebe2603c11a024e21f749f6d8df7438748538cf",
+      "status": "pdf_parsed",
+      "pages": 203,
+      "extractableCharacters": 382907,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Land Act, Chapter 113",
+      "copy": "publisher",
+      "url": "https://elibrary.osg.go.tz/bitstreams/f0254150-82b3-429e-8a62-4385f561a99a/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf;charset=UTF-8",
+      "finalUrl": "https://elibrary.osg.go.tz/server/api/core/bitstreams/f0254150-82b3-429e-8a62-4385f561a99a/content",
+      "bytes": 1492065,
+      "sha256": "a20814a7d879d3178bf749f78ebe2603c11a024e21f749f6d8df7438748538cf",
+      "status": "pdf_parsed",
+      "pages": 203,
+      "extractableCharacters": 382907,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Constitution of the United Republic of Tanzania, 1977",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/8515230b-fda6-42c0-a97e-479cd07d8db6",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/8515230b-fda6-42c0-a97e-479cd07d8db6",
+      "bytes": 519689,
+      "sha256": "d27a2826a8d18a55dd87365ad53c97df8b0f1a744ee905180487b339c8cfa1e6",
+      "status": "pdf_parsed",
+      "pages": 91,
+      "extractableCharacters": 240988,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": true,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Constitution of the United Republic of Tanzania, 1977",
+      "copy": "publisher",
+      "url": "https://oagmis.oag.go.tz/portal/constitutions/3/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://oagmis.oag.go.tz/portal/constitutions/3/download",
+      "bytes": 519689,
+      "sha256": "d27a2826a8d18a55dd87365ad53c97df8b0f1a744ee905180487b339c8cfa1e6",
+      "status": "pdf_parsed",
+      "pages": 91,
+      "extractableCharacters": 240988,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": true,
+        "mentionsFourteenthAmendment": true,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Legal Aid Act, Chapter 21",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/fa2ccaa5-bfc1-4dab-8c58-09fdef2b47cb",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/fa2ccaa5-bfc1-4dab-8c58-09fdef2b47cb",
+      "bytes": 645709,
+      "sha256": "8f08f04b92726d3253caac789228023a5e8f0dc06b09ffb06b4838e924743e70",
+      "status": "pdf_parsed",
+      "pages": 28,
+      "extractableCharacters": 48416,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Legal Aid Act, Chapter 21",
+      "copy": "publisher",
+      "url": "https://elibrary.osg.go.tz/bitstreams/77935bfe-a9bd-4ddf-88c9-14abfe2f7cb8/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf;charset=UTF-8",
+      "finalUrl": "https://elibrary.osg.go.tz/server/api/core/bitstreams/77935bfe-a9bd-4ddf-88c9-14abfe2f7cb8/content",
+      "bytes": 645709,
+      "sha256": "8f08f04b92726d3253caac789228023a5e8f0dc06b09ffb06b4838e924743e70",
+      "status": "pdf_parsed",
+      "pages": 28,
+      "extractableCharacters": 48416,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Law of Limitation Act, Cap. 89",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/6c79eb0b-b51d-40b0-85e6-d9584f9deaa8",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/6c79eb0b-b51d-40b0-85e6-d9584f9deaa8",
+      "bytes": 673620,
+      "sha256": "f92e1ee5e6057e6c4f04dac3194190bd22f647a2089dd94d3dbca39648c22f88",
+      "status": "pdf_parsed",
+      "pages": 32,
+      "extractableCharacters": 64183,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Law of Limitation Act, Cap. 89",
+      "copy": "publisher",
+      "url": "https://oagmis.oag.go.tz/portal/acts/revised/194/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://oagmis.oag.go.tz/portal/acts/revised/194/download",
+      "bytes": 673620,
+      "sha256": "f92e1ee5e6057e6c4f04dac3194190bd22f647a2089dd94d3dbca39648c22f88",
+      "status": "pdf_parsed",
+      "pages": 32,
+      "extractableCharacters": 64183,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "LSF annual summary report 2022",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/7cd85bde-5e73-4ed0-bc99-7cacc1a4541d",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/7cd85bde-5e73-4ed0-bc99-7cacc1a4541d",
+      "bytes": 1903895,
+      "sha256": "fc80e066969f70a38807b06cf450f7bfc56808ec24a4e2c7c00f07bd297c51d4",
+      "status": "pdf_parsed",
+      "pages": 28,
+      "extractableCharacters": 42641,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "LSF annual summary report 2023",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/61b55d3e-df9f-435e-989b-a944eba57275",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/61b55d3e-df9f-435e-989b-a944eba57275",
+      "bytes": 14140529,
+      "sha256": "41f3f4ceb7ea8187125767dbb8e705650e92bfddda53329ab0d622ca8e280632",
+      "status": "pdf_parsed",
+      "pages": 28,
+      "extractableCharacters": 52249,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Constitution of Zanzibar, English government-hosted copy",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/d0ce1e93-0bb8-4fc4-b848-ca0466adf610",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/d0ce1e93-0bb8-4fc4-b848-ca0466adf610",
+      "bytes": 1783311,
+      "sha256": "43e5ea6305ef79df495ccb1f08d014b5d91b857e849ef0cd2b23fccd0962f56e",
+      "status": "pdf_parsed",
+      "pages": 60,
+      "extractableCharacters": 161217,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Constitution of Zanzibar, English government-hosted copy",
+      "copy": "publisher",
+      "url": "https://www.chragg.go.tz/uploads/documents/sw-1776415749-ZANZIBAR-CONSTITUTION.pdf",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://www.chragg.go.tz/uploads/documents/sw-1776415749-ZANZIBAR-CONSTITUTION.pdf",
+      "bytes": 1783311,
+      "sha256": "43e5ea6305ef79df495ccb1f08d014b5d91b857e849ef0cd2b23fccd0962f56e",
+      "status": "pdf_parsed",
+      "pages": 60,
+      "extractableCharacters": 161217,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Labour Laws Amendments Act",
+      "copy": "stored",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/a36746ba-a6d0-4831-9895-d4655a28a736",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://joyous-spaniel-5.convex.cloud/api/storage/a36746ba-a6d0-4831-9895-d4655a28a736",
+      "bytes": 163685,
+      "sha256": "8b936bb10b5ac0d3179cf3618d0e78ea9c4863f109a6de791d0118bc099de6d7",
+      "status": "pdf_parsed",
+      "pages": 16,
+      "extractableCharacters": 21314,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": true
+      }
+    },
+    {
+      "title": "Labour Laws Amendments Act",
+      "copy": "publisher",
+      "url": "https://oagmis.oag.go.tz/portal/acts/326/download",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://oagmis.oag.go.tz/portal/acts/326/download",
+      "bytes": 163685,
+      "sha256": "8b936bb10b5ac0d3179cf3618d0e78ea9c4863f109a6de791d0118bc099de6d7",
+      "status": "pdf_parsed",
+      "pages": 16,
+      "extractableCharacters": 21314,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": true
+      }
+    },
+    {
+      "title": "Zanzibar House 2020 constitutional edition",
+      "copy": "additional_publisher",
+      "url": "https://www.zanzibarassembly.go.tz/storage/documents/Workingdocuments/all/1679905323.pdf",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://www.zanzibarassembly.go.tz/storage/documents/Workingdocuments/all/1679905323.pdf",
+      "bytes": 2243615,
+      "sha256": "acb6be3aa47f56505cce2dfd50a14bee0a0aab97b9c84e6318b879e8cd5815d4",
+      "status": "pdf_parsed",
+      "pages": 108,
+      "extractableCharacters": 145337,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": true,
+        "mentions2020": true,
+        "mentions2025LabourAmendment": false
+      }
+    },
+    {
+      "title": "Labour amendment OSG counterpart",
+      "copy": "additional_publisher",
+      "url": "https://www.osg.go.tz/uploads/documents/sw-1743136891-4%20-%20THE%20LABOUR%20LAWS%20%28AMENDMENTS%29%20ACT%2C%202024%20.pdf",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "finalUrl": "https://www.osg.go.tz/uploads/documents/sw-1743136891-4%20-%20THE%20LABOUR%20LAWS%20%28AMENDMENTS%29%20ACT%2C%202024%20.pdf",
+      "bytes": 163685,
+      "sha256": "8b936bb10b5ac0d3179cf3618d0e78ea9c4863f109a6de791d0118bc099de6d7",
+      "status": "pdf_parsed",
+      "pages": 16,
+      "extractableCharacters": 21314,
+      "extractionIsNotOcrVerification": true,
+      "editionIndicators": {
+        "mentions2005": false,
+        "mentionsFourteenthAmendment": false,
+        "mentions2016": false,
+        "mentions2020": false,
+        "mentions2025LabourAmendment": true
+      }
+    },
+    {
+      "title": "LSF public 2023 report candidate",
+      "copy": "additional_publisher",
+      "url": "https://lsftz.org/reportsfiles/Annual%20Summary%20Report%20-%202023.pdf",
+      "legalApprovalGranted": false,
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "finalUrl": "https://lsftz.org/reportsfiles/Annual%20Summary%20Report%20-%202023.pdf",
+      "bytes": 2178,
+      "sha256": "e0dad41aef3a4c320ecbdc754752d9d5465a942b9aae9173c89eb2326167a2a9",
+      "status": "not_pdf"
+    },
+    {
+      "title": "LSF public 2022 report candidate",
+      "copy": "additional_publisher",
+      "url": "https://www.lsftz.org/download-report/LSF%20annual%20summary%20report%202022%20READ%20%281%29%20%281%29.pdf",
+      "legalApprovalGranted": false,
+      "status": "fetch_or_parse_failed",
+      "errorType": "URLError"
+    },
+    {
+      "title": "LSF public strategy 2022-2026 candidate",
+      "copy": "additional_publisher",
+      "url": "https://www.lsftz.org/Publicationsfiles/LSF%20STRATEGIC%20PLAN%202022-2026%20%281%29.pdf",
+      "legalApprovalGranted": false,
+      "status": "fetch_or_parse_failed",
+      "errorType": "URLError"
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Land Disputes Courts Act, Cap. 216",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Personal Data Protection Act, 2022",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Katiba ya Zanzibar ya 1984 \u2014 Toleo la 2020",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Village Land Act, Chapter 114",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Law of the Child Act, Chapter 13",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Law of Marriage Act, Chapter 29",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Employment and Labour Relations Act, Chapter 366",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Land Act, Chapter 113",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Constitution of the United Republic of Tanzania, 1977",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Legal Aid Act, Chapter 21",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Law of Limitation Act, Cap. 89",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "LSF annual summary report 2022",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "LSF annual summary report 2023",
+      "bothPdfCopiesParsed": false,
+      "byteIdentical": null
+    },
+    {
+      "title": "Constitution of Zanzibar, English government-hosted copy",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    },
+    {
+      "title": "Labour Laws Amendments Act",
+      "bothPdfCopiesParsed": true,
+      "byteIdentical": true
+    }
+  ],
+  "backendWrites": 0,
+  "approvalsGranted": 0,
+  "currentLawCertified": false,
+  "limitations": [
+    "A PDF hash/title/date does not establish current law or complete amendments.",
+    "Text extraction and first-page inspection do not verify all OCR, tables or figures.",
+    "A website upload date or search result is not a constitutional amendment date.",
+    "No failed publisher download was silently substituted or marked verified."
+  ]
+}

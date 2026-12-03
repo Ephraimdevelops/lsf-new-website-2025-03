@@ -1,0 +1,14 @@
+{
+  "startedAt": "2026-11-19T09:24:48.684Z",
+  "mode": "real_guest_backend_local_widget_synthetic",
+  "targetSha256": "8593761e8dc00cf0faab17701f3c2b57f4290c2645ddf8859bd2ea9bfa2cc1d5",
+  "releaseReady": false,
+  "results": [],
+  "limitations": [
+    "Local compiled full-page widget; frontend hosting/CDN was not deployed or tested.",
+    "Language selection is a fixture provider; guest hooks/actions and responses are real.",
+    "No physical device, full screen-reader or DM delivery acceptance."
+  ],
+  "failure": "Hosted widget state did not arrive",
+  "completedAt": "2026-11-19T09:25:03.418Z"
+}

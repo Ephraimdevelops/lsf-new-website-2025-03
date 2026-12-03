@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-19",
+  "environment": "development:joyous-spaniel-5",
+  "productionChanged": false,
+  "verification": {
+    "contracts": {
+      "passed": 1174,
+      "failed": 0
+    },
+    "scanner": {
+      "passed": 7,
+      "failed": 0
+    },
+    "mobileTypes": "passed",
+    "webTypes": "passed",
+    "backendTypes": "passed",
+    "websiteBuild": "passed; existing large-bundle advisory",
+    "expoWebExport": "passed",
+    "gitDiffCheck": "passed",
+    "nativeDeviceAcceptance": "pending",
+    "browserVisualAcceptance": "incomplete: computer-use noWindowsAvailable"
+  },
+  "liveVoiceCheck": {
+    "target": "development:joyous-spaniel-5",
+    "model": "gpt-transcribe",
+    "synthetic": true,
+    "uploadAndScanMs": 2540,
+    "transcriptionMs": 2969,
+    "expected": "I need legal assistance with unpaid wages.",
+    "transcript": "I need legal assistance with unpaid wages.",
+    "matchesExpected": true,
+    "status": "completed",
+    "audioRemoved": true
+  },
+  "billingNote": "Live output test preceded the final conservative billing-only revision. Final revision deployed; metering regression tests passed. Validated client container duration is not used as a provider billing receipt; no receipt means the full reservation remains charged.",
+  "sourceSha256": {
+    "mobile/src/components/FeatureArtwork.tsx": "17575192ceb90df2759dabea3d837f72ccbf58c8ef6cdbb253fc5c7ba8804d11",
+    "mobile/app/(tabs)/index.tsx": "b4f991908151b3166564c856eaa538aea6e4ad3eb82242fa8eb67370a8ab99b9",
+    "mobile/app/find-services.tsx": "83ce9b5aa2f2fa07deb0e84fc47a96c4b4b65e9966766fd168bba5f862e1c4b4",
+    "mobile/src/helpIssues.ts": "5ae0639143550284b935e9ed66c3a0375eb346cee17ed5bf811b2ca7833c1240",
+    "mobile/app/sara.tsx": "8c63d68f2547e1fb4506ea9609546d1a7843b0e32cf061adc32df1c6d5fd5826",
+    "mobile/app/intake.tsx": "d67c370a48ea3fbf00d2bfb9ac49840f4117bf97d7efd976255056306bebafaa",
+    "mobile/src/intake/IntakeVoice.tsx": "308ce3d7de006b54ae900d3a3dfee3aea677d161d36edba454e503dfed98c49c",
+    "convex/intakeAudio.ts": "871f59c217313dff5d15ab7a49867a0a2ac863bb036db4250aaa5a5ea4382c5b",
+    "convex/saadaMediaActions.ts": "81cd57cd79fb0c90a04f6eb5c318368debcb67b5d472c20666ebbca21f828008",
+    "convex/lib/meteredAi.ts": "f04f9ae1be81af7647f118dee2e4bd94bf4c1f8dabdbf5ba9d5f783ae69b78b2",
+    "convex/lib/aiPricing.ts": "0f3844c0ab5a8f19e4a10040f0f6728618de8722d15f3683ce79166f072ad4f3"
+  }
+}

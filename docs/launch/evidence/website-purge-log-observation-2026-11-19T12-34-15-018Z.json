@@ -1,0 +1,98 @@
+{
+  "startedAt": "2026-11-19T12:34:15.018Z",
+  "completedAt": "2026-11-19T12:34:27.031Z",
+  "scope": "read-only development log metadata; nonmatching events discarded without export",
+  "eventsInspected": 500,
+  "purgeExecutions": [
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795079478.7108889,
+      "success": true,
+      "executionTime": 0.097392868
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795080378.5400946,
+      "success": true,
+      "executionTime": 0.147811294
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795081278.5907724,
+      "success": true,
+      "executionTime": 0.15373487
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795082178.5418444,
+      "success": true,
+      "executionTime": 0.156512583
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795083078.5878074,
+      "success": true,
+      "executionTime": 0.197101276
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795083978.5500531,
+      "success": true,
+      "executionTime": 0.159885652
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795084878.7408147,
+      "success": true,
+      "executionTime": 0.287390649
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795085778.5241098,
+      "success": true,
+      "executionTime": 0.135056788
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795086678.585689,
+      "success": true,
+      "executionTime": 0.182315883
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795087578.5278401,
+      "success": true,
+      "executionTime": 0.120249137
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795088478.582433,
+      "success": true,
+      "executionTime": 0.164955385
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795089378.6929493,
+      "success": true,
+      "executionTime": 0.230435761
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795090278.561867,
+      "success": true,
+      "executionTime": 0.152198423
+    },
+    {
+      "identifier": "websiteSessions:purge",
+      "timestamp": 1795091178.6455767,
+      "success": true,
+      "executionTime": 0.238378433
+    }
+  ],
+  "backendWrites": 0,
+  "limitations": [
+    "History is bounded to 500 recent events; absence would not prove the job never ran.",
+    "Only function identity/timing/success were retained; no messages, arguments, results or user identities exported.",
+    "Successful execution alone does not prove every expired row was removed."
+  ]
+}

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -78,7 +79,7 @@ const AdminPublications = () => {
   const [editingPublication, setEditingPublication] = useState<Publication | undefined>();
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
 
-  const publications = useQuery(api.publications.get) || [];
+  const publications = useQuery(api.publications.get, {}) || [];
   const deletePublication = useMutation(api.publications.remove);
 
   // Get unique values for filters
@@ -208,17 +209,16 @@ const AdminPublications = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold font-panton">Publications Management</h2>
-          <p className="text-sm text-gray-600 font-calibri">
-            Manage and organize your publication library
-          </p>
-        </div>
-        <Button onClick={handleCreatePublication} className="shrink-0 gap-2 font-calibri">
-          <Plus size={16} /> Add Publication
-        </Button>
-      </div>
+      <WorkHeader
+        eyebrow="Website & publishing"
+        title="Publications"
+        description="Manage and organize your publication library."
+        action={
+          <Button onClick={handleCreatePublication} className="shrink-0 gap-2">
+            <Plus size={16} /> Add Publication
+          </Button>
+        }
+      />
 
       {/* Filters and Search */}
       <Card>

@@ -1,3 +1,5 @@
+import { useLanguage } from "../src/i18n";
+import { useIsFocused } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Redirect } from "expo-router";
@@ -9,16 +11,20 @@ import { colors, spacing, type } from "../src/theme";
 const logoWhite = require("../assets/lsf-logo-white.png");
 
 export default function Index() {
+  const isFocused = useIsFocused();
   const [destination, setDestination] = useState<"/onboarding" | "/(tabs)" | null>(null);
   useEffect(() => {
     AsyncStorage.getItem("haki-yangu:onboarded")
       .then((value) => setDestination(value === "yes" ? "/(tabs)" : "/onboarding"));
   }, []);
+  if (!isFocused) return null;
   if (!destination) return <LoadingScreen />;
   return <Redirect href={destination} />;
 }
 
 function LoadingScreen() {
+  const { locale } = useLanguage();
+  const sw = locale === "sw";
   return (
     <ImageBackground source={logoWhite} resizeMode="cover" imageStyle={styles.watermark} style={styles.loading}>
       <View style={styles.skyBand} />
@@ -39,13 +45,13 @@ function LoadingScreen() {
       <View style={styles.logoBadge}><BrandMark light markOnly /></View>
       <View style={styles.copy}>
         <Text style={styles.eyebrow}>Legal Services Facility</Text>
-        <Text style={styles.title}>Rights within reach.</Text>
-        <Text style={styles.body}>Support for GBV rights, land justice, social justice, and climate resilience.</Text>
+        <Text style={styles.title}>{sw ? "Jua haki zako. Pata msaada." : "Know your rights. Find help."}</Text>
+        <Text style={styles.body}>{sw ? "Pata taarifa na msaada kuhusu haki zako." : "Find information and help with your rights."}</Text>
       </View>
       <View style={styles.tags}>
-        <View style={styles.tag}><Ionicons name="shield-checkmark-outline" size={15} color={colors.surface} /><Text style={styles.tagText}>GBV rights</Text></View>
-        <View style={styles.tag}><Ionicons name="leaf-outline" size={15} color={colors.surface} /><Text style={styles.tagText}>Climate justice</Text></View>
-        <View style={styles.tag}><Ionicons name="map-outline" size={15} color={colors.surface} /><Text style={styles.tagText}>Land rights</Text></View>
+        <View style={styles.tag}><Ionicons name="shield-checkmark-outline" size={15} color={colors.surface} /><Text style={styles.tagText}>{sw ? "Usalama na ukatili" : "Safety and violence"}</Text></View>
+        <View style={styles.tag}><Ionicons name="leaf-outline" size={15} color={colors.surface} /><Text style={styles.tagText}>{sw ? "Haki na tabianchi" : "Rights and climate"}</Text></View>
+        <View style={styles.tag}><Ionicons name="map-outline" size={15} color={colors.surface} /><Text style={styles.tagText}>{sw ? "Haki za ardhi" : "Land rights"}</Text></View>
       </View>
     </ImageBackground>
   );
@@ -76,10 +82,10 @@ const styles = StyleSheet.create({
   bodyShape: { marginTop: -18, width: 120, height: 92, borderRadius: 28, backgroundColor: "#F4D8C8" },
   logoBadge: { position: "absolute", top: 58, left: spacing.xxl, width: 104, height: 58, borderRadius: 18, backgroundColor: "rgba(138,21,56,0.34)", alignItems: "center", justifyContent: "center" },
   copy: { gap: spacing.md, marginBottom: spacing.xl },
-  eyebrow: { fontFamily: type.bold, color: colors.peach, fontSize: 12, letterSpacing: 0, textTransform: "uppercase" },
-  title: { fontFamily: type.bold, color: colors.surface, fontSize: 42, lineHeight: 44 },
+  eyebrow: { fontFamily: type.bold, fontWeight: "700", color: colors.peach, fontSize: 13, letterSpacing: 0, textTransform: "uppercase" },
+  title: { fontFamily: type.bold, fontWeight: "700", color: colors.surface, fontSize: 42, lineHeight: 44 },
   body: { maxWidth: 320, fontFamily: type.regular, color: colors.surface, fontSize: 15, lineHeight: 23 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginBottom: spacing.lg },
   tag: { flexDirection: "row", alignItems: "center", gap: spacing.xs, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: "rgba(255,255,255,0.24)", paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  tagText: { fontFamily: type.bold, color: colors.surface, fontSize: 11 },
+  tagText: { fontFamily: type.bold, fontWeight: "700", color: colors.surface, fontSize: 13 },
 });

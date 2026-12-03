@@ -13,7 +13,7 @@ export function QuickExit({ locale }: { locale: Locale }) {
       style={styles.button}
     >
       <Ionicons name="exit-outline" size={16} color={colors.surface} />
-      <Text style={styles.text}>{locale === "sw" ? "Toka" : "Exit"}</Text>
+      <Text style={styles.text}>{locale === "sw" ? "Toka haraka" : "Quick exit"}</Text>
     </Pressable>
   );
 }
@@ -29,5 +29,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.burgundy,
     paddingHorizontal: spacing.md,
   },
-  text: { fontFamily: type.bold, color: colors.surface, fontSize: 12 },
+  text: { fontFamily: type.bold, fontWeight: "700", color: colors.surface, fontSize: 13 },
 });

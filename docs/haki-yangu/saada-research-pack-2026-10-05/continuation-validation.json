@@ -1,0 +1,22 @@
+{
+  "checkedOn": "2026-10-05",
+  "status": "passed",
+  "checks": [
+    "All source files and OCR outputs match recorded hashes",
+    "PDF-page markers complete and in order",
+    "34 pathway and bilingual source bundles resolve; criminal/family topic mappings checked",
+    "Form candidate pages within actual source bounds",
+    "Amendment relationships resolve and remain uncertified",
+    "Upload candidates deduplicated and unapproved; summaries excluded from binding reasons",
+    "4344 geography row IDs unique; original code strings and source hashes preserved",
+    "Review queue and28 requirements unique;49 evaluations present"
+  ],
+  "notValidated": [
+    "Legal currency/completeness, holdings or applicability",
+    "Kiswahili correctness and accessibility",
+    "Provider registration, contact, hours or capacity",
+    "Reuse permission",
+    "Current geographic boundaries or GIS topology",
+    "Live backend, retrieval, bookings or referral integrations"
+  ]
+}

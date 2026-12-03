@@ -1,17 +1,23 @@
+import BrandLoading from '@/components/shared/BrandLoading';
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
 import { Bot, Users, MessageSquare, Zap, Clock, Activity, ThumbsUp, DollarSign, ShieldAlert } from "lucide-react";
 
+import AiInformationReports from './AiInformationReports';
 import OpsDashboard from './OpsDashboard';
 
 const AdminSaraAnalytics = () => {
     const [riskDisposition, setRiskDisposition] = useState<"open" | "reviewed" | "escalated" | "case_follow_up" | "false_positive">("open");
     const [riskNotes, setRiskNotes] = useState<Record<string, string>>({});
     const analytics = useQuery(api.sara_chat.getAnalytics);
+    const sources = useQuery(api.sara.getDocuments);
+    const publicServices = useQuery(api.justiceServices.listPublicServices, {});
+    const readyParalegals = useQuery(api.paralegals.listApprovedParalegals, { verifiedOnly: true });
     const riskEvents = useQuery(api.sara_chat.getRiskEvents, { dispositionStatus: riskDisposition });
     const resolveRiskEvent = useMutation(api.sara_chat.resolveRiskEvent);
 
@@ -30,7 +36,7 @@ const AdminSaraAnalytics = () => {
     if (!analytics) {
         return (
             <div className="flex h-[500px] items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                <BrandLoading task="content"/>
             </div>
         );
     }
@@ -46,22 +52,31 @@ const AdminSaraAnalytics = () => {
     const satisfactionRate = analytics.feedback?.total > 0
         ? Math.round((analytics.feedback.positive / analytics.feedback.total) * 100)
         : 0;
+    const approvedSources = sources?.filter((source) =>
+        source.sourceType!=="lsf_knowledge" && source.approvalStatus === "approved" &&
+        source.indexingStatus === "ready" &&
+        typeof source.reviewDueAt === "number" &&
+        source.reviewDueAt > Date.now()
+    ).length;
+    const inventoryLoading = sources === undefined || publicServices === undefined || readyParalegals === undefined;
 
     return (
         <div className="space-y-8 animate-fade-in">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-3xl font-bold tracking-tight text-gray-900">Saada AI Overview</h2>
-                    <p className="text-muted-foreground mt-1">Real-time performance metrics for the legal assistant.</p>
-                </div>
-                <div className="flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-full text-sm font-medium border border-green-100">
-                    <Activity className="h-4 w-4 animate-pulse" />
-                    System Healthy
-                </div>
-            </div>
+            <WorkHeader
+                eyebrow="Haki Yangu AI & analytics"
+                title="Haki Yangu AI statistics"
+                description="Real-time performance metrics for the legal assistant."
+                action={
+                    <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${inventoryLoading ? "bg-gray-50 text-gray-700 border-gray-200" : approvedSources === 0 ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-blue-50 text-blue-800 border-blue-200"}`}>
+                        <Activity className="h-4 w-4" />
+                        {inventoryLoading ? "Checking readiness" : approvedSources === 0 ? "Legal sources need approval" : `${approvedSources} current approved sources`}
+                    </div>
+                }
+            />
 
             {/* CONTROL PANEL - KILL SWITCH */}
             <OpsDashboard />
+            <AiInformationReports />
 
             {/* Key Metrics */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
@@ -77,12 +92,12 @@ const AdminSaraAnalytics = () => {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Users</CardTitle>
+                        <CardTitle className="text-sm font-medium">People who used Haki Yangu AI</CardTitle>
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{analytics.activeUsers}</div>
-                        <p className="text-xs text-muted-foreground">Unique conversations</p>
+                        <p className="text-xs text-muted-foreground">Lifetime distinct user IDs</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -92,7 +107,7 @@ const AdminSaraAnalytics = () => {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{analytics.last24h}</div>
-                        <p className="text-xs text-muted-foreground">Messages today</p>
+                        <p className="text-xs text-muted-foreground">Messages in the last 24 hours</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -101,7 +116,7 @@ const AdminSaraAnalytics = () => {
                         <ThumbsUp className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{satisfactionRate}%</div>
+                        <div className="text-2xl font-bold">{analytics.feedback?.total > 0 ? `${satisfactionRate}%` : "—"}</div>
                         <p className="text-xs text-muted-foreground">
                             {analytics.feedback?.positive || 0} 👍 / {analytics.feedback?.negative || 0} 👎
                         </p>
@@ -109,7 +124,7 @@ const AdminSaraAnalytics = () => {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">API Cost</CardTitle>
+                        <CardTitle className="text-sm font-medium">Estimated API Cost</CardTitle>
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -135,7 +150,7 @@ const AdminSaraAnalytics = () => {
                         <div>
                             <CardTitle className="flex items-center gap-2">
                                 <ShieldAlert className="h-5 w-5 text-primary" />
-                                Saada Governance Events
+                                Haki Yangu AI Governance Events
                             </CardTitle>
                             <CardDescription>
                                 Latest policy blocks, emergency keyword bypasses, low-confidence retrievals, and tool-routing events.
@@ -156,7 +171,7 @@ const AdminSaraAnalytics = () => {
                 </CardHeader>
                 <CardContent>
                     {riskEvents === undefined ? (
-                        <p className="text-sm text-muted-foreground">Loading risk events...</p>
+                        <BrandLoading compact text={"Loading risk events..."}/>
                     ) : riskEvents.length === 0 ? (
                         <p className="text-sm text-muted-foreground">No governance events recorded yet.</p>
                     ) : (
@@ -260,40 +275,45 @@ const AdminSaraAnalytics = () => {
                     </CardContent>
                 </Card>
 
-                {/* Distribution (Placeholder for now, can be role distribution) */}
                 <Card className="col-span-3">
                     <CardHeader>
-                        <CardTitle>System Health</CardTitle>
+                        <CardTitle>Knowledge and service inventory</CardTitle>
                         <CardDescription>
-                            Saada is operating optimally. Knowledge base access is active.
+                            Live eligible records. This is an inventory check, not a model uptime or legal quality test.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
-                            <div className="flex items-center justify-between p-4 border rounded-lg bg-gray-50">
+                            <div className="flex items-center justify-between gap-3 p-4 border rounded-lg bg-gray-50">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                    <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-700">
                                         <Bot className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="font-medium text-sm text-gray-900">AI Model Status</p>
-                                        <p className="text-xs text-gray-500">GPT-4o Online</p>
+                                        <p className="font-medium text-sm text-gray-900">Current approved legal sources</p>
+                                        <p className="text-xs text-gray-500">Approved, indexed and within review date; latest 100 source records checked</p>
                                     </div>
                                 </div>
-                                <div className="h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse" />
+                                <strong className="text-lg tabular-nums">{approvedSources ?? "—"}</strong>
                             </div>
-
-                            <div className="flex items-center justify-between p-4 border rounded-lg bg-gray-50">
+                            <div className="flex items-center justify-between gap-3 p-4 border rounded-lg bg-gray-50">
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
                                         <Users className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="font-medium text-sm text-gray-900">Paralegal Database</p>
-                                        <p className="text-xs text-gray-500">Connected & Indexed</p>
+                                        <p className="font-medium text-sm text-gray-900">Ready verified paralegals</p>
+                                        <p className="text-xs text-gray-500">Approved public profiles meeting readiness rules</p>
                                     </div>
                                 </div>
-                                <div className="h-2.5 w-2.5 rounded-full bg-green-500" />
+                                <strong className="text-lg tabular-nums">{readyParalegals?.length ?? "—"}</strong>
+                            </div>
+                            <div className="flex items-center justify-between gap-3 p-4 border rounded-lg bg-gray-50">
+                                <div>
+                                    <p className="font-medium text-sm text-gray-900">Verified public services</p>
+                                    <p className="text-xs text-gray-500">Currently eligible for Find Help</p>
+                                </div>
+                                <strong className="text-lg tabular-nums">{publicServices?.length ?? "—"}</strong>
                             </div>
                         </div>
                     </CardContent>

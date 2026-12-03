@@ -1,9 +1,7 @@
 import { v } from "convex/values";
-import { action, mutation, query, internalMutation } from "./_generated/server";
-import { internal } from "./_generated/api";
+import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
-import OpenAI from "openai";
 import { requireAnyRole } from "./lib/auth";
 
 // ==========================================
@@ -94,6 +92,12 @@ export const logEvent = mutation({
         visitorId: v.optional(v.string()),
     },
     handler: async (ctx, args) => {
+        // Public callers may be stale or malicious. Never retain URL queries,
+        // referrers, user agents, search text, or arbitrary metadata here.
+        const safeMeta = args.type === "page_view" ? {
+            sourceClass: ["direct", "search", "social", "other"].includes(getStringMeta(args.meta, "sourceClass") || "") ? getStringMeta(args.meta, "sourceClass") : undefined,
+            deviceClass: ["mobile", "desktop"].includes(getStringMeta(args.meta, "deviceClass") || "") ? getStringMeta(args.meta, "deviceClass") : undefined,
+        } : args.type === "search" ? undefined : args.meta;
         // 1. Deduplication Guard: Skip if same visitor logged same event in last 5s
         if (args.visitorId && (args.type === "page_view" || args.type.includes("_view"))) {
             const fiveSecsAgo = Date.now() - 5000;
@@ -115,7 +119,7 @@ export const logEvent = mutation({
             type: args.type,
             resourceId: args.resourceId,
             resourceType: args.resourceType,
-            meta: args.meta,
+            meta: safeMeta,
             userId: identity?.subject || "anonymous",
             visitorId: args.visitorId,
             timestamp: Date.now(),
@@ -152,15 +156,13 @@ export const getKnowledgeStats = query({
         // Get all publication downloads
         const downloads = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "publication_download"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "publication_download").gte("timestamp", cutoff))
             .collect();
 
         // Get all news views
         const newsViews = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "news_view"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "news_view").gte("timestamp", cutoff))
             .collect();
 
         // Aggregate top PDFs
@@ -216,22 +218,19 @@ export const getParalegalFunnel = query({
         // Stage 1: Page Views
         const pageViews = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "paralegal_page_view"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "paralegal_page_view").gte("timestamp", cutoff))
             .collect();
 
         // Stage 2: Signup Starts
         const signupStarts = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "paralegal_signup_start"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "paralegal_signup_start").gte("timestamp", cutoff))
             .collect();
 
         // Stage 3: Signup Completes
         const signupCompletes = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "paralegal_signup_complete"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "paralegal_signup_complete").gte("timestamp", cutoff))
             .collect();
 
         const stage1 = pageViews.length;
@@ -273,7 +272,7 @@ export const getCostMetrics = query({
         // Get all SARA chats
         const chats = await ctx.db
             .query("sara_chats")
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_timestamp", q => q.gte("timestamp", cutoff))
             .collect();
 
         // Calculate total tokens
@@ -301,8 +300,7 @@ export const getCostMetrics = query({
         // Count unique sessions
         const sessions = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "sara_session_start"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "sara_session_start").gte("timestamp", cutoff))
             .collect();
 
         const sessionCount = sessions.length || 1;
@@ -331,8 +329,7 @@ export const getChatTopicStats = query({
 
         const events = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "chat_topic"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "chat_topic").gte("timestamp", cutoff))
             .collect();
 
         // Aggregate by topic
@@ -381,8 +378,7 @@ export const getDailyChats = query({
 
         const sessions = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "sara_session_start"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "sara_session_start").gte("timestamp", cutoff))
             .collect();
 
         // Aggregate by date
@@ -457,91 +453,6 @@ export const getUserGrowth = query({
 });
 
 // ==========================================
-// AI CHAT CLASSIFIER (The Missing Link)
-// Uses GPT-4o-mini to categorize chat topics
-// ==========================================
-
-export const classifyChat = action({
-    args: {
-        userId: v.string(),
-        transcript: v.string(),
-    },
-    handler: async (ctx, args) => {
-        const identity = await ctx.auth.getUserIdentity();
-        if (!identity || identity.subject !== args.userId) {
-            throw new Error("Unauthorized");
-        }
-
-        const openai = new OpenAI({
-            apiKey: process.env.OPENAI_API_KEY,
-        });
-
-        try {
-            const response = await openai.chat.completions.create({
-                model: "gpt-4o-mini",
-                messages: [
-                    {
-                        role: "system",
-                        content: `You are a legal topic classifier for Tanzania. Given a chat transcript, classify it into exactly ONE category:
-                        
-- Land: Land disputes, property rights, land ownership, inheritance of land
-- Probate: Wills, estate administration, inheritance (non-land), succession
-- GBV: Gender-based violence, domestic abuse, sexual harassment, protection orders
-- Child: Child custody, child support, children's rights, adoption
-- Employment: Labor disputes, wrongful termination, wages, workplace issues
-- Other: Any topic not fitting above categories
-
-Respond with ONLY the category name, nothing else.`,
-                    },
-                    {
-                        role: "user",
-                        content: args.transcript,
-                    },
-                ],
-                temperature: 0,
-                max_tokens: 10,
-            });
-
-            const topic = response.choices[0]?.message?.content?.trim() || "Other";
-
-            // Validate topic
-            const validTopics = ["Land", "Probate", "GBV", "Child", "Employment", "Other"];
-            const finalTopic = validTopics.includes(topic) ? topic : "Other";
-
-            // Log the classification as an analytics event
-            await ctx.runMutation(internal.analytics.logClassification, {
-                userId: args.userId,
-                topic: finalTopic,
-            });
-
-            console.log(`[AI CLASSIFIER] Topic classified: ${finalTopic}`);
-            return { topic: finalTopic };
-        } catch (error) {
-            console.error("[AI CLASSIFIER] Error:", error);
-            return { topic: "Other" };
-        }
-    },
-});
-
-// Internal mutation to log classification (called by classifyChat action)
-export const logClassification = internalMutation({
-    args: {
-        userId: v.string(),
-        topic: v.string(),
-    },
-    handler: async (ctx, args) => {
-        await ctx.db.insert("analytics_events", {
-            type: "chat_topic",
-            resourceId: args.topic,
-            meta: { topic: args.topic },
-            userId: args.userId,
-            timestamp: Date.now(),
-            sessionDate: new Date().toISOString().split('T')[0],
-        });
-    },
-});
-
-// ==========================================
 // LEGACY COMPATIBILITY
 // ==========================================
 
@@ -555,8 +466,7 @@ export const getPageViewStats = query({
 
         const events = await ctx.db
             .query("analytics_events")
-            .withIndex("by_type", (q) => q.eq("type", "page_view"))
-            .filter((q) => q.gte(q.field("timestamp"), cutoff))
+            .withIndex("by_type_timestamp", q => q.eq("type", "page_view").gte("timestamp", cutoff))
             .collect();
 
         const pageStats: Record<string, number> = {};
@@ -611,21 +521,21 @@ export const getDashboardOverview = query({
             recentNews,
             recentPubs
         ] = await Promise.all([
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "page_view")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "publication_download")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "news_view")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "news_read")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "news_click")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "opportunity_view")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "opportunity_apply_click")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "story_view")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "donation_click")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "page_view").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "publication_download").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "news_view").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "news_read").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "news_click").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "opportunity_view").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "opportunity_apply_click").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "story_view").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "donation_click").gte("timestamp", cutoff)).collect(),
 
             // Programs tracked via page reads (legacy or specific events)
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "paralegal_page_view")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "paralegal_signup_start")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "paralegal_signup_complete")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
-            ctx.db.query("analytics_events").withIndex("by_type", q => q.eq("type", "sara_session_start")).filter(q => q.gte(q.field("timestamp"), cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "paralegal_page_view").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "paralegal_signup_start").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "paralegal_signup_complete").gte("timestamp", cutoff)).collect(),
+            ctx.db.query("analytics_events").withIndex("by_type_timestamp", q => q.eq("type", "sara_session_start").gte("timestamp", cutoff)).collect(),
 
             // Document counts
             ctx.db.query("news").collect().then(res => res.length),
@@ -638,7 +548,7 @@ export const getDashboardOverview = query({
 
 
         // 4. Calculate Key Metrics
-        const totalPageViews = allPageViews.length + allNewsViews.length + allProgramViews.length;
+        const totalPageViews = allPageViews.length;
         const totalDownloads = allDownloads.length;
 
         // Accurate Unique Visitors Calculation
@@ -666,7 +576,7 @@ export const getDashboardOverview = query({
             }
         });
 
-        const totalVisitors = uniqueVisitors.size || 1; // Minimum 1 to avoid divide by zero 
+        const totalVisitors = uniqueVisitors.size;
 
         // 5. Daily Stats
         const dailyMap = new Map<string, { visitors: number; pageViews: number; downloads: number }>();
@@ -691,12 +601,18 @@ export const getDashboardOverview = query({
         };
 
         fillDaily(allPageViews, 'pageViews');
-        fillDaily(allNewsViews, 'pageViews'); // Count news as page views too
         fillDaily(allDownloads, 'downloads');
-        // Heuristic for visitors (approximating historical data since we didn't have visitorId before)
-        // If we have actual daily visitors we could compute it strictly, but let's leave the heuristic for the chart visually
-        dailyMap.forEach(entry => {
-            entry.visitors = Math.ceil(entry.pageViews / 3);
+        const dailyVisitors = new Map<string, Set<string>>();
+        allPageViews.forEach(event => {
+            const id = event.visitorId || (event.userId !== "anonymous" ? event.userId : undefined);
+            if (!id) return;
+            const date = new Date(event.timestamp).toISOString().split('T')[0];
+            if (!dailyVisitors.has(date)) dailyVisitors.set(date, new Set());
+            dailyVisitors.get(date)!.add(id);
+        });
+        dailyVisitors.forEach((ids, date) => {
+            const entry = dailyMap.get(date);
+            if (entry) entry.visitors = ids.size;
         });
 
         const dailyStats = Array.from(dailyMap.entries())
@@ -706,14 +622,14 @@ export const getDashboardOverview = query({
         // 6. Top Pages
         const pageCounts: Record<string, number> = {};
         allPageViews.forEach(e => {
-            const url = getStringMeta(e.meta, "url") || e.resourceId || 'unknown';
+            const url = e.resourceId || 'unknown';
             pageCounts[url] = (pageCounts[url] || 0) + 1;
         });
 
         const topPages = Object.entries(pageCounts)
             .sort(([, a], [, b]) => b - a)
             .slice(0, 5)
-            .map(([page, views]) => ({ page, views, change: 0 })); // Change is 0 for now
+            .map(([page, views]) => ({ page, views }));
 
         // 7. Content Performance
         // Merge news and downloads info
@@ -787,16 +703,22 @@ export const getDashboardOverview = query({
             const vid = e.visitorId ? `vid_${e.visitorId}` : (e.userId !== "anonymous" ? `uid_${e.userId}` : null);
             if (!vid) return;
             const userAgent = getStringMeta(e.meta, "userAgent");
+            const deviceClass = getStringMeta(e.meta, "deviceClass");
             const referrer = getStringMeta(e.meta, "referrer");
+            const sourceClass = getStringMeta(e.meta, "sourceClass");
 
             // Device Tracking
-            if (userAgent && !visitorDevices.has(vid)) {
+            if (deviceClass && ["mobile", "desktop"].includes(deviceClass) && !visitorDevices.has(vid)) {
+                visitorDevices.set(vid, deviceClass);
+            } else if (userAgent && !visitorDevices.has(vid)) {
                 const ua = userAgent.toLowerCase();
                 const isMobile = /mobile|android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua);
                 visitorDevices.set(vid, isMobile ? 'mobile' : 'desktop');
             }
             // Source Tracking
-            if (referrer !== undefined && !visitorSources.has(vid)) {
+            if (sourceClass && ["direct", "search", "social", "other"].includes(sourceClass) && !visitorSources.has(vid)) {
+                visitorSources.set(vid, sourceClass);
+            } else if (referrer !== undefined && !visitorSources.has(vid)) {
                 const ref = referrer.toLowerCase();
                 if (!ref || ref === 'direct') visitorSources.set(vid, 'direct');
                 else if (ref.includes('google') || ref.includes('bing') || ref.includes('yahoo')) visitorSources.set(vid, 'search');
@@ -818,49 +740,22 @@ export const getDashboardOverview = query({
             else otherSourceCount++;
         });
 
-        // Default fallbacks if no data yet
         const trafficSources = visitorsWithReferrer > 0 ? [
             { source: 'Direct', visitors: directCount, percentage: Math.round((directCount / visitorsWithReferrer) * 100) },
             { source: 'Search', visitors: searchCount, percentage: Math.round((searchCount / visitorsWithReferrer) * 100) },
             { source: 'Social', visitors: socialCount, percentage: Math.round((socialCount / visitorsWithReferrer) * 100) },
             { source: 'Other', visitors: otherSourceCount, percentage: Math.round((otherSourceCount / visitorsWithReferrer) * 100) }
-        ].filter(t => t.visitors > 0) : [
-            { source: 'Direct', visitors: Math.floor(totalVisitors * 0.4), percentage: 40 },
-            { source: 'Google', visitors: Math.floor(totalVisitors * 0.35), percentage: 35 },
-            { source: 'Social', visitors: Math.floor(totalVisitors * 0.25), percentage: 25 },
-        ];
+        ].filter(t => t.visitors > 0) : [];
 
         const deviceTypes = visitorsWithDevice > 0 ? [
             { device: 'Desktop', users: desktopCount, percentage: Math.round((desktopCount / visitorsWithDevice) * 100) },
             { device: 'Mobile', users: mobileCount, percentage: Math.round((mobileCount / visitorsWithDevice) * 100) },
-        ] : [
-            { device: 'Desktop', users: Math.floor(totalVisitors * 0.6), percentage: 60 },
-            { device: 'Mobile', users: Math.floor(totalVisitors * 0.4), percentage: 40 },
-        ];
+        ] : [];
 
-        // Session & Bounce Rate
-        const visitorSessions = new Map<string, { start: number, end: number, count: number }>();
-        allEvents.forEach(e => {
-            const vid = e.visitorId ? `vid_${e.visitorId}` : (e.userId !== "anonymous" ? `uid_${e.userId}` : null);
-            if (!vid) return;
-            if (!visitorSessions.has(vid)) visitorSessions.set(vid, { start: e.timestamp, end: e.timestamp, count: 1 });
-            else {
-                const session = visitorSessions.get(vid)!;
-                session.count++;
-                if (e.timestamp < session.start) session.start = e.timestamp;
-                if (e.timestamp > session.end) session.end = e.timestamp;
-            }
-        });
-
-        let bounces = 0, totalSessionDurationMs = 0, multiEventVisitors = 0;
-        visitorSessions.forEach(session => {
-            // Bounce: 1 event or < 5s duration
-            if (session.count === 1 || (session.end - session.start < 5000)) bounces++;
-            else { multiEventVisitors++; totalSessionDurationMs += (session.end - session.start); }
-        });
-
-        const bounceRate = visitorSessions.size > 0 ? Math.round((bounces / visitorSessions.size) * 1000) / 10 : 42.3;
-        const avgSessionDuration = multiEventVisitors > 0 ? Math.round((totalSessionDurationMs / multiEventVisitors) / 1000) : 245;
+        // The existing events have no session boundary or end signal. Do not infer
+        // duration or bounce rate from a visitor's entire history.
+        const bounceRate = null;
+        const avgSessionDuration = null;
 
         return {
             totalVisitors,
@@ -875,7 +770,7 @@ export const getDashboardOverview = query({
             dailyStats,
             realTimeStats: {
                 activeUsers: activeUsersCount, // Real 5-minute activity window
-                currentPageViews: dailyStats[dailyStats.length - 1]?.pageViews || 0
+                currentPageViews: allPageViews.filter(event => event.timestamp >= Date.now() - 60 * 60 * 1000).length
             },
             documentCounts: {
                 news: totalNewsDocs,
@@ -912,6 +807,152 @@ export const getDashboardOverview = query({
                     sessions: allSaraSessions.length,
                 }
             }
+        };
+    },
+});
+
+function classifyLegalTopic(text: string): string {
+    const t = text.toLowerCase();
+    if (/(ardhi|land|nyumba|mpaka|kiwanja|hati|pango|kodi ya nyumba|evict)/.test(t)) return "Land & Housing";
+    if (/(gbv|ukatili|ubakaji|ndoa|talaka|mtoto|watoto|mirathi|urithi|domestic|custody|maintenance)/.test(t)) return "GBV & Family";
+    if (/(polisi|dhamana|mahakama|jinai|kamatwa|arrest|bail|criminal|theft|wizi|shambulio)/.test(t)) return "Criminal & Arrest";
+    if (/(kazi|ajira|mshahara|fukuzwa|mwajiri|labour|labor|employment|cma|salary|termination)/.test(t)) return "Employment & Labour";
+    if (/(mtandao|faragha|picha|data|cyber|privacy|hack|impersonat|tiktok|instagram|facebook)/.test(t)) return "Digital & Privacy";
+    if (/(ulemavu|disability|ukimwi|hiv|aids|afya|matibabu|climate|tabianchi|maji)/.test(t)) return "Health, Disability & Climate";
+    if (/(msaidizi|paralegal|kliniki|clinic|msaada wa kisheria|legal aid|kinondoni|ilala|temeke|arusha|mwanza|dodoma)/.test(t)) return "Paralegal & Clinic Lookup";
+    return "General / Other";
+}
+
+export const getAiChatbotAnalytics = query({
+    args: { days: v.optional(v.number()) },
+    handler: async (ctx, args) => {
+        await requireAnyRole(ctx, ["admin"]);
+
+        const daysAgo = Math.min(Math.max(args.days || 30, 1), 365);
+        const cutoff = Date.now() - daysAgo * 24 * 60 * 60 * 1000;
+
+        const [
+            socialConversations,
+            allSocialMessages,
+            allSaraChats,
+            allWebsiteTurns,
+            allUsageCalls,
+        ] = await Promise.all([
+            ctx.db.query("social_conversations").collect(),
+            ctx.db.query("social_messages").collect(),
+            ctx.db.query("sara_chats").withIndex("by_timestamp", (q) => q.gte("timestamp", cutoff)).collect(),
+            ctx.db.query("website_ai_turns").collect(),
+            ctx.db.query("ai_usage_calls").collect(),
+        ]);
+
+        const socialMessages = allSocialMessages.filter((m) => m.sentAt >= cutoff);
+        const websiteTurns = allWebsiteTurns.filter((w) => w.createdAt >= cutoff);
+        const usageCalls = allUsageCalls.filter((u) => u.createdAt >= cutoff);
+
+        const consentedCount = socialConversations.filter((c) => c.consent).length;
+        const consentRate = socialConversations.length > 0
+            ? Math.round((consentedCount / socialConversations.length) * 100)
+            : 0;
+
+        const appUserMessages = allSaraChats.filter((c) => c.role === "user");
+        const appAssistantMessages = allSaraChats.filter((c) => c.role === "assistant");
+
+        const channelLabels: Record<string, string> = {
+            whatsapp: "WhatsApp",
+            messenger: "Messenger",
+            instagram: "Instagram",
+        };
+        const channelCounts: Record<string, { messages: number; conversations: number; consented: number }> = {
+            WhatsApp: { messages: 0, conversations: 0, consented: 0 },
+            Messenger: { messages: 0, conversations: 0, consented: 0 },
+            Instagram: { messages: 0, conversations: 0, consented: 0 },
+            "Haki Yangu App": { messages: appUserMessages.length, conversations: new Set(appUserMessages.map((m) => m.userId)).size, consented: new Set(appUserMessages.map((m) => m.userId)).size },
+            "Website AI": { messages: websiteTurns.length, conversations: new Set(websiteTurns.map((w) => w.sessionId)).size, consented: new Set(websiteTurns.map((w) => w.sessionId)).size },
+        };
+
+        for (const conv of socialConversations) {
+            const label = channelLabels[conv.channel] ?? conv.channel;
+            if (!channelCounts[label]) channelCounts[label] = { messages: 0, conversations: 0, consented: 0 };
+            channelCounts[label].conversations += 1;
+            if (conv.consent) channelCounts[label].consented += 1;
+        }
+        for (const msg of socialMessages) {
+            const label = channelLabels[msg.channel] ?? msg.channel;
+            if (!channelCounts[label]) channelCounts[label] = { messages: 0, conversations: 0, consented: 0 };
+            channelCounts[label].messages += 1;
+        }
+
+        const languageCounts: Record<string, number> = { Swahili: 0, English: 0, Unspecified: 0 };
+        for (const msg of socialMessages) {
+            if (msg.replyLocale === "sw") languageCounts.Swahili += 1;
+            else if (msg.replyLocale === "en") languageCounts.English += 1;
+            else languageCounts.Unspecified += 1;
+        }
+
+        const dailyMap: Record<string, { date: string; whatsapp: number; messenger: number; instagram: number; app: number; website: number }> = {};
+        for (let i = daysAgo - 1; i >= 0; i--) {
+            const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+            const dateStr = d.toISOString().split("T")[0];
+            dailyMap[dateStr] = { date: dateStr, whatsapp: 0, messenger: 0, instagram: 0, app: 0, website: 0 };
+        }
+        for (const msg of socialMessages) {
+            const dateStr = new Date(msg.sentAt).toISOString().split("T")[0];
+            if (dailyMap[dateStr]) {
+                if (msg.channel === "whatsapp") dailyMap[dateStr].whatsapp += 1;
+                else if (msg.channel === "messenger") dailyMap[dateStr].messenger += 1;
+                else if (msg.channel === "instagram") dailyMap[dateStr].instagram += 1;
+            }
+        }
+        for (const chat of appUserMessages) {
+            const dateStr = new Date(chat.timestamp).toISOString().split("T")[0];
+            if (dailyMap[dateStr]) dailyMap[dateStr].app += 1;
+        }
+        for (const turn of websiteTurns) {
+            const dateStr = new Date(turn.createdAt).toISOString().split("T")[0];
+            if (dailyMap[dateStr]) dailyMap[dateStr].website += 1;
+        }
+
+        const topicCounts: Record<string, number> = {};
+        for (const msg of socialMessages) {
+            const topic = classifyLegalTopic(msg.transcribedText || msg.text || "");
+            topicCounts[topic] = (topicCounts[topic] || 0) + 1;
+        }
+        for (const chat of appUserMessages) {
+            const topic = classifyLegalTopic(chat.content || "");
+            topicCounts[topic] = (topicCounts[topic] || 0) + 1;
+        }
+
+        const totalCostMicroUsd = usageCalls.reduce((sum, u) => sum + (u.costMicroUsd ?? 0), 0);
+
+        return {
+            summary: {
+                totalSocialConversations: socialConversations.length,
+                consentedConversations: consentedCount,
+                consentRate,
+                totalSocialMessages: socialMessages.length,
+                totalAppMessages: appUserMessages.length,
+                totalWebsiteTurns: websiteTurns.length,
+                humanHandoffs: socialMessages.filter((m) => Boolean(m.escalationReason) || m.status === "human_handoff").length,
+                voiceNotes: socialMessages.filter((m) => m.inputType === "audio").length,
+                estimatedCostUsd: Number((totalCostMicroUsd / 1_000_000).toFixed(4)),
+            },
+            channelBreakdown: Object.entries(channelCounts).map(([channel, stats]) => ({
+                channel,
+                ...stats,
+            })),
+            languageBreakdown: Object.entries(languageCounts)
+                .filter(([, count]) => count > 0)
+                .map(([language, count]) => ({ language, count })),
+            dailyTrend: Object.values(dailyMap),
+            topicBreakdown: Object.entries(topicCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([topic, count]) => ({ topic, count })),
+            aiPerformance: {
+                ragBackedReplies: socialMessages.filter((m) => (m.aiLegalEvidenceIds?.length ?? 0) > 0 || (m.aiReferences?.length ?? 0) > 0).length,
+                toolAssistedReplies: socialMessages.filter((m) => (m.aiTools?.length ?? 0) > 0).length,
+                positiveFeedback: appAssistantMessages.filter((m) => m.feedback === "positive").length,
+                negativeFeedback: appAssistantMessages.filter((m) => m.feedback === "negative").length,
+            },
         };
     },
 });

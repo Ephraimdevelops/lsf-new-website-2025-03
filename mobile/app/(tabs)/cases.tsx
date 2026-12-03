@@ -1,81 +1,143 @@
-import { useAuth } from "../../src/auth";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQuery } from "convex/react";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useAuth } from "../../src/auth";
 import { api } from "../../src/backend/api";
-import { caseStatusLabels } from "../../src/caseLabels";
+import { BrandLoading } from "../../src/components/BrandLoading";
 import { Button } from "../../src/components/Button";
+import { CivicPageHeader } from "../../src/components/CivicPageHeader";
 import { Screen } from "../../src/components/Screen";
+import { SupportTabs } from "../../src/components/SupportTabs";
 import { useLanguage } from "../../src/i18n";
-import { colors, radius, spacing, type } from "../../src/theme";
+import { useAccountSync } from "../../src/useStoreUserEffect";
+import { useSensitiveScreenProtection } from "../../src/useSensitiveScreenProtection";
+import { colors, type, typography } from "../../src/theme";
+import { supportTitle, requestStatusCopy, caseStatusCopy, completedSupportCases, completedSupportRequests, visibleSupportRequests } from "../../../shared/beneficiarySupport";
 
 export default function CasesScreen() {
+  const { userId } = useAuth();
+  return <MySupport key={userId ?? "guest"} />;
+}
+
+function MySupport() {
+  useSensitiveScreenProtection("beneficiary-support");
   const { isSignedIn } = useAuth();
-  const { locale, t } = useLanguage();
-  const cases = useQuery(api.caseManagement.myCases, isSignedIn ? {} : "skip");
-  return (
-    <Screen>
-      <Text style={styles.title}>{t("cases")}</Text>
-      {!isSignedIn ? (
-        <View style={styles.empty}>
-          <Ionicons name="lock-closed-outline" size={34} color={colors.burgundy} />
-          <Text style={styles.emptyTitle}>{locale === "sw" ? "Ingia kuona kesi zako" : "Sign in to view your cases"}</Text>
-          <Text style={styles.body}>
-            {locale === "sw"
-              ? "Kesi, ujumbe, miadi na nyaraka huonekana baada ya kuingia kwenye akaunti salama."
-              : "Cases, messages, appointments, and documents appear only after secure sign-in."}
-          </Text>
-          <Button label={locale === "sw" ? "Ingia salama" : "Sign in securely"} onPress={() => router.push("/sign-in")} />
-        </View>
-      ) : cases === undefined ? (
-        <View style={styles.empty}>
-          <Ionicons name="hourglass-outline" size={32} color={colors.burgundy} />
-          <Text style={styles.body}>{locale === "sw" ? "Tunapakua kesi zako..." : "Loading your cases..."}</Text>
-        </View>
-      ) : cases.length ? (
-        cases.map((item) => (
-          <Pressable key={item._id} style={styles.card} onPress={() => router.push({ pathname: "/case/[id]", params: { id: item._id } })}>
-            <View style={styles.row}><Text style={styles.caseId}>{item.publicId}</Text><Text style={styles.status}>{caseStatusLabels[locale][item.status]}</Text></View>
-            <Text style={styles.summary} numberOfLines={2}>{item.summary}</Text>
-            <Text style={styles.updated}>{new Date(item.updatedAt).toLocaleDateString(locale === "sw" ? "sw-TZ" : "en-TZ")}</Text>
-          </Pressable>
-        ))
-      ) : (
-        <View style={styles.empty}>
-          <Ionicons name="folder-open-outline" size={34} color={colors.burgundy} />
-          <Text style={styles.emptyTitle}>{locale === "sw" ? "Hakuna kesi bado" : "No cases yet"}</Text>
-          <Text style={styles.body}>
-            {locale === "sw"
-              ? "Ombi lako likikubaliwa na LSF, kesi yako itaonekana hapa na hatua zinazofuata."
-              : "When LSF accepts your request, your case and next steps will appear here."}
-          </Text>
-        </View>
-      )}
-      <View style={styles.nextCard}>
-        <Ionicons name="git-branch-outline" size={24} color={colors.burgundy} />
-        <View style={styles.nextCopy}>
-          <Text style={styles.nextTitle}>{locale === "sw" ? "Endelea na flow" : "Continue the flow"}</Text>
-          <Text style={styles.body}>{locale === "sw" ? "Tuma ombi jipya au angalia hatua za kesi na mawasiliano." : "Submit a new request or view timeline and case messaging."}</Text>
-        </View>
-      </View>
-      <Button label={t("startRequest")} onPress={() => router.push("/intake")} />
-    </Screen>
+  const { ready } = useAccountSync();
+  const { locale } = useLanguage();
+  const t = (en: string, kiswahili: string) => locale === "sw" ? kiswahili : en;
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  const [selection, setSelection] = useState<"requests" | "cases">();
+  const [draftsOpen, setDraftsOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  useEffect(() => {
+    if (view === "cases" || view === "requests") setSelection(view);
+  }, [view]);
+  const signedIn = Boolean(isSignedIn && ready);
+  const access = useQuery(api.users.currentAccess, signedIn ? {} : "skip");
+  const allCases = useQuery(api.caseManagement.myCases, signedIn ? {} : "skip");
+  const conversations = useQuery(api.caseManagement.myConversations, signedIn ? {} : "skip");
+  const requests = useQuery(api.legalHelp.myRequests, signedIn ? {} : "skip");
+  const cases = (allCases ?? []).filter(item => item.beneficiaryId === access?.user._id);
+  const people = new Map(conversations?.map(item => [item.caseId, item.contactName]));
+  const visibleRequests = visibleSupportRequests(requests ?? [], cases);
+  const drafts = visibleRequests.filter(item => item.status === "draft");
+  const openRequests = visibleRequests.filter(item => item.status !== "draft" && !completedSupportRequests.has(item.status))
+    .sort((a, b) => Number(b.status === "waiting_for_information") - Number(a.status === "waiting_for_information") || b.updatedAt - a.updatedAt);
+  const earlierRequests = visibleRequests.filter(item => completedSupportRequests.has(item.status));
+  const openCases = cases.filter(item => !completedSupportCases.has(item.status))
+    .sort((a, b) => Number(b.status === "waiting_for_information") - Number(a.status === "waiting_for_information") || b.updatedAt - a.updatedAt);
+  const earlierCases = cases.filter(item => completedSupportCases.has(item.status));
+  const group = selection ?? (
+    openRequests.some(item => item.status === "waiting_for_information") ? "requests" : openCases.length ? "cases" : "requests"
   );
+  const current = group === "cases" ? openCases : openRequests;
+  const earlier = group === "cases" ? earlierCases : earlierRequests;
+  const loading = isSignedIn && (!signedIn || access === undefined || allCases === undefined || requests === undefined);
+
+  function requestRows(items: NonNullable<typeof requests>) {
+    return items.map(item => {
+      const isDraft = item.status === "draft";
+      const needsReply = item.status === "waiting_for_information";
+      return <View key={item._id} style={styles.row}>
+        <Pressable accessibilityRole="button" style={styles.main} onPress={() => router.push({
+          pathname: "/request/[id]", params: { id: item._id, section: needsReply ? "messages" : "overview" },
+        })}>
+          <Text numberOfLines={1} style={styles.title}>{supportTitle(item, locale)}</Text>
+          <Text style={[styles.meta, needsReply && styles.attention]}>
+            {isDraft ? t("Draft · Continue request", "Rasimu · Endelea na ombi") : requestStatusCopy(item.status, locale)}
+          </Text>
+        </Pressable>
+        {!isDraft && <Pressable accessibilityRole="button" accessibilityLabel={t("Message LSF", "Tuma ujumbe kwa LSF")} style={styles.icon}
+          onPress={() => router.push({ pathname: "/request/[id]", params: { id: item._id, section: "messages" } })}>
+          <Ionicons name="chatbubble-outline" size={21} color={colors.teal} />
+        </Pressable>}
+      </View>;
+    });
+  }
+
+  function caseRows(items: typeof cases) {
+    return items.map(item => <View key={item._id} style={styles.row}>
+      <Pressable accessibilityRole="button" style={styles.main} onPress={() => router.push({ pathname: "/case/[id]", params: { id: item._id } })}>
+        <Text numberOfLines={1} style={styles.title}>{supportTitle(item, locale)}</Text>
+        <Text numberOfLines={2} style={[styles.meta, item.status === "waiting_for_information" && styles.attention]}>
+          {[people.get(item._id), caseStatusCopy(item.status, locale)].filter(Boolean).join(" · ")}
+        </Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("Open case chat", "Fungua mazungumzo ya kesi")} style={styles.icon}
+        onPress={() => router.push({ pathname: "/case/[id]", params: { id: item._id, section: "messages" } })}>
+        <Ionicons name="chatbubble-outline" size={21} color={colors.teal} />
+      </Pressable>
+    </View>);
+  }
+
+  return <Screen>
+    <CivicPageHeader compact title={t("My help", "Msaada wangu")} actionIcon="add"
+      actionLabel={t("New help request", "Omba msaada mpya")} onAction={() => router.push("/intake")} />
+    {!isSignedIn ? <View style={styles.empty}>
+      <Text style={styles.emptyTitle}>{t("Track your help here", "Fuatilia msaada wako hapa")}</Text>
+      <Button label={t("Sign in", "Ingia")} onPress={() => router.push("/sign-in")} />
+    </View> : <>
+      <SupportTabs items={[
+        { value: "cases", label: t("Cases", "Kesi"), count: loading ? undefined : openCases.length },
+        { value: "requests", label: t("Requests", "Maombi"), count: loading ? undefined : openRequests.length },
+      ]} value={group} onChange={value => { setSelection(value); setHistoryOpen(false); }} />
+      {loading ? <BrandLoading compact task="cases" /> : <>
+        {current.length > 0 ? (group === "cases" ? caseRows(openCases) : requestRows(openRequests)) : <View style={styles.empty}>
+          <Text style={styles.emptyTitle}>{group === "cases" ? t("No open cases", "Hakuna kesi zilizo wazi") : t("No active requests", "Hakuna maombi yanayoendelea")}</Text>
+          {!openCases.length && !openRequests.length && <Button variant="secondary" label={t("Ask for help", "Omba msaada")} onPress={() => router.push("/intake")} />}
+        </View>}
+        {group === "requests" && drafts.length > 0 && <>
+          <Disclosure label={t("Drafts", "Rasimu")} count={drafts.length} open={draftsOpen} onPress={() => setDraftsOpen(value => !value)} />
+          {draftsOpen && requestRows(drafts)}
+        </>}
+        {earlier.length > 0 && <>
+          <Disclosure label={group === "cases" ? t("Previous cases", "Kesi za awali") : t("Previous requests", "Maombi ya awali")}
+            count={earlier.length} open={historyOpen} onPress={() => setHistoryOpen(value => !value)} />
+          {historyOpen && (group === "cases" ? caseRows(earlierCases) : requestRows(earlierRequests))}
+        </>}
+      </>}
+    </>}
+  </Screen>;
+}
+
+function Disclosure({ label, count, open, onPress }: { label: string; count: number; open: boolean; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.disclosure} onPress={onPress}>
+    <Text style={styles.disclosureTitle}>{label} · {count}</Text>
+    <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={colors.inkMuted} />
+  </Pressable>;
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: type.bold, color: colors.charcoal, fontSize: 30, marginTop: spacing.lg, marginBottom: spacing.xl },
-  empty: { marginTop: 80, alignItems: "center", gap: spacing.lg },
-  emptyTitle: { fontFamily: type.bold, color: colors.charcoal, fontSize: 18, textAlign: "center" },
-  body: { fontFamily: type.regular, color: colors.inkMuted, fontSize: 15, lineHeight: 22, textAlign: "center" },
-  card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, borderWidth: 1, borderColor: colors.line, marginBottom: spacing.md, gap: spacing.sm },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm },
-  caseId: { fontFamily: type.bold, color: colors.charcoal, fontSize: 14 },
-  status: { fontFamily: type.medium, color: colors.success, backgroundColor: "#E7F4ED", borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 5, fontSize: 11 },
-  summary: { fontFamily: type.regular, color: colors.charcoal, lineHeight: 20 },
-  updated: { fontFamily: type.regular, color: colors.inkMuted, fontSize: 12 },
-  nextCard: { flexDirection: "row", gap: spacing.md, backgroundColor: "#FFF7FA", borderRadius: radius.md, padding: spacing.lg, borderWidth: 1, borderColor: "#E8B8CC", marginTop: spacing.md, marginBottom: spacing.lg },
-  nextCopy: { flex: 1, gap: spacing.xs },
-  nextTitle: { fontFamily: type.bold, color: colors.charcoal, fontSize: 15 },
+  row: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  main: { flex: 1, minWidth: 0, minHeight: 56, justifyContent: "center", gap: 4, paddingVertical: 10 },
+  title: { ...typography.itemTitle, color: colors.ink },
+  meta: { ...typography.supporting, color: colors.inkMuted },
+  attention: { fontFamily: type.semibold, color: colors.burgundy },
+  icon: { width: 46, minHeight: 46, alignItems: "center", justifyContent: "center" },
+  empty: { paddingVertical: 24, gap: 12 },
+  emptyTitle: { ...typography.sectionTitle, color: colors.ink },
+  disclosure: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10 },
+  disclosureTitle: { flex: 1, fontFamily: type.medium, color: colors.inkMuted },
 });

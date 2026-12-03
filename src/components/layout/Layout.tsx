@@ -4,18 +4,20 @@ import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import Header from './Header';
 import Footer from './Footer';
-import LSFChatbot from '@/components/shared/LSFChatbot';
 import SaraFloatingWidget from '@/components/SaraFloatingWidget';
 import { useVisitorId } from '@/hooks/useVisitorId';
+import { isWorkspacePath } from '@/components/dashboard/workspacePaths';
 
 interface LayoutProps {
   children: ReactNode;
+  hideAssistant?: boolean;
 }
 
 // Paths that have their own dedicated event trackers (to avoid double-counting)
 const DETAIL_PAGE_PREFIXES = ['/news/', '/publications/', '/stories/', '/opportunities/'];
+const PRIVATE_PAGE_PREFIXES = ['/admin', '/dashboard', '/profile', '/notifications', '/login', '/signup', '/request-help', '/sara', '/join', '/my-'];
 
-const Layout = ({ children }: LayoutProps) => {
+const Layout = ({ children, hideAssistant = false }: LayoutProps) => {
   const location = useLocation();
   const logEvent = useMutation(api.analytics.logEvent);
   const visitorId = useVisitorId();
@@ -26,20 +28,23 @@ const Layout = ({ children }: LayoutProps) => {
     if (!visitorId) return;
 
     // Guard: Don't fire again for the same path (prevents React strict mode double-fire)
-    if (lastLoggedPath.current === location.pathname + location.search) return;
-    lastLoggedPath.current = location.pathname + location.search;
+    if (lastLoggedPath.current === location.pathname) return;
+    lastLoggedPath.current = location.pathname;
 
     // Skip paths that have their own dedicated trackers to prevent double-counting
     const isDetailPage = DETAIL_PAGE_PREFIXES.some(prefix => location.pathname.startsWith(prefix));
-    if (isDetailPage) return;
+    if (isDetailPage || PRIVATE_PAGE_PREFIXES.some(prefix => location.pathname.startsWith(prefix))) return;
 
     // Determine resource type based on path
     let resourceType = 'page';
     if (location.pathname === '/become-a-paralegal') resourceType = 'paralegal_recruitment';
 
     // Capture real browser metadata for traffic source & device analytics
-    const referrer = document.referrer || 'direct';
-    const userAgent = navigator.userAgent || '';
+    const referrerHost = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '';
+    const sourceClass = !referrerHost || referrerHost === window.location.hostname ? 'direct'
+      : /google|bing|yahoo|duckduckgo/.test(referrerHost) ? 'search'
+      : /facebook|instagram|linkedin|twitter|t\.co/.test(referrerHost) ? 'social' : 'other';
+    const deviceClass = /mobile|android|iphone|ipad/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
 
     // Log the page view — once per unique path
     logEvent({
@@ -49,10 +54,8 @@ const Layout = ({ children }: LayoutProps) => {
       visitorId: visitorId,
       meta: {
         path: location.pathname,
-        search: location.search,
-        title: document.title,
-        referrer,
-        userAgent,
+        sourceClass,
+        deviceClass,
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -60,14 +63,16 @@ const Layout = ({ children }: LayoutProps) => {
 
   const isHomePage = location.pathname === '/';
 
+  if (isWorkspacePath(location.pathname)) return <>{children}</>;
+
   return (
     <div className="flex flex-col min-h-screen bg-white w-full">
       <Header />
-      <main className={`flex-grow w-full overflow-x-hidden ${!isHomePage ? 'pt-24' : ''}`}>
+      <main className={`flex-grow w-full overflow-x-hidden ${!isHomePage ? 'pt-40 sm:pt-36' : ''}`}>
         {children}
       </main>
       <Footer />
-      <SaraFloatingWidget />
+      {!hideAssistant && <SaraFloatingWidget />}
     </div>
   );
 };

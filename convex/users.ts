@@ -1,6 +1,9 @@
+import { normalizeTanzanianMobile } from "../shared/tanzaniaPhone";
 import { v } from "convex/values";
 import { internalQuery, mutation, query } from "./_generated/server";
 import { getActiveRoles, requireAnyRole, requireAuthenticatedUser } from "./lib/auth";
+import type { Id } from "./_generated/dataModel";
+import { issueManagedUpload, requireCleanOwnedUpload } from "./lib/managedUploads";
 import {
     activateParalegalRoleForUser,
     getApprovedParalegalProfileByEmail,
@@ -49,18 +52,22 @@ export const getDashboardData = query({
 export const syncUser = mutation({
     args: {
         name: v.string(),
-        email: v.string(),
         clerkId: v.string(),
         imageUrl: v.optional(v.string()),
-        role: v.optional(v.string()),
     },
     handler: async (ctx, args) => {
         const identity = await ctx.auth.getUserIdentity();
         if (!identity || identity.subject !== args.clerkId) {
             throw new Error("Unauthorized");
         }
+        // A matching email grants an existing approved profile only when the
+        // identity provider explicitly confirms ownership in its signed token.
+        const authenticatedEmail = identity.email?.trim().toLowerCase() ?? "";
+        const authenticatedPhone = identity.phoneNumber?.trim();
         const now = Date.now();
-        const approvedParalegalProfile = await getApprovedParalegalProfileByEmail(ctx, args.email);
+        const approvedParalegalProfile = authenticatedEmail && identity.emailVerified === true
+            ? await getApprovedParalegalProfileByEmail(ctx, authenticatedEmail)
+            : null;
 
         const existingUser = await ctx.db
             .query("users")
@@ -73,11 +80,13 @@ export const syncUser = mutation({
             }
             const patchData: {
                 email: string;
+                phoneNumber?: string;
                 lastLogin: number;
                 name?: string;
                 imageUrl?: string;
             } = {
-                email: args.email,
+                email: authenticatedEmail || existingUser.email,
+                phoneNumber: authenticatedPhone || existingUser.phoneNumber,
                 lastLogin: now,
             };
             // Only update name if it's currently placeholder "User" or empty
@@ -99,7 +108,8 @@ export const syncUser = mutation({
 
         const userId = await ctx.db.insert("users", {
             name: args.name,
-            email: args.email,
+            email: authenticatedEmail,
+            phoneNumber: authenticatedPhone,
             clerkId: identity.subject,
             imageUrl: args.imageUrl,
             // Role grants are managed by an authorized platform workflow only.
@@ -158,6 +168,15 @@ export const getRoleByClerkIdInternal = internalQuery({
     },
 });
 
+export const getActiveRolesByClerkIdInternal = internalQuery({
+    args: { clerkId: v.string() },
+    handler: async (ctx, args) => {
+        const user = await ctx.db.query("users").withIndex("by_clerk_id", (q) => q.eq("clerkId", args.clerkId)).unique();
+        if (!user || user.isDeleted) return [];
+        return await getActiveRoles(ctx, user._id);
+    },
+});
+
 // Make user admin by email (for initial admin setup)
 export const makeAdmin = mutation({
     args: {
@@ -202,6 +221,7 @@ export const updateProfile = mutation({
 
         // If a new image is uploaded, update storage ID and generate URL
         if (args.imageStorageId) {
+            await requireCleanOwnedUpload(ctx, args.imageStorageId as Id<"_storage">, user._id, "profile_photo");
             const imageUrl = await ctx.storage.getUrl(args.imageStorageId);
             if (!imageUrl) throw new Error("Uploaded image not found");
             updateFields.imageStorageId = args.imageStorageId;
@@ -210,6 +230,37 @@ export const updateProfile = mutation({
 
         await ctx.db.patch(user._id, updateFields);
         return { success: true };
+    },
+});
+
+export const contactPreference = query({
+    args: {},
+    handler: async (ctx) => {
+        const { user } = await requireAuthenticatedUser(ctx);
+        const record = await ctx.db.query("user_contact_preferences")
+            .withIndex("by_user", (q) => q.eq("userId", user._id)).unique();
+        return record?.preference ?? null;
+    },
+});
+
+export const saveContactPreference = mutation({
+    args: {
+        preference: v.union(
+            v.object({ method: v.literal("in_app") }),
+            v.object({ method: v.literal("phone"), phoneNumber: v.string() }),
+        ),
+    },
+    handler: async (ctx, { preference }) => {
+        const { user } = await requireAuthenticatedUser(ctx);
+        if (preference.method === "phone") {
+            const number = normalizeTanzanianMobile(preference.phoneNumber);
+            if (!number) throw new Error("Enter a valid Tanzania mobile number.");
+            preference = { method: "phone", phoneNumber: number };
+        }
+        const existing = await ctx.db.query("user_contact_preferences")
+            .withIndex("by_user", (q) => q.eq("userId", user._id)).unique();
+        if (existing) await ctx.db.patch(existing._id, { preference });
+        else await ctx.db.insert("user_contact_preferences", { userId: user._id, preference });
     },
 });
 
@@ -230,6 +281,9 @@ export const deactivateMyProfile = mutation({
         await Promise.all(activeAssignments.map((assignment) =>
             ctx.db.patch(assignment._id, { status: "revoked", revokedAt: now }),
         ));
+        const preference = await ctx.db.query("user_contact_preferences")
+            .withIndex("by_user", (q) => q.eq("userId", user._id)).unique();
+        if (preference) await ctx.db.delete(preference._id);
         await ctx.db.patch(user._id, {
             isDeleted: true,
             deletedAt: now,
@@ -241,6 +295,6 @@ export const deactivateMyProfile = mutation({
 
 // Generate upload URL for profile pictures
 export const generateUploadUrl = mutation(async (ctx) => {
-    await requireAuthenticatedUser(ctx);
-    return await ctx.storage.generateUploadUrl();
+    const { user } = await requireAuthenticatedUser(ctx);
+    return await issueManagedUpload(ctx, user._id, "profile_photo");
 });

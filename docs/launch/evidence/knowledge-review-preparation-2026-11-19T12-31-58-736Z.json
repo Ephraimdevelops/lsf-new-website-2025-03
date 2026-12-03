@@ -1,0 +1,28 @@
+{
+  "startedAt": "2026-11-19T12:31:58.736Z",
+  "completedAt": "2026-11-19T12:32:05.849Z",
+  "scope": "fresh scoped development source metadata; proposals only",
+  "records": 143,
+  "paginationComplete": true,
+  "pages": 3,
+  "queues": {
+    "approved_legacy_law_classification": 11,
+    "excluded_history": 7,
+    "lsf_draft_hold": 2,
+    "lsf_publication_unresolved": 2,
+    "lsf_published_review": 6,
+    "pending_legal_classification": 89,
+    "unresolved_legacy": 26
+  },
+  "suggestedLegalClassifications": 100,
+  "unresolved": 26,
+  "backendWrites": 0,
+  "approvalsGranted": 0,
+  "privatePacketSha256": "a6a383a93eee34a59f9ceb0529241becc4e469c530b83e6036aff8c333dce67b",
+  "releaseReady": false,
+  "limitations": [
+    "A recognised repository/title is a review lead, not proof of law, current amendments or publication.",
+    "No source type, approval, publication status, review date or reviewer identity was changed.",
+    "The private packet contains IDs and review metadata; do not publish it as public AI content."
+  ]
+}

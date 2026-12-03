@@ -1,0 +1,42 @@
+import {MAINLAND_REGIONS,ZANZIBAR_REGIONS,routingAreaKey} from '../../shared/providerRouting.ts';
+const REGIONS=[...MAINLAND_REGIONS,...ZANZIBAR_REGIONS];
+const rows=value=>Array.isArray(value)?value.filter(row=>row&&typeof row==='object'&&!Array.isArray(row)):[];
+const present=value=>typeof value==='string'?Boolean(value.trim()):typeof value==='number'?Number.isFinite(value):false;
+const fixture=row=>row.syntheticDevelopmentFixture===true||/^(?:TEST ONLY\b|SYNTHETIC\b|\[QA\])/i.test(String(row.name??row.fullName??''));
+const tally=(records,key,allowed)=>Object.fromEntries([...allowed,'unknown'].map(value=>[value,records.filter(row=>(allowed.includes(row[key])?row[key]:'unknown')===value).length]));
+const date=value=>{const timestamp=typeof value==='number'?value:typeof value==='string'?Date.parse(value):NaN;return Number.isFinite(timestamp)?timestamp:null;};
+const descriptor=(value,asOf)=>{const timestamp=date(value);return{capturedAt:timestamp===null?null:new Date(timestamp).toISOString(),ageHours:timestamp===null?null:Math.round((asOf-timestamp)/360000)/10,currentBackendVerified:false};};
+/** Offline metadata inventory only. A saved export cannot prove current release eligibility. */
+export function launchDataInventory({baseline,guides,directory,publishedStats,publicationOutcome,asOf=Date.now()}){
+ if(!Number.isFinite(asOf))throw Error('Invalid audit time');
+ if(!baseline||!Array.isArray(baseline.documents)||!Array.isArray(baseline.publicServices)||!Array.isArray(baseline.publicParalegals))throw Error('Incomplete baseline snapshot');
+ if(!guides||!Array.isArray(guides.records)||!directory||!Array.isArray(directory.entries))throw Error('Incomplete review snapshot');
+ for(const value of [baseline.documents,baseline.publicServices,baseline.publicParalegals,guides.records,directory.entries])if(rows(value).length!==value.length)throw Error('Invalid snapshot record');
+ const documents=rows(baseline.documents),guideRows=rows(guides.records),research=rows(directory.entries),allServices=rows(baseline.publicServices),allPeople=rows(baseline.publicParalegals);
+ const services=allServices.filter(row=>!fixture(row)),people=allPeople.filter(row=>!fixture(row));
+ const missing=(records,fields)=>Object.fromEntries(fields.map(key=>[key,records.filter(row=>!present(row[key])).length]));
+ const duplicateKeys=(records,key)=>{const values=records.map(row=>row[key]).filter(value=>typeof value==='string'&&value.trim());return values.length-new Set(values).size;};
+ const reviewed=documents.filter(row=>row.approvalStatus==='approved');
+ const warnings=['Saved exports are dated observations, not a current backend or release-target audit.','Review queues are partial inventories; do not sum overlapping snapshot/queue counts.','Published contact names never establish assignable-provider identity, reviewed scope, capacity or acceptance.'];
+ if(documents.some(row=>!row.sourceType))warnings.push('Legacy source rows lack sourceType; legal references and LSF institutional reports cannot be reliably separated from this export.');
+ if(allServices.some(fixture)||allPeople.some(fixture))warnings.push('Explicitly labelled synthetic/QA public rows were excluded from observed contact coverage.');
+ const map=new Map(REGIONS.map(region=>[routingAreaKey(region),region]));
+ const regionFor=value=>map.get(routingAreaKey(typeof value==='string'?value:''));
+ const coverage=REGIONS.map(region=>({region,observedServiceOffices:services.filter(row=>regionFor(row.region)===region).length,observedParalegalContacts:people.filter(row=>regionFor(row.region)===region).length,declaredServiceCoverage:services.filter(row=>Array.isArray(row.serviceCoverageRegions)&&row.serviceCoverageRegions.some(value=>regionFor(value)===region)).length,currentAssignableProviders:null}));
+ const publications=rows(publicationOutcome?.published);
+ if(publications.length&&research.every(row=>!row.publicReference))warnings.push('A later publication outcome lists reviewed references absent from the older research snapshot; reconcile by logical key against a fresh authorised export.');
+ const queueHasSources=guideRows.filter(row=>Array.isArray(row.matchingSourceDocuments)&&row.matchingSourceDocuments.length>0).length;
+ const result={
+  schemaVersion:1,generatedAt:new Date(asOf).toISOString(),mode:'offline_saved_snapshots',releaseReady:false,
+  evidenceScope:{currentBackend:'unverified',releaseTarget:'unverified',independentLegalReview:'not_established_by_export',contactsActuallyReached:'not_checked',providerProfiles:'not_in_inputs',networkCalls:0,approvalsOrWritesToBackend:0},
+  snapshots:{baseline:descriptor(baseline.at,asOf),guideReviewQueue:descriptor(guides.checkedAt,asOf),researchDrafts:descriptor(null,asOf),externalPublishedDirectory:descriptor(publishedStats?.checkedAt,asOf),referencePublicationOutcome:descriptor(publicationOutcome?.checkedAt,asOf)},
+  sources:{observedRows:documents.length,duplicateRecordIds:duplicateKeys(documents,'_id'),missingRecordIds:documents.filter(row=>!present(row._id)).length,statuses:tally(documents,'approvalStatus',['approved','pending','rejected','withdrawn']),indexing:tally(documents,'indexingStatus',['ready','processing','failed']),sourceTypes:tally(documents,'sourceType',['legal_reference','lsf_knowledge']),jurisdictions:tally(documents,'jurisdiction',['tanzania_mainland','zanzibar','national','other']),missingMetadata:missing(documents,['publisher','sourceUrl','jurisdiction','versionLabel','reviewDueAt']),approvedRowsWithFutureReviewDate:reviewed.filter(row=>date(row.reviewDueAt)!==null&&date(row.reviewDueAt)>asOf).length,approvedRowsWithExpiredOrMissingReviewDate:reviewed.filter(row=>date(row.reviewDueAt)===null||date(row.reviewDueAt)<=asOf).length,currentLaunchEligible:null},
+  guides:{scope:'dated_review_queue_only',queueRows:guideRows.length,duplicateRecordIds:duplicateKeys(guideRows,'id'),withRelatedIndexedSource:queueHasSources,withoutRelatedIndexedSource:guideRows.length-queueHasSources,reviewDueExpiredOrMissing:guideRows.filter(row=>date(row.reviewDueAt)===null||date(row.reviewDueAt)<=asOf).length,missingMetadata:missing(guideRows,['jurisdiction','sourceTitle','sourceUrl','reviewDueAt']),relatedSourceIsNotClaimVerification:true,currentApprovedCorpus:null},
+  research:{scope:'saved_research_rows_only',rows:research.length,duplicateLogicalKeys:duplicateKeys(research,'externalKey'),kinds:tally(research,'kind',['organisation','centre','pathway']),archived:research.filter(row=>row.archived===true).length,rowsWithPublicReferenceInThisSnapshot:research.filter(row=>row.publicReference).length,laterPublicationOutcomeRows:Array.isArray(publicationOutcome?.published)?publications.length:null,currentVerifiedIntake:null},
+  publicContacts:{scope:'dated_public_query_results_only',regionCatalogue:'application_routing_constants',fixtureAssessment:'explicit_labels_only_unlabelled_test_records_unverified',observedServices:allServices.length,observedParalegals:allPeople.length,excludedExplicitFixtures:allServices.length-services.length+allPeople.length-people.length,servicesAfterFixtureExclusion:services.length,paralegalsAfterFixtureExclusion:people.length,serviceMissingFields:missing(services,['phone','openingHours','lastVerifiedAt','physicalLocation']),unknownServiceRegions:services.filter(row=>!regionFor(row.region)).length,unknownParalegalRegions:people.filter(row=>!regionFor(row.region)).length,coverage,regionsWithoutObservedContact:coverage.filter(row=>!row.observedServiceOffices&&!row.observedParalegalContacts).map(row=>row.region),currentNationalCoverage:null},
+  externalPublishedDirectory:{scope:'historical_data_quality_counts_only',counts:Object.fromEntries(['published','invalid','duplicates','ambiguous','usable'].map(key=>[key,Number.isSafeInteger(publishedStats?.stats?.[key])&&publishedStats.stats[key]>=0?publishedStats.stats[key]:null])),usableIsNotVerifiedOrAssignable:true},
+  warnings,
+  requiredNextEvidence:['Fresh scoped exports with capture time, deployment identity and completeness bounds.','Legal source/guide provenance, current edition/jurisdiction and independent claim-level review.','Reconcile contacts and research references by stable logical keys; verify public location, phone, service scope, intake and review expiry.','Export independently reviewed provider scopes and memberships separately from public contacts.','Selective private migration manifest with checksums, ID/storage mappings, review evidence and exclusions; rehearse before production.'],
+ };
+ return result;
+}

@@ -1,0 +1,28 @@
+{
+  "observedAt": "2026-11-19T12:50:38.268Z",
+  "scope": "read-only internal development retention metadata for two known synthetic session creation timestamps",
+  "target": "joyous-spaniel-5",
+  "manualPurgeInvoked": false,
+  "anyStoredGuestTurns": false,
+  "expiredSessionsObserved": 0,
+  "expiredCountIsLowerBound": false,
+  "knownSessions": [
+    {
+      "createdAt": 1795079935883,
+      "matches": 0,
+      "expiresAt": null,
+      "revoked": null
+    },
+    {
+      "createdAt": 1795080063167,
+      "matches": 0,
+      "expiresAt": null,
+      "revoked": null
+    }
+  ],
+  "scheduledExecutionEvidence": "website-purge-log-observation-2026-11-19T12-34-15-018Z.json",
+  "limitations": [
+    "Both sessions had already been cleared/revoked during earlier controlled tests.",
+    "Does not prove deletion of uncleared transcripts under load, backups, legal holds or general institutional retention compliance."
+  ]
+}

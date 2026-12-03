@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -254,26 +255,27 @@ const AdminTeam = () => {
     return (
         <div className="space-y-6">
             {/* Header with Stats */}
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-900">Team Management</h2>
-                    <p className="text-gray-500">Manage your team members and board of directors</p>
-                </div>
-                <div className="flex gap-4 items-center">
-                    <div className="flex gap-2 items-center bg-primary/10 text-primary px-4 py-2 rounded-lg">
-                        <Users size={18} />
-                        <span className="font-medium">{teamCount} Staff</span>
+            <WorkHeader
+                eyebrow="People & access"
+                title="Team Management"
+                description="Manage your team members and board of directors."
+                aside={
+                    <div className="flex flex-wrap gap-2 items-center">
+                        <div className="flex gap-2 items-center bg-primary/10 text-primary px-3 py-1.5 rounded-lg text-sm">
+                            <Users size={16} />
+                            <span className="font-medium">{teamCount} Staff</span>
+                        </div>
+                        <div className="flex gap-2 items-center bg-secondary-orange/10 text-secondary-orange px-3 py-1.5 rounded-lg text-sm">
+                            <Crown size={16} />
+                            <span className="font-medium">{boardCount} Board</span>
+                        </div>
+                        <div className="flex gap-2 items-center bg-teal-500/10 text-teal-600 px-3 py-1.5 rounded-lg text-sm">
+                            <Gavel size={16} />
+                            <span className="font-medium">{agmCount} AGM</span>
+                        </div>
                     </div>
-                    <div className="flex gap-2 items-center bg-secondary-orange/10 text-secondary-orange px-4 py-2 rounded-lg">
-                        <Crown size={18} />
-                        <span className="font-medium">{boardCount} Board</span>
-                    </div>
-                    <div className="flex gap-2 items-center bg-teal-500/10 text-teal-600 px-4 py-2 rounded-lg">
-                        <Gavel size={18} />
-                        <span className="font-medium">{agmCount} AGM</span>
-                    </div>
-                </div>
-            </div>
+                }
+            />
 
             {/* Search and Actions */}
             <div className="flex flex-col md:flex-row md:items-center gap-4">

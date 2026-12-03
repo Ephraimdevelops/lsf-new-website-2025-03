@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Plus, Search, Edit, Trash, Eye, Calendar, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import NewsForm from './NewsForm';
@@ -28,7 +29,7 @@ const AdminNews = () => {
   const [openForm, setOpenForm] = useState(false);
   const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
 
-  const newsItems = useQuery(api.news.get) || [];
+  const newsItems = useQuery(api.news.get, {}) || [];
   const deleteNews = useMutation(api.news.remove);
 
   const filteredNews = newsItems.filter(item =>
@@ -67,13 +68,12 @@ const AdminNews = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold">News Management</h2>
-          <p className="text-gray-500 text-sm mt-1">Create, edit, and manage news articles</p>
-        </div>
-        <div className="flex gap-3">
-          <div className="relative flex-1 min-w-[200px]">
+      <WorkHeader
+        eyebrow="Website & publishing"
+        title="News Management"
+        description="Create, edit, and manage news articles."
+        aside={
+          <div className="relative min-w-[220px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <Input
               type="search"
@@ -83,11 +83,13 @@ const AdminNews = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+        }
+        action={
           <Button onClick={() => setOpenForm(true)} className="gap-2 shrink-0">
             <Plus size={16} /> Add News
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
