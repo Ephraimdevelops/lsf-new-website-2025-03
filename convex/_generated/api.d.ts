@@ -1,16 +1,14 @@
 /* eslint-disable */
-  /**
-   * Generated `api` utility.
-   *
-   * THIS CODE IS AUTOMATICALLY GENERATED.
-   *
-   * To regenerate, run `npx convex dev`.
-   * @module
-   */
+/**
+ * Generated `api` utility.
+ *
+ * THIS CODE IS AUTOMATICALLY GENERATED.
+ *
+ * To regenerate, run `npx convex dev`.
+ * @module
+ */
 
-  import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
-  import type * as accessRequests from "../accessRequests.js";
-import type * as clerkSms from "../clerkSms.js";
+import type * as accessRequests from "../accessRequests.js";
 import type * as accountDeletion from "../accountDeletion.js";
 import type * as admin from "../admin.js";
 import type * as aiCorrections from "../aiCorrections.js";
@@ -21,6 +19,7 @@ import type * as caseDocumentRequests from "../caseDocumentRequests.js";
 import type * as caseManagement from "../caseManagement.js";
 import type * as caseReporting from "../caseReporting.js";
 import type * as chatbotProxy from "../chatbotProxy.js";
+import type * as clerkSms from "../clerkSms.js";
 import type * as conversationMemory from "../conversationMemory.js";
 import type * as crons from "../crons.js";
 import type * as debug from "../debug.js";
@@ -53,6 +52,7 @@ import type * as lib_caseDocumentRequests from "../lib/caseDocumentRequests.js";
 import type * as lib_caseLifecycle from "../lib/caseLifecycle.js";
 import type * as lib_caseParticipantAccess from "../lib/caseParticipantAccess.js";
 import type * as lib_caseRetry from "../lib/caseRetry.js";
+import type * as lib_clerkSms from "../lib/clerkSms.js";
 import type * as lib_conversationContract from "../lib/conversationContract.js";
 import type * as lib_conversationQualityCases from "../lib/conversationQualityCases.js";
 import type * as lib_conversationState from "../lib/conversationState.js";
@@ -77,6 +77,7 @@ import type * as lib_mediaHelpers from "../lib/mediaHelpers.js";
 import type * as lib_metaInstagramConnection from "../lib/metaInstagramConnection.js";
 import type * as lib_metaMessaging from "../lib/metaMessaging.js";
 import type * as lib_meteredAi from "../lib/meteredAi.js";
+import type * as lib_nextSms from "../lib/nextSms.js";
 import type * as lib_notifications from "../lib/notifications.js";
 import type * as lib_organizationRouting from "../lib/organizationRouting.js";
 import type * as lib_paralegalAccess from "../lib/paralegalAccess.js";
@@ -185,192 +186,216 @@ import type * as websiteAi from "../websiteAi.js";
 import type * as websiteSessions from "../websiteSessions.js";
 import type * as whistleblower from "../whistleblower.js";
 
-  /**
-   * A utility for referencing Convex functions in your app's API.
-   *
-   * Usage:
-   * ```js
-   * const myFunctionReference = api.myModule.myFunction;
-   * ```
-   */
-  declare const fullApi: ApiFromModules<{
-    "accessRequests": typeof accessRequests,
-"accountDeletion": typeof accountDeletion,
-"admin": typeof admin,
-"aiCorrections": typeof aiCorrections,
-"aiQuality": typeof aiQuality,
-"aiUsage": typeof aiUsage,
-"clerkSms": typeof clerkSms,
-"analytics": typeof analytics,
-"caseDocumentRequests": typeof caseDocumentRequests,
-"caseManagement": typeof caseManagement,
-"caseReporting": typeof caseReporting,
-"chatbotProxy": typeof chatbotProxy,
-"conversationMemory": typeof conversationMemory,
-"crons": typeof crons,
-"debug": typeof debug,
-"directoryResearch": typeof directoryResearch,
-"documentBrief": typeof documentBrief,
-"embeddingMaintenance": typeof embeddingMaintenance,
-"formSubmissions": typeof formSubmissions,
-"hakiYanguSeed": typeof hakiYanguSeed,
-"helpExceptions": typeof helpExceptions,
-"helpRouting": typeof helpRouting,
-"hero": typeof hero,
-"heros": typeof heros,
-"http": typeof http,
-"init": typeof init,
-"intakeAudio": typeof intakeAudio,
-"intakeClarification": typeof intakeClarification,
-"intakeClarificationActions": typeof intakeClarificationActions,
-"journeyAnalytics": typeof journeyAnalytics,
-"justiceServices": typeof justiceServices,
-"legalHelp": typeof legalHelp,
-"lib/aiCorrections": typeof lib_aiCorrections,
-"lib/aiPricing": typeof lib_aiPricing,
-"lib/answerEvidenceDelivery": typeof lib_answerEvidenceDelivery,
-"lib/appConversation": typeof lib_appConversation,
-"lib/audioDuration": typeof lib_audioDuration,
-"lib/auth": typeof lib_auth,
-"lib/baseRoleLifecycle": typeof lib_baseRoleLifecycle,
-"lib/caseCreation": typeof lib_caseCreation,
-"lib/caseDocumentRequests": typeof lib_caseDocumentRequests,
-"lib/caseLifecycle": typeof lib_caseLifecycle,
-"lib/caseParticipantAccess": typeof lib_caseParticipantAccess,
-"lib/caseRetry": typeof lib_caseRetry,
-"lib/conversationContract": typeof lib_conversationContract,
-"lib/conversationQualityCases": typeof lib_conversationQualityCases,
-"lib/conversationState": typeof lib_conversationState,
-"lib/directoryLifecycle": typeof lib_directoryLifecycle,
-"lib/geography": typeof lib_geography,
-"lib/guideLifecycle": typeof lib_guideLifecycle,
-"lib/guideSearch": typeof lib_guideSearch,
-"lib/hakiYangu": typeof lib_hakiYangu,
-"lib/helpContext": typeof lib_helpContext,
-"lib/helpDraft": typeof lib_helpDraft,
-"lib/helpExceptions": typeof lib_helpExceptions,
-"lib/helpSubmission": typeof lib_helpSubmission,
-"lib/journeyMetrics": typeof lib_journeyMetrics,
-"lib/legalEvidenceDelivery": typeof lib_legalEvidenceDelivery,
-"lib/legalGuideContent": typeof lib_legalGuideContent,
-"lib/legalKnowledge": typeof lib_legalKnowledge,
-"lib/legalRetrievalIntent": typeof lib_legalRetrievalIntent,
-"lib/lsfInformation": typeof lib_lsfInformation,
-"lib/managedUploads": typeof lib_managedUploads,
-"lib/matchingAccess": typeof lib_matchingAccess,
-"lib/mediaHelpers": typeof lib_mediaHelpers,
-"lib/metaInstagramConnection": typeof lib_metaInstagramConnection,
-"lib/metaMessaging": typeof lib_metaMessaging,
-"lib/meteredAi": typeof lib_meteredAi,
-"lib/notifications": typeof lib_notifications,
-"lib/organizationRouting": typeof lib_organizationRouting,
-"lib/paralegalAccess": typeof lib_paralegalAccess,
-"lib/paralegalSearch": typeof lib_paralegalSearch,
-"lib/pdfText": typeof lib_pdfText,
-"lib/presence": typeof lib_presence,
-"lib/privateFileDelivery": typeof lib_privateFileDelivery,
-"lib/privateFileHttp": typeof lib_privateFileHttp,
-"lib/providerRoutingValidators": typeof lib_providerRoutingValidators,
-"lib/publicHelpResources": typeof lib_publicHelpResources,
-"lib/publicReferenceRevision": typeof lib_publicReferenceRevision,
-"lib/publishedParalegals": typeof lib_publishedParalegals,
-"lib/rateLimits": typeof lib_rateLimits,
-"lib/referenceDeliveryState": typeof lib_referenceDeliveryState,
-"lib/referenceLookup": typeof lib_referenceLookup,
-"lib/researchEntry": typeof lib_researchEntry,
-"lib/researchPdfManifest": typeof lib_researchPdfManifest,
-"lib/routineCaseAccess": typeof lib_routineCaseAccess,
-"lib/routineRouting": typeof lib_routineRouting,
-"lib/routingLifecycle": typeof lib_routingLifecycle,
-"lib/routingProgress": typeof lib_routingProgress,
-"lib/saadaAgent": typeof lib_saadaAgent,
-"lib/saadaAssistance": typeof lib_saadaAssistance,
-"lib/saadaConversation": typeof lib_saadaConversation,
-"lib/saadaCosts": typeof lib_saadaCosts,
-"lib/saadaEvidence": typeof lib_saadaEvidence,
-"lib/saadaIndexBatch": typeof lib_saadaIndexBatch,
-"lib/saadaIndexRecovery": typeof lib_saadaIndexRecovery,
-"lib/saadaLanguage": typeof lib_saadaLanguage,
-"lib/saadaPrompt": typeof lib_saadaPrompt,
-"lib/saadaSkills": typeof lib_saadaSkills,
-"lib/saadaSourceLifecycle": typeof lib_saadaSourceLifecycle,
-"lib/saadaSourceMetadata": typeof lib_saadaSourceMetadata,
-"lib/saadaSpeech": typeof lib_saadaSpeech,
-"lib/saadaUploadMetadata": typeof lib_saadaUploadMetadata,
-"lib/saadaVoice": typeof lib_saadaVoice,
-"lib/safeContact": typeof lib_safeContact,
-"lib/security": typeof lib_security,
-"lib/socialAudio": typeof lib_socialAudio,
-"lib/socialConversation": typeof lib_socialConversation,
-"lib/socialHandoff": typeof lib_socialHandoff,
-"lib/socialPublicTools": typeof lib_socialPublicTools,
-"lib/socialTriage": typeof lib_socialTriage,
-"lib/sourceApprovalReadiness": typeof lib_sourceApprovalReadiness,
-"lib/speechStream": typeof lib_speechStream,
-"lib/supportProximity": typeof lib_supportProximity,
-"lib/tanzanianLawsPhase1": typeof lib_tanzanianLawsPhase1,
-"lib/uploadPolicy": typeof lib_uploadPolicy,
-"lib/websiteBoundary": typeof lib_websiteBoundary,
-"lib/websiteSession": typeof lib_websiteSession,
-"lib/workerMatching": typeof lib_workerMatching,
-"lsfKnowledge": typeof lsfKnowledge,
-"managedUploads": typeof managedUploads,
-"media": typeof media,
-"metaInstagram": typeof metaInstagram,
-"metaInstagramActions": typeof metaInstagramActions,
-"migrations": typeof migrations,
-"news": typeof news,
-"newsletter": typeof newsletter,
-"notifications": typeof notifications,
-"opportunities": typeof opportunities,
-"ops": typeof ops,
-"paralegalChats": typeof paralegalChats,
-"paralegalLocation": typeof paralegalLocation,
-"paralegalRehearsal": typeof paralegalRehearsal,
-"paralegalTraining": typeof paralegalTraining,
-"paralegals": typeof paralegals,
-"personalDocuments": typeof personalDocuments,
-"presence": typeof presence,
-"presentationReadiness": typeof presentationReadiness,
-"privateFiles": typeof privateFiles,
-"programs": typeof programs,
-"providerInvitations": typeof providerInvitations,
-"providerRouting": typeof providerRouting,
-"publications": typeof publications,
-"quickLinks": typeof quickLinks,
-"referrals": typeof referrals,
-"reporting": typeof reporting,
-"requestMessages": typeof requestMessages,
-"resend": typeof resend,
-"saadaActionConfirm": typeof saadaActionConfirm,
-"saadaActionDrafts": typeof saadaActionDrafts,
-"saadaEvaluations": typeof saadaEvaluations,
-"saadaMedia": typeof saadaMedia,
-"saadaMediaActions": typeof saadaMediaActions,
-"saadaReadinessAudit": typeof saadaReadinessAudit,
-"saadaResearchPdfs": typeof saadaResearchPdfs,
-"saadaUploadReceipts": typeof saadaUploadReceipts,
-"sara": typeof sara,
-"sara_actions": typeof sara_actions,
-"sara_chat": typeof sara_chat,
-"seedContent": typeof seedContent,
-"seo": typeof seo,
-"settings": typeof settings,
-"socialMessaging": typeof socialMessaging,
-"socialMessagingActions": typeof socialMessagingActions,
-"socialVoice": typeof socialVoice,
-"stats": typeof stats,
-"stories": typeof stories,
-"team": typeof team,
-"testimonials": typeof testimonials,
-"uploadRehearsal": typeof uploadRehearsal,
-"usageInventory": typeof usageInventory,
-"users": typeof users,
-"websiteAi": typeof websiteAi,
-"websiteSessions": typeof websiteSessions,
-"whistleblower": typeof whistleblower,
-  }>;
-  export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
-  export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, "internal">>;
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
+
+declare const fullApi: ApiFromModules<{
+  accessRequests: typeof accessRequests;
+  accountDeletion: typeof accountDeletion;
+  admin: typeof admin;
+  aiCorrections: typeof aiCorrections;
+  aiQuality: typeof aiQuality;
+  aiUsage: typeof aiUsage;
+  analytics: typeof analytics;
+  caseDocumentRequests: typeof caseDocumentRequests;
+  caseManagement: typeof caseManagement;
+  caseReporting: typeof caseReporting;
+  chatbotProxy: typeof chatbotProxy;
+  clerkSms: typeof clerkSms;
+  conversationMemory: typeof conversationMemory;
+  crons: typeof crons;
+  debug: typeof debug;
+  directoryResearch: typeof directoryResearch;
+  documentBrief: typeof documentBrief;
+  embeddingMaintenance: typeof embeddingMaintenance;
+  formSubmissions: typeof formSubmissions;
+  hakiYanguSeed: typeof hakiYanguSeed;
+  helpExceptions: typeof helpExceptions;
+  helpRouting: typeof helpRouting;
+  hero: typeof hero;
+  heros: typeof heros;
+  http: typeof http;
+  init: typeof init;
+  intakeAudio: typeof intakeAudio;
+  intakeClarification: typeof intakeClarification;
+  intakeClarificationActions: typeof intakeClarificationActions;
+  journeyAnalytics: typeof journeyAnalytics;
+  justiceServices: typeof justiceServices;
+  legalHelp: typeof legalHelp;
+  "lib/aiCorrections": typeof lib_aiCorrections;
+  "lib/aiPricing": typeof lib_aiPricing;
+  "lib/answerEvidenceDelivery": typeof lib_answerEvidenceDelivery;
+  "lib/appConversation": typeof lib_appConversation;
+  "lib/audioDuration": typeof lib_audioDuration;
+  "lib/auth": typeof lib_auth;
+  "lib/baseRoleLifecycle": typeof lib_baseRoleLifecycle;
+  "lib/caseCreation": typeof lib_caseCreation;
+  "lib/caseDocumentRequests": typeof lib_caseDocumentRequests;
+  "lib/caseLifecycle": typeof lib_caseLifecycle;
+  "lib/caseParticipantAccess": typeof lib_caseParticipantAccess;
+  "lib/caseRetry": typeof lib_caseRetry;
+  "lib/clerkSms": typeof lib_clerkSms;
+  "lib/conversationContract": typeof lib_conversationContract;
+  "lib/conversationQualityCases": typeof lib_conversationQualityCases;
+  "lib/conversationState": typeof lib_conversationState;
+  "lib/directoryLifecycle": typeof lib_directoryLifecycle;
+  "lib/geography": typeof lib_geography;
+  "lib/guideLifecycle": typeof lib_guideLifecycle;
+  "lib/guideSearch": typeof lib_guideSearch;
+  "lib/hakiYangu": typeof lib_hakiYangu;
+  "lib/helpContext": typeof lib_helpContext;
+  "lib/helpDraft": typeof lib_helpDraft;
+  "lib/helpExceptions": typeof lib_helpExceptions;
+  "lib/helpSubmission": typeof lib_helpSubmission;
+  "lib/journeyMetrics": typeof lib_journeyMetrics;
+  "lib/legalEvidenceDelivery": typeof lib_legalEvidenceDelivery;
+  "lib/legalGuideContent": typeof lib_legalGuideContent;
+  "lib/legalKnowledge": typeof lib_legalKnowledge;
+  "lib/legalRetrievalIntent": typeof lib_legalRetrievalIntent;
+  "lib/lsfInformation": typeof lib_lsfInformation;
+  "lib/managedUploads": typeof lib_managedUploads;
+  "lib/matchingAccess": typeof lib_matchingAccess;
+  "lib/mediaHelpers": typeof lib_mediaHelpers;
+  "lib/metaInstagramConnection": typeof lib_metaInstagramConnection;
+  "lib/metaMessaging": typeof lib_metaMessaging;
+  "lib/meteredAi": typeof lib_meteredAi;
+  "lib/nextSms": typeof lib_nextSms;
+  "lib/notifications": typeof lib_notifications;
+  "lib/organizationRouting": typeof lib_organizationRouting;
+  "lib/paralegalAccess": typeof lib_paralegalAccess;
+  "lib/paralegalSearch": typeof lib_paralegalSearch;
+  "lib/pdfText": typeof lib_pdfText;
+  "lib/presence": typeof lib_presence;
+  "lib/privateFileDelivery": typeof lib_privateFileDelivery;
+  "lib/privateFileHttp": typeof lib_privateFileHttp;
+  "lib/providerRoutingValidators": typeof lib_providerRoutingValidators;
+  "lib/publicHelpResources": typeof lib_publicHelpResources;
+  "lib/publicReferenceRevision": typeof lib_publicReferenceRevision;
+  "lib/publishedParalegals": typeof lib_publishedParalegals;
+  "lib/rateLimits": typeof lib_rateLimits;
+  "lib/referenceDeliveryState": typeof lib_referenceDeliveryState;
+  "lib/referenceLookup": typeof lib_referenceLookup;
+  "lib/researchEntry": typeof lib_researchEntry;
+  "lib/researchPdfManifest": typeof lib_researchPdfManifest;
+  "lib/routineCaseAccess": typeof lib_routineCaseAccess;
+  "lib/routineRouting": typeof lib_routineRouting;
+  "lib/routingLifecycle": typeof lib_routingLifecycle;
+  "lib/routingProgress": typeof lib_routingProgress;
+  "lib/saadaAgent": typeof lib_saadaAgent;
+  "lib/saadaAssistance": typeof lib_saadaAssistance;
+  "lib/saadaConversation": typeof lib_saadaConversation;
+  "lib/saadaCosts": typeof lib_saadaCosts;
+  "lib/saadaEvidence": typeof lib_saadaEvidence;
+  "lib/saadaIndexBatch": typeof lib_saadaIndexBatch;
+  "lib/saadaIndexRecovery": typeof lib_saadaIndexRecovery;
+  "lib/saadaLanguage": typeof lib_saadaLanguage;
+  "lib/saadaPrompt": typeof lib_saadaPrompt;
+  "lib/saadaSkills": typeof lib_saadaSkills;
+  "lib/saadaSourceLifecycle": typeof lib_saadaSourceLifecycle;
+  "lib/saadaSourceMetadata": typeof lib_saadaSourceMetadata;
+  "lib/saadaSpeech": typeof lib_saadaSpeech;
+  "lib/saadaUploadMetadata": typeof lib_saadaUploadMetadata;
+  "lib/saadaVoice": typeof lib_saadaVoice;
+  "lib/safeContact": typeof lib_safeContact;
+  "lib/security": typeof lib_security;
+  "lib/socialAudio": typeof lib_socialAudio;
+  "lib/socialConversation": typeof lib_socialConversation;
+  "lib/socialHandoff": typeof lib_socialHandoff;
+  "lib/socialPublicTools": typeof lib_socialPublicTools;
+  "lib/socialTriage": typeof lib_socialTriage;
+  "lib/sourceApprovalReadiness": typeof lib_sourceApprovalReadiness;
+  "lib/speechStream": typeof lib_speechStream;
+  "lib/supportProximity": typeof lib_supportProximity;
+  "lib/tanzanianLawsPhase1": typeof lib_tanzanianLawsPhase1;
+  "lib/uploadPolicy": typeof lib_uploadPolicy;
+  "lib/websiteBoundary": typeof lib_websiteBoundary;
+  "lib/websiteSession": typeof lib_websiteSession;
+  "lib/workerMatching": typeof lib_workerMatching;
+  lsfKnowledge: typeof lsfKnowledge;
+  managedUploads: typeof managedUploads;
+  media: typeof media;
+  metaInstagram: typeof metaInstagram;
+  metaInstagramActions: typeof metaInstagramActions;
+  migrations: typeof migrations;
+  news: typeof news;
+  newsletter: typeof newsletter;
+  notifications: typeof notifications;
+  opportunities: typeof opportunities;
+  ops: typeof ops;
+  paralegalChats: typeof paralegalChats;
+  paralegalLocation: typeof paralegalLocation;
+  paralegalRehearsal: typeof paralegalRehearsal;
+  paralegalTraining: typeof paralegalTraining;
+  paralegals: typeof paralegals;
+  personalDocuments: typeof personalDocuments;
+  presence: typeof presence;
+  presentationReadiness: typeof presentationReadiness;
+  privateFiles: typeof privateFiles;
+  programs: typeof programs;
+  providerInvitations: typeof providerInvitations;
+  providerRouting: typeof providerRouting;
+  publications: typeof publications;
+  quickLinks: typeof quickLinks;
+  referrals: typeof referrals;
+  reporting: typeof reporting;
+  requestMessages: typeof requestMessages;
+  resend: typeof resend;
+  saadaActionConfirm: typeof saadaActionConfirm;
+  saadaActionDrafts: typeof saadaActionDrafts;
+  saadaEvaluations: typeof saadaEvaluations;
+  saadaMedia: typeof saadaMedia;
+  saadaMediaActions: typeof saadaMediaActions;
+  saadaReadinessAudit: typeof saadaReadinessAudit;
+  saadaResearchPdfs: typeof saadaResearchPdfs;
+  saadaUploadReceipts: typeof saadaUploadReceipts;
+  sara: typeof sara;
+  sara_actions: typeof sara_actions;
+  sara_chat: typeof sara_chat;
+  seedContent: typeof seedContent;
+  seo: typeof seo;
+  settings: typeof settings;
+  socialMessaging: typeof socialMessaging;
+  socialMessagingActions: typeof socialMessagingActions;
+  socialVoice: typeof socialVoice;
+  stats: typeof stats;
+  stories: typeof stories;
+  team: typeof team;
+  testimonials: typeof testimonials;
+  uploadRehearsal: typeof uploadRehearsal;
+  usageInventory: typeof usageInventory;
+  users: typeof users;
+  websiteAi: typeof websiteAi;
+  websiteSessions: typeof websiteSessions;
+  whistleblower: typeof whistleblower;
+}>;
+
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
 
 export declare const components: {};
