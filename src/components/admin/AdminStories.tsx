@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -184,17 +185,16 @@ const AdminStories = () => {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold font-panton">Success Stories / Our Heroes</h2>
-                    <p className="text-sm text-gray-600 font-calibri">
-                        Manage testimonials and success stories from the field
-                    </p>
-                </div>
-                <Button onClick={handleCreateStory} className="shrink-0 gap-2 font-calibri">
-                    <Plus size={16} /> Add Story
-                </Button>
-            </div>
+            <WorkHeader
+                eyebrow="Website & publishing"
+                title="Success Stories"
+                description="Manage testimonials and success stories from the field."
+                action={
+                    <Button onClick={handleCreateStory} className="shrink-0 gap-2">
+                        <Plus size={16} /> Add Story
+                    </Button>
+                }
+            />
 
             {/* Filters and Search */}
             <Card>

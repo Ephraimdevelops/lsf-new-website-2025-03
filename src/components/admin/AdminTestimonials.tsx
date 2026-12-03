@@ -4,6 +4,7 @@ import { ImageOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../../convex/_generated/api';
 import type { Id } from '../../../convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
@@ -86,10 +87,12 @@ export default function AdminTestimonials() {
   };
 
   return <div className="space-y-6">
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><h2 className="text-2xl font-bold">Testimonials</h2><p className="text-sm text-gray-600">Each testimonial uses its own uploaded image on Homepage 3. Records marked “Needs image” have an invalid or missing link.</p></div>
-      <Button onClick={() => start(null)}><Plus size={16} className="mr-2" />Add testimonial</Button>
-    </div>
+    <WorkHeader
+      eyebrow="Website & publishing"
+      title="Testimonials"
+      description="Each testimonial uses its own uploaded image on Homepage 3. Records marked “Needs image” have an invalid or missing link."
+      action={<Button onClick={() => start(null)} className="shrink-0 gap-2"><Plus size={16} />Add testimonial</Button>}
+    />
     {open && <div className="rounded-lg border bg-white p-5 space-y-4 max-w-3xl">
       <h3 className="text-lg font-semibold">{editing ? `Edit ${editing.name}` : 'New testimonial'}</h3>
       <div className="grid gap-3 sm:grid-cols-2">

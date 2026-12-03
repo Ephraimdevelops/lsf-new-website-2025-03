@@ -97,7 +97,7 @@ test("provider credit failure completes the saved reply and emits a failed activ
     define: { "process.env.OPENAI_API_KEY": '"test-key"' },
     plugins: [{ name: "offline-provider", setup(build) {
       build.onResolve({ filter: /^openai$/ }, () => ({ path: "provider", namespace: "test" }));
-      build.onLoad({ filter: /.*/, namespace: "test" }, () => ({ contents: 'export default class { embeddings = { create: async () => { throw new Error("429 You have no credits remaining"); } }; }' }));
+      build.onLoad({ filter: /.*/, namespace: "test" }, () => ({ contents: 'export default class { embeddings = { create: async () => { throw new Error("Unexpected eager embedding"); } }; chat = { completions: {create: async () => { throw new Error("429 You have no credits remaining"); } } }; }' }));
     } }],
   });
   const actions = await import("data:text/javascript;base64," + Buffer.from(actionBundle.outputFiles[0].text).toString("base64"));

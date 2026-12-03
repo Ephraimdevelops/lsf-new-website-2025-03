@@ -20,18 +20,28 @@ export const draft=internalAction({args:{id:v.id('social_messages')},handler:asy
   const {messages,locale,brief}=socialConversationMessages(row.transcribedText??row.text,history,approvedPrompt?.prompt,memory?.facts,row.transcribedText?row.transcriptionLocale:undefined,{locale:row.replyLocale,brief:row.briefReply,corrections});
   const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY,timeout:20000,maxRetries:0});
   const model=process.env.SAADA_CHAT_MODEL||'gpt-4o';
+  const fallbackModel='gpt-4o-mini';
   const result=await runSocialConversation({messages,locale,brief,
-   create:async(turns,tools,remainingMs)=>meteredAi(ctx,{socialMessageId:id,feature:'social_draft',model,input:{messages:turns,tools},maxOutputTokens:900},()=>ai.chat.completions.create({model,messages:turns,max_completion_tokens:900,response_format:SOCIAL_RESPONSE_FORMAT,store:false,...(tools.length?{tools,tool_choice:'auto' as const}:{})},{timeout:Math.min(20000,remainingMs)})),
+   create:async(turns,tools,remainingMs)=>{
+    const callWith=(m:string)=>meteredAi(ctx,{socialMessageId:id,feature:'social_draft',model:m,input:{messages:turns,tools},maxOutputTokens:1200},()=>ai.chat.completions.create({model:m,messages:turns,max_completion_tokens:1200,response_format:SOCIAL_RESPONSE_FORMAT,store:false,...(tools.length?{tools,tool_choice:'auto' as const}:{})},{timeout:Math.min(25000,remainingMs)}));
+    try{
+     return await callWith(model);
+    }catch(err){
+     const st=typeof err==='object'&&err!==null&&'status' in err?Number(err.status):0;
+     if(st===429&&model!==fallbackModel&&remainingMs>4000){
+      return await callWith(fallbackModel);
+     }
+     throw err;
+    }
+   },
    execute:makeSocialTools(ctx,{ai,locale,id,excludedIds:corrections?.excludedIds??[]})
   });
   const escalation=replyEscalation(result,{legal:result.legal,directory:result.directory,priorReplies:history.filter(x=>x.answer).length,consecutiveClarifications:(()=>{let count=0;for(const turn of [...history].reverse()){if(!turn.answer)continue;if(turn.kind!=='clarification')break;count++;}return count;})()});
   const urls=result.cited.filter(x=>x.url&&/^https?:\/\//.test(x.url)).slice(0,2);
-  let suffix=urls.length?'\n\n'+(locale==='sw'?'Chanzo: ':'Source: ')+urls.map(x=>x.title+' — '+x.url).join('\n'):'';
-  // Keep room for the resume notice within Messenger's short text envelope.
-  // Never cut a legal answer midway through a condition or safety caveat.
+  // Keep replies conversational without appending a noisy Source/Chanzo footer;
+  // validated references and URLs are still recorded on the message for audit.
   if(result.reply.length>1700)throw new Error('Social answer exceeds delivery budget');
-  if(result.reply.length+suffix.length>1800)suffix='';
-  await ctx.runMutation(internal.socialMessaging.finishDraft,{id,text:result.reply+suffix,kind:result.kind,...(escalation?{escalate:escalation}:{}),tools:result.usedTools,sources:urls.map(x=>x.url!),promptVersion:SOCIAL_PROMPT_VERSION,references:result.cited.map(x=>({id:x.id,title:x.title,kind:x.kind,...(x.url?{url:x.url}:{}),...(x.phone?{phone:x.phone}:{})}))});
+  await ctx.runMutation(internal.socialMessaging.finishDraft,{id,text:result.reply,kind:result.kind,...(escalation?{escalate:escalation}:{}),tools:result.usedTools,sources:urls.map(x=>x.url!),promptVersion:SOCIAL_PROMPT_VERSION,evidenceReferences:result.evidenceReferences,references:result.cited.map(x=>({id:x.id,title:x.title,kind:x.kind,...(x.url?{url:x.url}:{}),...(x.phone?{phone:x.phone}:{}),...(x.revision?{revision:x.revision}:{})}))});
  }catch(error){
   // Operational category only: never store provider bodies, credentials or DM text.
   const message=error instanceof Error?error.message:'';

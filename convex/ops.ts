@@ -1,3 +1,4 @@
+import {websiteSessionConfig} from "./lib/websiteSession";
 import { mutation, query } from "./_generated/server";
 import { requireAnyRole } from "./lib/auth";
 import { monthlyLimitMicroUsd } from "./lib/aiPricing";
@@ -65,9 +66,20 @@ export const getSystemStatus = query({
             .withIndex("by_key", (q) => q.eq("key", "system_status"))
             .unique();
 
+        let websiteAiAvailable=false;
+        try { websiteSessionConfig(); websiteAiAvailable=config?.value!=="maintenance"; } catch { /* Public capability only; no settings or budget amounts are disclosed. */ }
         return {
             status: config?.value || "active", // Default to active
-            isMaintenance: config?.value === "maintenance"
+            isMaintenance: config?.value === "maintenance",
+            websiteAiAvailable,
+            publishedDirectorySearchAvailable: true,
+            publishedDirectoryProfilesAvailable: true,
+            routineRoutingEnabled: process.env.HAKI_ROUTINE_ROUTING_ENABLED === "true",
+            providerSetupAvailable: true,
+            requestInboxAvailable: true,
+            paralegalChatAvailable: true,
+            conversationReadAvailable: true,
+            legacySourceClassificationAvailable: true,
         };
     },
 });

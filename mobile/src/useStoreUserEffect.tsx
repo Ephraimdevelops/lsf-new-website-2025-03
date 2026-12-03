@@ -1,3 +1,4 @@
+import { ParalegalLocationProvider } from "./components/CurrentLocationSharing";
 import { usePresenceHeartbeat } from "./usePresenceHeartbeat";
 import { useConvexAuth, useMutation } from "convex/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -60,5 +61,5 @@ export function AccountSyncProvider({ children }: { children: React.ReactNode })
   const ready = isAuthenticated && !!userId && syncedUserId === userId && status === "ready";
   usePresenceHeartbeat(ready);
   const value = useMemo(() => ({ status, ready, retry }), [status, ready, retry]);
-  return <AccountSyncContext.Provider value={value}>{children}</AccountSyncContext.Provider>;
+  return <AccountSyncContext.Provider value={value}><ParalegalLocationProvider ready={ready}>{children}</ParalegalLocationProvider></AccountSyncContext.Provider>;
 }

@@ -8,6 +8,7 @@ function fixture() {
   const rows = new Map([['alice', { _id: 'alice', table: 'users', clerkId: 'alice', role: 'staff' }], ['bob', { _id: 'bob', table: 'users', clerkId: 'bob', role: 'staff' }], ['guest', { _id: 'guest', table: 'users', clerkId: 'guest', role: 'user' }]]); let n = 0;
   for (const storageId of ['blob', ...Array.from({ length: 55 }, (_, i) => 'blob-' + i)]) rows.set('scan-' + storageId, { _id: 'scan-' + storageId, table: 'managed_uploads', storageId, ownerId: 'alice', purpose: 'ai_source', status: 'clean' });
   const db = {
+    system: { get: async () => ({ size: 4, contentType: "application/pdf" }) },
     get: async id => rows.get(id) ?? null,
     patch: async (id, changes) => Object.assign(rows.get(id), changes),
     insert: async (table, value) => { const id = 'insert-' + ++n; rows.set(id, { _id: id, table, ...value }); return id; },
@@ -16,7 +17,7 @@ function fixture() {
       const q = { withIndex(_name, cb) { const chain = { eq(key,value) { filters.push([key,value]); return chain; } }; cb(chain); return q; }, order() { return q; }, paginate: async ({ cursor, numItems }) => { const start = Number(cursor ?? 0); const records = list(); return { page: records.slice(start, start + numItems), continueCursor: String(start + numItems), isDone: start + numItems >= records.length }; }, collect: async () => list(), take: async n => list().slice(0,n), first: async () => list()[0] ?? null, unique: async () => list()[0] ?? null }; return q;
     },
   };
-  return { rows, actor: name => ({ db, auth: { getUserIdentity: async () => name ? { subject: name } : null }, storage: { getUrl: async () => 'https://example.com/test.pdf' } }) };
+  return { rows, actor: name => ({ db, auth: { getUserIdentity: async () => name ? { subject: name } : null }, storage: { getUrl: async () => { throw new Error('Do not mint a URL to check existence'); } } }) };
 }
 test('receipt survives a new session, is replay-safe and remains uploader scoped', async () => {
   const { actor, rows } = fixture(); const args = { storageId: 'blob', metadata };
@@ -64,4 +65,11 @@ test('review-date correction is owner scoped, audited and blocked after ingestio
   assert.equal([...rows.values()].filter(row => row.table === 'audit_logs').length, 1);
   rows.set('doc', { _id: 'doc', table: 'documents', storageId: 'blob' });
   await assert.rejects(receipts.correctReviewDate._handler(actor('alice'), { ...args, reviewDueAt: args.reviewDueAt + 1000 }), /source record already exists/);
+});
+
+test('upload receipts verify private PDF metadata without generating a download link', async () => {
+  for (const file of [null, {size:0,contentType:'application/pdf'}, {size:16*1024*1024,contentType:'application/pdf'}, {size:4,contentType:'text/html'}]) {
+    const {actor}=fixture(),ctx=actor('alice');ctx.db.system.get=async()=>file;
+    await assert.rejects(receipts.record._handler(ctx,{storageId:'blob',metadata}),/PDF|limit/);
+  }
 });

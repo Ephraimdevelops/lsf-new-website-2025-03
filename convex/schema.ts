@@ -1,8 +1,70 @@
 import { sourceUploadMetadata } from "./lib/saadaUploadMetadata";
 import { defineSchema, defineTable } from "convex/server";
+import { helpContextValidator } from "./lib/helpContext";
+import { routingScopeValidator, routingAvailabilityValidator } from "./lib/providerRoutingValidators";
 import { v } from "convex/values";
 
 export default defineSchema({
+  clerk_sms_attempts: defineTable({
+    reference: v.string(),
+    createdAt: v.number(),
+    status: v.union(v.literal("sending"), v.literal("submitted"), v.literal("rejected"), v.literal("unconfirmed")),
+  }).index("by_reference", ["reference"]).index("by_created", ["createdAt"]),
+
+  paralegal_chats: defineTable({
+    beneficiaryId: v.id("users"),
+    paralegalId: v.id("users"),
+    profileId: v.id("paralegal_applications"),
+    paralegalName: v.string(),
+    hasMessages: v.optional(v.boolean()),
+    caseOfferMessageId: v.optional(v.id("paralegal_chat_messages")),
+    outcome: v.optional(v.union(v.literal("help_given"), v.literal("signposted"), v.literal("follow_up"))),
+    updatedAt: v.number(),
+  }).index("by_pair", ["beneficiaryId", "paralegalId"])
+    .index("by_beneficiary_updated", ["beneficiaryId", "updatedAt"])
+    .index("by_paralegal_inbox", ["paralegalId", "hasMessages", "updatedAt"]),
+  paralegal_chat_messages: defineTable({
+    chatId: v.id("paralegal_chats"),
+    senderId: v.id("users"),
+    body: v.string(),
+    clientId: v.string(),
+    sentAt: v.number(),
+    caseOffer: v.optional(v.object({
+      routingProfileId: v.id("provider_routing_profiles"),
+      scopeVersion: v.number(),
+      providerName: v.string(),
+      organizationName: v.optional(v.string()),
+      organizationAgreementVersion: v.optional(v.string()),
+      expiresAt: v.number(),
+    })),
+    openedCaseId: v.optional(v.id("cases")),
+  }).index("by_chat", ["chatId"]).index("by_chat_sender_client", ["chatId", "senderId", "clientId"]).index("by_opened_case", ["openedCaseId"]),
+
+  help_exceptions:defineTable({requestId:v.id("legal_help_requests"),ownerId:v.id("users"),clientActionId:v.string(),
+    requestVersion:v.number(),contextRevision:v.number(),
+    scope:v.union(v.literal("support"),v.literal("safeguarding")),reason:v.union(v.literal("no_match"),v.literal("human_requested"),v.literal("specialist_support"),v.literal("review_needed")),
+    status:v.union(v.literal("open"),v.literal("in_progress"),v.literal("resolved"),v.literal("cancelled")),assignedTo:v.optional(v.id("users")),reply:v.optional(v.string()),
+    createdAt:v.number(),updatedAt:v.number(),resolvedAt:v.optional(v.number()),followUpAt:v.optional(v.number()),
+  }).index("by_scope_status",["scope","status"]).index("by_scope_status_follow_up",["scope","status","followUpAt"]).index("by_request",["requestId"]).index("by_owner_action",["ownerId","clientActionId"]),
+  help_exception_receipts:defineTable({ownerId:v.id("users"),requestId:v.id("legal_help_requests"),exceptionId:v.id("help_exceptions"),clientActionId:v.string(),requestVersion:v.number(),contextRevision:v.number(),askForHuman:v.boolean()}).index("by_owner_action",["ownerId","clientActionId"]),
+  organization_coordinator_grants:defineTable({organizationId:v.id("justice_service_organizations"),userId:v.id("users"),status:v.union(v.literal("active"),v.literal("revoked")),grantedBy:v.id("users"),validUntil:v.number(),updatedAt:v.number()}).index("by_organization_user",["organizationId","userId"]).index("by_user",["userId"]).index("by_organization",["organizationId"]),
+  help_team_proposals:defineTable({requestId:v.id("legal_help_requests"),ownerId:v.id("users"),sourceConsentId:v.id("help_routing_consents"),organizationId:v.id("justice_service_organizations"),proposedBy:v.id("users"),targetProfileId:v.id("provider_routing_profiles"),targetScopeVersion:v.number(),targetName:v.string(),organizationName:v.string(),organizationAgreementVersion:v.string(),requestVersion:v.number(),contextRevision:v.number(),clientActionId:v.string(),reason:v.union(v.literal("workload"),v.literal("coverage"),v.literal("absence"),v.literal("specialist"),v.literal("conflict")),status:v.union(v.literal("proposed"),v.literal("confirmed"),v.literal("declined"),v.literal("cancelled")),createdAt:v.number(),expiresAt:v.number(),respondedAt:v.optional(v.number()),newConsentId:v.optional(v.id("help_routing_consents")),confirmationActionId:v.optional(v.string())}).index("by_request",["requestId"]).index("by_actor_action",["proposedBy","clientActionId"]),
+  provider_routing_profiles: defineTable({
+    userId:v.id("users"), organizationId:v.optional(v.id("justice_service_organizations")), publicName:v.string(),
+    scope:routingScopeValidator, scopeVersion:v.number(), status:v.union(v.literal("proposed"),v.literal("approved"),v.literal("suspended")),
+    availability:routingAvailabilityValidator, maxActiveRequests:v.number(), publicMeetingServiceId:v.optional(v.id("justice_services")),
+    availabilityDeclaredBy:v.optional(v.id("users")),availabilityDeclaredAt:v.optional(v.number()),
+    proposedBy:v.id("users"), reviewedBy:v.optional(v.id("users")), reviewedAt:v.optional(v.number()), reviewExpiresAt:v.optional(v.number()), reviewNote:v.optional(v.string()), updatedAt:v.number(),
+  }).index("by_user",["userId"]).index("by_status",["status"]).index("by_organization",["organizationId"]),
+  help_routing_consents: defineTable({
+    requestId:v.id("legal_help_requests"), ownerId:v.id("users"), clientActionId:v.string(),
+    providerProfileId:v.id("provider_routing_profiles"), providerId:v.id("users"), organizationId:v.optional(v.id("justice_service_organizations")),
+    providerName:v.string(), organizationName:v.optional(v.string()), organizationAgreementVersion:v.optional(v.string()), locale:v.union(v.literal("sw"),v.literal("en")),
+    scopeVersion:v.number(), requestVersion:v.number(), contextRevision:v.number(), disclosureVersion:v.literal("provider-sharing-v1"),
+    status:v.union(v.literal("pending"),v.literal("offered"),v.literal("accepted"),v.literal("declined"),v.literal("expired"),v.literal("revoked")),
+    caseId:v.optional(v.id("cases")), assignmentId:v.optional(v.id("case_assignments")),
+    createdAt:v.number(), expiresAt:v.number(), respondedAt:v.optional(v.number()), revokedAt:v.optional(v.number()),
+  }).index("by_request",["requestId"]).index("by_owner_action",["ownerId","clientActionId"]),
   ai_usage_months: defineTable({ month: v.string(), committedMicroUsd: v.number(), reservedMicroUsd: v.number(), callCount: v.number(), unpricedCalls: v.number() }).index("by_month", ["month"]),
   ai_usage_calls: defineTable({ month: v.string(), ownerClerkId: v.string(), feature: v.string(), model: v.string(), reservationMicroUsd: v.number(), priced: v.boolean(), status: v.union(v.literal("reserved"), v.literal("settled"), v.literal("uncertain")), costMicroUsd: v.optional(v.number()), inputTokens: v.optional(v.number()), outputTokens: v.optional(v.number()), createdAt: v.number(), finishedAt: v.optional(v.number()) }).index("by_month", ["month"]),
   paralegal_locations: defineTable({ userId: v.id("users"), latitude: v.number(), longitude: v.number(), capturedAt: v.number(), expiresAt: v.number() }).index("by_user", ["userId"]).index("by_expiry", ["expiresAt"]),
@@ -61,6 +123,14 @@ export default defineSchema({
     .searchIndex("search_name", { searchField: "name" })
     .searchIndex("search_email", { searchField: "email" }),
 
+  user_contact_preferences: defineTable({
+    userId: v.id("users"),
+    preference: v.union(
+      v.object({ method: v.literal("in_app") }),
+      v.object({ method: v.literal("phone"), phoneNumber: v.string() }),
+    ),
+  }).index("by_user", ["userId"]),
+
   // Additive role assignments allow scoped and multiple roles while legacy users.role
   // remains available during migration.
   provider_invitations: defineTable({
@@ -92,6 +162,7 @@ export default defineSchema({
     userId: v.id("users"),
     role: v.union(
       v.literal("admin"),
+      v.literal("legal_reviewer"),
       v.literal("staff"),
       v.literal("safeguarding_officer"),
       v.literal("supervisor"),
@@ -226,6 +297,8 @@ export default defineSchema({
     publicId: v.string(),
     ownerId: v.id("users"),
     clientRequestId: v.string(),
+    intakeVersion: v.optional(v.literal(2)),
+    intakeContext: v.optional(helpContextValidator),
     status: v.union(
       v.literal("draft"),
       v.literal("submitted"),
@@ -248,6 +321,7 @@ export default defineSchema({
       v.literal("email"),
       v.literal("none"),
     )),
+    safeContactValue: v.optional(v.string()),
     preferredLanguage: v.optional(v.union(
       v.literal("sw"),
       v.literal("en"),
@@ -299,6 +373,7 @@ export default defineSchema({
     .index("by_request_question", ["requestId", "questionKey"]),
 
   request_attachments: defineTable({
+    removedAt:v.optional(v.number()),
     requestId: v.id("legal_help_requests"),
     ownerId: v.id("users"),
     storageId: v.id("_storage"),
@@ -311,6 +386,7 @@ export default defineSchema({
     .index("by_owner", ["ownerId"]),
 
   cases: defineTable({
+    creationSource:v.optional(v.union(v.literal("staff"),v.literal("automatic"))),
     publicId: v.string(),
     sourceRequestId: v.id("legal_help_requests"),
     beneficiaryId: v.id("users"),
@@ -332,6 +408,7 @@ export default defineSchema({
       v.literal("safeguarding"),
     ),
     summary: v.string(),
+    nextStep:v.optional(v.object({text:v.string(),responsible:v.union(v.literal("beneficiary"),v.literal("helper"),v.literal("together")),updatedAt:v.number(),updatedBy:v.id("users")})),
     createdBy: v.id("users"),
     version: v.number(),
     createdAt: v.number(),
@@ -341,6 +418,13 @@ export default defineSchema({
     .index("by_source_request", ["sourceRequestId"])
     .index("by_beneficiary", ["beneficiaryId"])
     .index("by_status", ["status"]),
+
+  case_reporting_demographics: defineTable({
+    caseId: v.id("cases"),
+    gender: v.optional(v.union(v.literal("woman"), v.literal("man"), v.literal("another_identity"), v.literal("prefer_not_to_say"))),
+    ageBand: v.optional(v.union(v.literal("under_18"), v.literal("18_24"), v.literal("25_34"), v.literal("35_49"), v.literal("50_64"), v.literal("65_plus"), v.literal("prefer_not_to_say"))),
+    revision: v.number(),
+  }).index("by_case", ["caseId"]),
 
   case_participants: defineTable({
     caseId: v.id("cases"),
@@ -367,6 +451,7 @@ export default defineSchema({
     .index("by_role_scope_review_status", ["role", "organizationId", "scopeReviewDecision", "status"]),
 
   case_assignments: defineTable({
+    routingConsentId:v.optional(v.id("help_routing_consents")),
     caseId: v.id("cases"),
     assigneeId: v.id("users"),
     organizationId: v.optional(v.id("justice_service_organizations")),
@@ -405,6 +490,8 @@ export default defineSchema({
 
   paralegal_support_requests: defineTable({
     userId: v.id("users"),
+    caseId: v.optional(v.id("cases")),
+    clientActionId: v.optional(v.string()),
     type: v.union(v.literal("supervisor"), v.literal("peer_support"), v.literal("wellbeing"), v.literal("challenging_case"), v.literal("payment")),
     note: v.string(),
     status: v.union(v.literal("submitted"), v.literal("in_review"), v.literal("responded"), v.literal("closed")),
@@ -413,7 +500,9 @@ export default defineSchema({
     updatedAt: v.number(),
     respondedAt: v.optional(v.number()),
   }).index("by_user_status", ["userId", "status"])
-    .index("by_status", ["status"]),
+    .index("by_status", ["status"])
+    .index("by_user_client", ["userId", "clientActionId"])
+    .index("by_case_user", ["caseId", "userId"]),
 
   case_events: defineTable({
     caseId: v.id("cases"),
@@ -447,6 +536,15 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_conversation_time", ["conversationId", "createdAt"])
     .index("by_sender_client", ["senderId", "clientMessageId"]),
+
+  case_document_requests: defineTable({
+    caseId: v.id("cases"), requestedBy: v.id("users"), clientActionId: v.string(),
+    title: v.string(), reason: v.string(),
+    status: v.union(v.literal("open"), v.literal("provided"), v.literal("unavailable"), v.literal("cancelled")),
+    documentId: v.optional(v.id("case_documents")), respondedBy: v.optional(v.id("users")),
+    version: v.number(), createdAt: v.number(), updatedAt: v.number(),
+  }).index("by_case", ["caseId"]).index("by_case_status", ["caseId", "status"])
+    .index("by_requester_client", ["requestedBy", "clientActionId"]),
 
   case_documents: defineTable({
     caseId: v.id("cases"),
@@ -549,7 +647,8 @@ export default defineSchema({
     readAt: v.optional(v.number()),
     createdAt: v.number(),
   }).index("by_user", ["userId"])
-    .index("by_user_created", ["userId", "createdAt"]),
+    .index("by_user_created", ["userId", "createdAt"])
+    .index("by_user_resource", ["userId", "resourceType", "resourceId"]),
 
   notification_preferences: defineTable({
     userId: v.id("users"),
@@ -1155,6 +1254,7 @@ export default defineSchema({
 
   // Paralegal Applications
   paralegal_applications: defineTable({
+    acceptsDirectMessages: v.optional(v.boolean()),
     syntheticDevelopmentFixture: v.optional(v.boolean()),
     intakeOrigin: v.optional(v.union(v.literal("manual_invitation"), v.literal("csv_invitation"))),
     fullName: v.string(),
@@ -1519,7 +1619,9 @@ export default defineSchema({
     inputType: v.optional(v.literal("audio")),
     mediaId:v.optional(v.string()),voiceSourceMessageId:v.optional(v.id("social_messages")),transcribedText:v.optional(v.string()),transcriptionStatus:v.optional(v.string()),transcriptionLocale:v.optional(v.union(v.literal("en"),v.literal("sw"))),
     replyLocale:v.optional(v.union(v.literal("en"),v.literal("sw"))), briefReply:v.optional(v.boolean()), typingStartedAt:v.optional(v.number()),
-    aiReferences:v.optional(v.array(v.object({id:v.string(),title:v.string(),kind:v.string(),url:v.optional(v.string()),phone:v.optional(v.string())}))),
+    aiReferences:v.optional(v.array(v.object({id:v.string(),title:v.string(),kind:v.string(),url:v.optional(v.string()),phone:v.optional(v.string()),revision:v.optional(v.string())}))),
+    aiEvidenceReferences:v.optional(v.array(v.object({id:v.string(),kind:v.string(),phone:v.optional(v.string()),revision:v.optional(v.string())}))),
+    aiLegalEvidenceIds:v.optional(v.array(v.string())),
     aiKind: v.optional(v.string()),
     aiTools: v.optional(v.array(v.string())), aiSourceUrls: v.optional(v.array(v.string())), aiPromptVersion: v.optional(v.string()),
     staffReply: v.optional(v.boolean()), automatic: v.optional(v.boolean()), escalationReason: v.optional(v.string()),
@@ -1529,9 +1631,22 @@ export default defineSchema({
     approvedAt: v.optional(v.number()), outboundId: v.optional(v.string()), error: v.optional(v.string()),
   }).index("by_event", ["channel", "eventId"]).index("by_status", ["status"]).index("by_sender", ["channel", "account", "sender"]),
 
+  website_ai_spend: defineTable({month:v.string(),reservedMicroUsd:v.number(),committedMicroUsd:v.number()}).index("by_month",["month"]),
+  website_ai_sessions: defineTable({
+    capabilityHash:v.string(),consentVersion:v.union(v.literal("haki-website-ai-v1"),v.literal("haki-website-ai-v2")),locale:v.union(v.literal("en"),v.literal("sw")),
+    createdAt:v.number(),expiresAt:v.number(),revoked:v.boolean(),turnCount:v.number(),activeTurnId:v.optional(v.id("website_ai_turns")),
+    facts:v.object({name:v.optional(v.string()),location:v.optional(v.string()),issue:v.optional(v.string()),desiredOutcome:v.optional(v.string()),nextStep:v.optional(v.string())}),
+  }).index("by_capability",["capabilityHash"]).index("by_expiry",["expiresAt"]),
+  website_ai_turns: defineTable({
+    sessionId:v.id("website_ai_sessions"),requestId:v.string(),payloadHash:v.string(),question:v.string(),locale:v.union(v.literal("en"),v.literal("sw")),
+    status:v.union(v.literal("processing"),v.literal("complete"),v.literal("failed")),createdAt:v.number(),answer:v.optional(v.string()),legal:v.optional(v.boolean()),
+    references:v.optional(v.array(v.object({id:v.string(),kind:v.string(),phone:v.optional(v.string()),revision:v.optional(v.string())}))),
+    cited:v.optional(v.array(v.object({id:v.string(),kind:v.string(),title:v.string(),url:v.optional(v.string()),phone:v.optional(v.string()),revision:v.optional(v.string())}))),
+  }).index("by_session",["sessionId"]).index("by_session_request",["sessionId","requestId"]),
+
   ai_reference_exposures:defineTable({scope:v.string(),referenceId:v.string(),title:v.string(),kind:v.string(),url:v.optional(v.string()),phone:v.optional(v.string()),relatedIds:v.optional(v.array(v.string())),shownAt:v.number()}).index('by_scope',['scope']).index('by_scope_reference',['scope','referenceId']),
   ai_information_reports:defineTable({scope:v.string(),referenceId:v.string(),title:v.string(),kind:v.string(),sourceUrl:v.optional(v.string()),category:v.string(),statement:v.string(),relatedIds:v.array(v.string()),status:v.string(),submittedAt:v.number(),resolvedReferenceId:v.optional(v.string()),decision:v.optional(v.string()),reviewNote:v.optional(v.string()),reviewedBy:v.optional(v.id('users')),reviewedAt:v.optional(v.number()),evidenceUrl:v.optional(v.string())}).index('by_scope',['scope']).index('by_status',['status']),
-  ai_reference_reviews:defineTable({referenceId:v.string(),phoneKey:v.optional(v.string()),suspended:v.boolean(),note:v.string(),evidenceUrl:v.string(),reviewedBy:v.id('users'),reviewedAt:v.number()}).index('by_reference',['referenceId']).index('by_suspended',['suspended']),
+  ai_reference_reviews:defineTable({referenceId:v.string(),phoneKey:v.optional(v.string()),suspended:v.boolean(),note:v.string(),evidenceUrl:v.string(),reviewedBy:v.id('users'),reviewedAt:v.number()}).index('by_reference',['referenceId']).index('by_suspended',['suspended']).index('by_phone_suspended',['phoneKey','suspended']),
   conversation_context:defineTable({scope:v.string(),facts:v.object({name:v.optional(v.string()),location:v.optional(v.string()),issue:v.optional(v.string()),desiredOutcome:v.optional(v.string()),nextStep:v.optional(v.string())}),updatedAt:v.number(),forgotBefore:v.optional(v.number())}).index('by_scope',['scope']),
   social_conversations: defineTable({replyLocale:v.optional(v.union(v.literal("en"),v.literal("sw"))),briefReply:v.optional(v.boolean()),channel:v.string(),account:v.string(),sender:v.string(),humanMode:v.boolean(),humanModeUntil:v.optional(v.number()),humanModeReason:v.optional(v.string()),consent:v.boolean(),voiceConsent:v.optional(v.boolean()),updatedAt:v.number()}).index("by_identity",["channel","account","sender"]),
 

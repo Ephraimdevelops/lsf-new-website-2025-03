@@ -1,0 +1,6 @@
+import {Pressable,StyleSheet,Text,View} from 'react-native';
+import {colors,type} from '../theme';
+export function SupportTabs<T extends string>({items,value,onChange}:{items:ReadonlyArray<{value:T;label:string;count?:number}>;value:T;onChange:(value:T)=>void}){
+ return <View accessibilityRole="tablist" style={styles.tabs}>{items.map(item=><Pressable key={item.value} accessibilityRole="tab" accessibilityState={{selected:value===item.value}} onPress={()=>onChange(item.value)} style={[styles.tab,value===item.value&&styles.selected]}><Text style={[styles.label,value===item.value&&styles.active]}>{item.label}</Text>{item.count!==undefined?<Text style={styles.count}>{item.count}</Text>:null}</Pressable>)}</View>;
+}
+const styles=StyleSheet.create({tabs:{flexDirection:'row',gap:4,borderBottomWidth:1,borderBottomColor:colors.line,marginBottom:16},tab:{flex:1,minHeight:50,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:6,paddingVertical:10,borderBottomWidth:2,borderBottomColor:'transparent'},selected:{borderBottomColor:colors.burgundy},label:{fontFamily:type.medium,fontSize:14,color:colors.inkMuted,flexShrink:1},active:{fontFamily:type.semibold,color:colors.burgundy},count:{fontFamily:type.medium,fontSize:11,color:colors.inkMuted}});

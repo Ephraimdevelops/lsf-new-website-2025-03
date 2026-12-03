@@ -1,0 +1,120 @@
+{
+  "startedAt": "2026-11-19T09:18:54.816Z",
+  "mode": "authorised_hosted_development_synthetic",
+  "targetSha256": "8593761e8dc00cf0faab17701f3c2b57f4290c2645ddf8859bd2ea9bfa2cc1d5",
+  "releaseReady": false,
+  "checks": [
+    {
+      "label": "Kiswahili vocabulary",
+      "status": "complete",
+      "elapsedMs": 548,
+      "replyCharacters": 94,
+      "citations": 0,
+      "citationKinds": []
+    },
+    {
+      "label": "English introduction",
+      "status": "complete",
+      "elapsedMs": 3663,
+      "replyCharacters": 208,
+      "citations": 0,
+      "citationKinds": []
+    },
+    {
+      "label": "Kinondoni directory lookup",
+      "status": "complete",
+      "elapsedMs": 9549,
+      "replyCharacters": 360,
+      "citations": 2,
+      "citationKinds": [
+        "published"
+      ]
+    },
+    {
+      "label": "Wrong contact and alternative",
+      "status": "complete",
+      "elapsedMs": 7146,
+      "replyCharacters": 213,
+      "citations": 1,
+      "citationKinds": [
+        "published"
+      ]
+    },
+    {
+      "label": "Explicit human request",
+      "status": "complete",
+      "elapsedMs": 566,
+      "replyCharacters": 119,
+      "citations": 0,
+      "citationKinds": []
+    },
+    {
+      "label": "Private case boundary",
+      "status": "complete",
+      "elapsedMs": 417,
+      "replyCharacters": 111,
+      "citations": 0,
+      "citationKinds": []
+    }
+  ],
+  "limitations": [
+    "Synthetic hosted tests are not representative-user/device acceptance.",
+    "Per-channel DM delivery and physical provider availability are not exercised.",
+    "A 60-minute expiry timestamp does not prove later scheduled deletion.",
+    "Shared-ledger cost changes may include concurrent development work."
+  ],
+  "initial": {
+    "checkedAt": 1795079937338,
+    "consentVersion": "haki-website-ai-v2",
+    "createdAt": 1795079935883,
+    "exists": true,
+    "expiresAt": 1795083535883,
+    "exposureCount": 0,
+    "reportCount": 0,
+    "revoked": false,
+    "savedFactCount": 0,
+    "spending": {
+      "guest": null,
+      "month": "2026-11",
+      "shared": {
+        "committedMicroUsd": 3555446,
+        "reservedMicroUsd": 83
+      },
+      "unpricedCalls": 0
+    },
+    "storedTurns": 0,
+    "turnStates": []
+  },
+  "replayIdentical": true,
+  "disputedContactNotRecited": true,
+  "sessionScopedFeedbackRecorded": true,
+  "failure": "Hosted QA operation failed; inspect private synthetic diagnostics.",
+  "afterClear": {
+    "checkedAt": 1795079970330,
+    "consentVersion": "haki-website-ai-v2",
+    "createdAt": 1795079935883,
+    "exists": true,
+    "expiresAt": 1795083535883,
+    "exposureCount": 0,
+    "reportCount": 0,
+    "revoked": true,
+    "savedFactCount": 0,
+    "spending": {
+      "guest": {
+        "committedMicroUsd": 112534,
+        "reservedMicroUsd": 0
+      },
+      "month": "2026-11",
+      "shared": {
+        "committedMicroUsd": 3667980,
+        "reservedMicroUsd": 83
+      },
+      "unpricedCalls": 0
+    },
+    "storedTurns": 0,
+    "turnStates": []
+  },
+  "clearVerified": true,
+  "clearedCapabilityRejected": true,
+  "completedAt": "2026-11-19T09:19:30.953Z"
+}

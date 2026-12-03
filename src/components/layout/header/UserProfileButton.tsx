@@ -73,6 +73,7 @@ const UserProfileButton = () => {
         },
         supervisor: { label: 'Supervisor', color: 'bg-blue-100 text-blue-700 border-blue-200', icon: Shield, dashboardPath: '/dashboard/supervisor' },
         safeguarding_officer: { label: 'Safeguarding officer', color: 'bg-blue-100 text-blue-700 border-blue-200', icon: Shield, dashboardPath: '/dashboard/safeguarding' },
+        legal_reviewer: { label: 'Legal reviewer', color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: Scale, dashboardPath: '/sara/train' },
         content_editor: { label: 'Content editor', color: 'bg-purple-100 text-purple-700 border-purple-200', icon: Users, dashboardPath: '/dashboard/editorial' },
         provider_staff: { label: 'Provider staff', color: 'bg-orange-100 text-orange-700 border-orange-200', icon: Scale, dashboardPath: '/dashboard/provider' },
         donor: { label: 'Donor', color: 'bg-purple-100 text-purple-700 border-purple-200', icon: Users, dashboardPath: '/dashboard/stakeholder' },

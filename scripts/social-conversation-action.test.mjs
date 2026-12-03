@@ -12,7 +12,8 @@ function fixture(extra={}){
 }
 test('the real social action can use an approved lexical passage and emits server-bound citations',async()=>{
  globalThis.__socialCalls=[];globalThis.__socialRounds=[tool('search_knowledge',{search:'written employment contract particulars'}),answer('The reviewed passage supports this fixture explanation.','legal',['law:reviewed'])];
- const f=fixture({'sara:searchApprovedPassages':[{documentId:'reviewed',text:'Reviewed fixture passage.',sourceTitle:'Reviewed fixture employment statute',sourceUrl:'https://example.go.tz/reviewed',jurisdiction:'tanzania_mainland'}]});
+ const passage={_id:'chunk-reviewed',documentId:'reviewed',text:'Reviewed fixture passage.',sourceTitle:'Reviewed fixture employment statute',sourceUrl:'https://example.go.tz/reviewed',jurisdiction:'tanzania_mainland'};
+ const f=fixture({'sara:searchApprovedPassages':[passage],'sara:getApprovedChunkIds':['chunk-reviewed'],'sara:getChunks':[passage]});
  await actions.draft._handler(f.ctx,{id:'message-fixture'});
  const saved=f.writes.find(x=>x.name==='socialMessaging:finishDraft').args;
  assert.equal(saved.kind,'legal');assert.equal(saved.escalate,undefined);assert.match(saved.text,/https:\/\/example.go.tz\/reviewed/);assert.deepEqual(saved.tools,['search_knowledge']);

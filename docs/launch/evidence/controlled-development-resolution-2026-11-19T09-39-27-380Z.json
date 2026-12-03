@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-11-19T09:39:27.380Z",
+  "scope": "authorised controlled development rollout and data review",
+  "backendDeployed": true,
+  "websiteGuestEnabledAfterTests": false,
+  "retentionMinutes": 60,
+  "guestMonthlyMaximumUsd": 1,
+  "sharedMonthlyMaximumUsd": 5,
+  "guestApplicationLedgerCostUsd": 0.112534,
+  "guestReservedMicroUsdAfterTests": 0,
+  "productionChanged": false,
+  "frontendHostingChanged": false,
+  "metaSettingsChanged": false,
+  "storePublished": false,
+  "localContractsPassed": 1147,
+  "scannerTestsExcluded": 7,
+  "readiness": "partial_not_launch_certification",
+  "evidence": {
+    "scopedInventory": "live-data-inventory-2026-11-19T09-13-20-692Z.json",
+    "hostedScenarios": "website-hosted-acceptance-2026-11-19T09-18-54-816Z.json",
+    "budgetRerun": "website-hosted-acceptance-2026-11-19T09-21-02-108Z.json",
+    "realWidget": "website-live-widget-2026-11-19T09-27-06-648Z.json",
+    "publisherContacts": "public-contact-review-2026-11-19T09-25-30-751Z.json",
+    "sharedRetrieval": "retrieval-probes-2026-11-19T09-29-30-321Z.json",
+    "productionMetadata": "production-target-parity-2026-11-19T09-31-16-844Z.json"
+  },
+  "remaining": [
+    "Legacy classification and independent current-law/report review",
+    "Real provider onboarding, agreements, scope and capacity",
+    "Contact-owner verification and publisher conflicts/geographic gaps",
+    "Actual expiry/scheduled cleanup and recovery rehearsal",
+    "App/DM/device/accessibility acceptance and institutional decisions",
+    "Separate production approval"
+  ]
+}

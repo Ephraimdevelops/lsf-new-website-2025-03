@@ -46,7 +46,7 @@ test('transcription checks actual stored media and caps requests without logging
   const recent = Array.from({ length: 5 }, () => ({ action: 'help_request.transcription', timestamp: Date.now() }));
   await assert.rejects(reserveTranscription._handler(fixture({ recent }).ctx, args), /wait/);
   const f = fixture(); const result = await reserveTranscription._handler(f.ctx, args);
-  assert.equal(result.type, 'audio/mp4'); assert.equal(f.audits.length, 1);
+  assert.equal(result.type, 'audio/mp4'); assert.equal(result.storageId,'blob'); assert.equal(result.size,100); assert.equal('url' in result,false); assert.equal(f.audits.length, 1);
   assert.equal(f.audits[0].entityId, 'attachment'); assert.equal(f.audits[0].metadata, undefined);
 });
 const draft = { clientRequestId: 'synthetic', locale: 'sw', description: 'Synthetic test only', region: '', district: '', occurredOn: '', involvedParties: '', desiredHelp: '', safeContactMethod: 'in_app', preferredLanguage: 'sw', preferredLanguageOther: '', urgency: 'standard', hasDocuments: true };

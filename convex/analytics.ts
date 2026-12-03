@@ -1,10 +1,7 @@
 import { v } from "convex/values";
-import { action, mutation, query, internalMutation } from "./_generated/server";
-import { internal } from "./_generated/api";
+import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
-import OpenAI from "openai";
-import { meteredAi } from "./lib/meteredAi";
 import { requireAnyRole } from "./lib/auth";
 
 // ==========================================
@@ -456,93 +453,6 @@ export const getUserGrowth = query({
 });
 
 // ==========================================
-// AI CHAT CLASSIFIER (The Missing Link)
-// Uses GPT-4o-mini to categorize chat topics
-// ==========================================
-
-export const classifyChat = action({
-    args: {
-        userId: v.string(),
-        transcript: v.string(),
-    },
-    handler: async (ctx, args) => {
-        const identity = await ctx.auth.getUserIdentity();
-        if (!identity || identity.subject !== args.userId) {
-            throw new Error("Unauthorized");
-        }
-
-        if (!args.transcript.trim() || args.transcript.length > 12000) throw new Error("Transcript must be 12000 characters or fewer.");
-        await ctx.runMutation(internal.managedUploads.reserveAiRequest, {});
-        const openai = new OpenAI({
-            apiKey: process.env.OPENAI_API_KEY, timeout: 20000, maxRetries: 0,
-        });
-
-        try {
-            const response = await meteredAi(ctx, { feature: "analytics_classification", model: "gpt-4o-mini", input: args.transcript, maxOutputTokens: 10 }, () => openai.chat.completions.create({
-                model: "gpt-4o-mini", store: false,
-                messages: [
-                    {
-                        role: "system",
-                        content: `You are a legal topic classifier for Tanzania. Given a chat transcript, classify it into exactly ONE category:
-                        
-- Land: Land disputes, property rights, land ownership, inheritance of land
-- Probate: Wills, estate administration, inheritance (non-land), succession
-- GBV: Gender-based violence, domestic abuse, sexual harassment, protection orders
-- Child: Child custody, child support, children's rights, adoption
-- Employment: Labor disputes, wrongful termination, wages, workplace issues
-- Other: Any topic not fitting above categories
-
-Respond with ONLY the category name, nothing else.`,
-                    },
-                    {
-                        role: "user",
-                        content: args.transcript,
-                    },
-                ],
-                temperature: 0,
-                max_tokens: 10,
-            }));
-
-            const topic = response.choices[0]?.message?.content?.trim() || "Other";
-
-            // Validate topic
-            const validTopics = ["Land", "Probate", "GBV", "Child", "Employment", "Other"];
-            const finalTopic = validTopics.includes(topic) ? topic : "Other";
-
-            // Log the classification as an analytics event
-            await ctx.runMutation(internal.analytics.logClassification, {
-                userId: args.userId,
-                topic: finalTopic,
-            });
-
-            console.log(`[AI CLASSIFIER] Topic classified: ${finalTopic}`);
-            return { topic: finalTopic };
-        } catch (error) {
-            console.error("[AI CLASSIFIER] Error:", error);
-            return { topic: "Other" };
-        }
-    },
-});
-
-// Internal mutation to log classification (called by classifyChat action)
-export const logClassification = internalMutation({
-    args: {
-        userId: v.string(),
-        topic: v.string(),
-    },
-    handler: async (ctx, args) => {
-        await ctx.db.insert("analytics_events", {
-            type: "chat_topic",
-            resourceId: args.topic,
-            meta: { topic: args.topic },
-            userId: args.userId,
-            timestamp: Date.now(),
-            sessionDate: new Date().toISOString().split('T')[0],
-        });
-    },
-});
-
-// ==========================================
 // LEGACY COMPATIBILITY
 // ==========================================
 
@@ -897,6 +807,152 @@ export const getDashboardOverview = query({
                     sessions: allSaraSessions.length,
                 }
             }
+        };
+    },
+});
+
+function classifyLegalTopic(text: string): string {
+    const t = text.toLowerCase();
+    if (/(ardhi|land|nyumba|mpaka|kiwanja|hati|pango|kodi ya nyumba|evict)/.test(t)) return "Land & Housing";
+    if (/(gbv|ukatili|ubakaji|ndoa|talaka|mtoto|watoto|mirathi|urithi|domestic|custody|maintenance)/.test(t)) return "GBV & Family";
+    if (/(polisi|dhamana|mahakama|jinai|kamatwa|arrest|bail|criminal|theft|wizi|shambulio)/.test(t)) return "Criminal & Arrest";
+    if (/(kazi|ajira|mshahara|fukuzwa|mwajiri|labour|labor|employment|cma|salary|termination)/.test(t)) return "Employment & Labour";
+    if (/(mtandao|faragha|picha|data|cyber|privacy|hack|impersonat|tiktok|instagram|facebook)/.test(t)) return "Digital & Privacy";
+    if (/(ulemavu|disability|ukimwi|hiv|aids|afya|matibabu|climate|tabianchi|maji)/.test(t)) return "Health, Disability & Climate";
+    if (/(msaidizi|paralegal|kliniki|clinic|msaada wa kisheria|legal aid|kinondoni|ilala|temeke|arusha|mwanza|dodoma)/.test(t)) return "Paralegal & Clinic Lookup";
+    return "General / Other";
+}
+
+export const getAiChatbotAnalytics = query({
+    args: { days: v.optional(v.number()) },
+    handler: async (ctx, args) => {
+        await requireAnyRole(ctx, ["admin"]);
+
+        const daysAgo = Math.min(Math.max(args.days || 30, 1), 365);
+        const cutoff = Date.now() - daysAgo * 24 * 60 * 60 * 1000;
+
+        const [
+            socialConversations,
+            allSocialMessages,
+            allSaraChats,
+            allWebsiteTurns,
+            allUsageCalls,
+        ] = await Promise.all([
+            ctx.db.query("social_conversations").collect(),
+            ctx.db.query("social_messages").collect(),
+            ctx.db.query("sara_chats").withIndex("by_timestamp", (q) => q.gte("timestamp", cutoff)).collect(),
+            ctx.db.query("website_ai_turns").collect(),
+            ctx.db.query("ai_usage_calls").collect(),
+        ]);
+
+        const socialMessages = allSocialMessages.filter((m) => m.sentAt >= cutoff);
+        const websiteTurns = allWebsiteTurns.filter((w) => w.createdAt >= cutoff);
+        const usageCalls = allUsageCalls.filter((u) => u.createdAt >= cutoff);
+
+        const consentedCount = socialConversations.filter((c) => c.consent).length;
+        const consentRate = socialConversations.length > 0
+            ? Math.round((consentedCount / socialConversations.length) * 100)
+            : 0;
+
+        const appUserMessages = allSaraChats.filter((c) => c.role === "user");
+        const appAssistantMessages = allSaraChats.filter((c) => c.role === "assistant");
+
+        const channelLabels: Record<string, string> = {
+            whatsapp: "WhatsApp",
+            messenger: "Messenger",
+            instagram: "Instagram",
+        };
+        const channelCounts: Record<string, { messages: number; conversations: number; consented: number }> = {
+            WhatsApp: { messages: 0, conversations: 0, consented: 0 },
+            Messenger: { messages: 0, conversations: 0, consented: 0 },
+            Instagram: { messages: 0, conversations: 0, consented: 0 },
+            "Haki Yangu App": { messages: appUserMessages.length, conversations: new Set(appUserMessages.map((m) => m.userId)).size, consented: new Set(appUserMessages.map((m) => m.userId)).size },
+            "Website AI": { messages: websiteTurns.length, conversations: new Set(websiteTurns.map((w) => w.sessionId)).size, consented: new Set(websiteTurns.map((w) => w.sessionId)).size },
+        };
+
+        for (const conv of socialConversations) {
+            const label = channelLabels[conv.channel] ?? conv.channel;
+            if (!channelCounts[label]) channelCounts[label] = { messages: 0, conversations: 0, consented: 0 };
+            channelCounts[label].conversations += 1;
+            if (conv.consent) channelCounts[label].consented += 1;
+        }
+        for (const msg of socialMessages) {
+            const label = channelLabels[msg.channel] ?? msg.channel;
+            if (!channelCounts[label]) channelCounts[label] = { messages: 0, conversations: 0, consented: 0 };
+            channelCounts[label].messages += 1;
+        }
+
+        const languageCounts: Record<string, number> = { Swahili: 0, English: 0, Unspecified: 0 };
+        for (const msg of socialMessages) {
+            if (msg.replyLocale === "sw") languageCounts.Swahili += 1;
+            else if (msg.replyLocale === "en") languageCounts.English += 1;
+            else languageCounts.Unspecified += 1;
+        }
+
+        const dailyMap: Record<string, { date: string; whatsapp: number; messenger: number; instagram: number; app: number; website: number }> = {};
+        for (let i = daysAgo - 1; i >= 0; i--) {
+            const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+            const dateStr = d.toISOString().split("T")[0];
+            dailyMap[dateStr] = { date: dateStr, whatsapp: 0, messenger: 0, instagram: 0, app: 0, website: 0 };
+        }
+        for (const msg of socialMessages) {
+            const dateStr = new Date(msg.sentAt).toISOString().split("T")[0];
+            if (dailyMap[dateStr]) {
+                if (msg.channel === "whatsapp") dailyMap[dateStr].whatsapp += 1;
+                else if (msg.channel === "messenger") dailyMap[dateStr].messenger += 1;
+                else if (msg.channel === "instagram") dailyMap[dateStr].instagram += 1;
+            }
+        }
+        for (const chat of appUserMessages) {
+            const dateStr = new Date(chat.timestamp).toISOString().split("T")[0];
+            if (dailyMap[dateStr]) dailyMap[dateStr].app += 1;
+        }
+        for (const turn of websiteTurns) {
+            const dateStr = new Date(turn.createdAt).toISOString().split("T")[0];
+            if (dailyMap[dateStr]) dailyMap[dateStr].website += 1;
+        }
+
+        const topicCounts: Record<string, number> = {};
+        for (const msg of socialMessages) {
+            const topic = classifyLegalTopic(msg.transcribedText || msg.text || "");
+            topicCounts[topic] = (topicCounts[topic] || 0) + 1;
+        }
+        for (const chat of appUserMessages) {
+            const topic = classifyLegalTopic(chat.content || "");
+            topicCounts[topic] = (topicCounts[topic] || 0) + 1;
+        }
+
+        const totalCostMicroUsd = usageCalls.reduce((sum, u) => sum + (u.costMicroUsd ?? 0), 0);
+
+        return {
+            summary: {
+                totalSocialConversations: socialConversations.length,
+                consentedConversations: consentedCount,
+                consentRate,
+                totalSocialMessages: socialMessages.length,
+                totalAppMessages: appUserMessages.length,
+                totalWebsiteTurns: websiteTurns.length,
+                humanHandoffs: socialMessages.filter((m) => Boolean(m.escalationReason) || m.status === "human_handoff").length,
+                voiceNotes: socialMessages.filter((m) => m.inputType === "audio").length,
+                estimatedCostUsd: Number((totalCostMicroUsd / 1_000_000).toFixed(4)),
+            },
+            channelBreakdown: Object.entries(channelCounts).map(([channel, stats]) => ({
+                channel,
+                ...stats,
+            })),
+            languageBreakdown: Object.entries(languageCounts)
+                .filter(([, count]) => count > 0)
+                .map(([language, count]) => ({ language, count })),
+            dailyTrend: Object.values(dailyMap),
+            topicBreakdown: Object.entries(topicCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([topic, count]) => ({ topic, count })),
+            aiPerformance: {
+                ragBackedReplies: socialMessages.filter((m) => (m.aiLegalEvidenceIds?.length ?? 0) > 0 || (m.aiReferences?.length ?? 0) > 0).length,
+                toolAssistedReplies: socialMessages.filter((m) => (m.aiTools?.length ?? 0) > 0).length,
+                positiveFeedback: appAssistantMessages.filter((m) => m.feedback === "positive").length,
+                negativeFeedback: appAssistantMessages.filter((m) => m.feedback === "negative").length,
+            },
         };
     },
 });

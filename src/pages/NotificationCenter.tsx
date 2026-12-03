@@ -29,6 +29,7 @@ const copy: Record<string, string> = {
   "request.submitted": "Your request was received.",
   "case.created": "Your case has been opened.",
   "case.status_changed": "There is an update on your case.",
+  "case.chat_opened": "A case conversation is ready.",
   "message.received": "You have a new message in Haki Yangu.",
   "appointment.created": "There is an update about an appointment.",
   "appointment.changed": "An appointment has changed.",
@@ -71,6 +72,14 @@ export default function NotificationCenter() {
       if (item.resourceType === "legal_help_request" && item.resourceId) {
         const request = await convex.query(api.requestMessages.state, { requestId: item.resourceId as Id<"legal_help_requests"> });
         return navigate(request.canRequestInformation ? `/dashboard/staff?tab=requests&request=${encodeURIComponent(item.resourceId)}` : `/dashboard/user/requests/${encodeURIComponent(item.resourceId)}`);
+      }
+      if (item.resourceType === "case" && item.resourceId && ["message.received", "case.chat_opened"].includes(item.type)) {
+        const { case: record } = await convex.query(api.caseManagement.getCase, { caseId: item.resourceId as Id<"cases"> });
+        const caseId = encodeURIComponent(record._id);
+        if (record.beneficiaryId === access?.user._id) return navigate(`/dashboard/user/cases/${caseId}?section=messages`);
+        if (home === "/admin" || home === "/dashboard/staff") return navigate(`/dashboard/staff/cases/${caseId}?section=messages`);
+        if (home === "/dashboard/supervisor") return navigate(`${home}/cases/${caseId}?section=messages`);
+        if (home === "/dashboard/paralegal" || home === "/dashboard/provider") return navigate(`${home}?tab=cases&case=${caseId}&section=messages`);
       }
       if (item.resourceType === "legal_guide" && item.resourceId && access?.roles.some(role=>["admin","content_editor"].includes(role))) return navigate(`/dashboard/editorial/review/${encodeURIComponent(item.resourceId)}`);
       if (item.resourceType === "matching_decision" && item.resourceId && access?.roles.some(role=>["admin","staff","supervisor","safeguarding_officer"].includes(role))) return navigate(`/dashboard/safeguarding?view=matches&decision=${encodeURIComponent(item.resourceId)}`);

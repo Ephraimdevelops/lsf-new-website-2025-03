@@ -1,3 +1,11 @@
+import {CaseSupport} from "@/components/work/CaseSupport";
+import CaseDeliveryTracker from "@/components/work/CaseDeliveryTracker";
+import {nextStepConflict} from "../../shared/caseNextStep";
+import {CaseDocumentRequests} from "@/components/work/CaseDocumentRequests";
+import {CaseNextStep} from "@/components/work/CaseNextStep";
+import { ProviderTeamHandover } from "@/components/provider/ProviderTeamHandover";
+import {PrivateFileOpen} from "@/components/shared/PrivateFileOpen";
+import {PrivateVoicePlayer} from "@/components/shared/PrivateVoicePlayer";
 import { LoadingText } from '@/components/shared/BrandLoading';
 import BrandLoading from '@/components/shared/BrandLoading';
 import { WorkHeader, WorkStats, WorkAction } from "@/components/dashboard/WorkArea";
@@ -11,13 +19,14 @@ import CaseReferralRequests from "@/components/paralegal/CaseReferralRequests";
 import CasePresence from "@/components/location/CasePresence";
 import { workCaseJourney, finalChecks, workCaseBucket } from "../../shared/workCaseJourney";
 import ProviderOverview from '@/components/provider/ProviderOverview';
+import ProviderRoutingSetup from '@/components/provider/ProviderRoutingSetup';
 import ProviderRecords from '@/components/provider/ProviderRecords';
 import { destinationActions, decisionLabels, referralLabels } from '../../mobile/src/provider/referralFlow';
 import { CaseDocumentUpload, CaseVoiceNote } from "@/components/paralegal/CaseMedia";
 import WorkTools from "@/components/paralegal/WorkTools";
 import ReferralProposal from "@/components/paralegal/ReferralProposal";
 import { useAuth, useUser } from "@clerk/clerk-react";
-import type { FunctionReturnType } from "convex/server";
+import type { FunctionArgs, FunctionReturnType } from "convex/server";
 import { useMutation, useQuery } from "convex/react";
 import {
   ArrowLeft,
@@ -186,6 +195,8 @@ const ParalegalDashboard = () => {
   const [outcomeCode, setOutcomeCode] = useState(outcomeOptions[0].value);
   const [outcomeSummary, setOutcomeSummary] = useState("");
   const [reviewingOutcome, setReviewingOutcome] = useState(false);
+  const outcomeAttempt = useRef<FunctionArgs<typeof api.caseManagement.recordOutcome> | null>(null);
+  const outcomeLock = useRef(false);
   const [outcomeResolution, setOutcomeResolution] = useState<"resolved" | "closed_unresolved">("resolved");
   const [documentReviewNotes, setDocumentReviewNotes] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
@@ -225,7 +236,7 @@ const ParalegalDashboard = () => {
     if ((linkedCase?._id ?? null) !== selectedCaseId) setSelectedCaseId(linkedCase?._id ?? null);
   }, [cases, selectedCaseId, searchParams, tab, access?.user._id]);
 
-  useEffect(() => { setOutcomeSummary(""); setReviewingOutcome(false); setMessage(""); setAppointmentDate(""); setNotice(null); setPendingStatus(""); messageAttempt.current = null; }, [selectedCaseId]);
+  useEffect(() => { setOutcomeSummary(""); setReviewingOutcome(false); outcomeAttempt.current=null; setMessage(""); setAppointmentDate(""); setNotice(null); setPendingStatus(""); messageAttempt.current = null; }, [selectedCaseId, access?.user._id]);
   const selectCase = (caseId: Id<"cases"> | null) => {
     setSelectedCaseId(caseId);
     setWorkStatus("active");
@@ -254,7 +265,8 @@ const ParalegalDashboard = () => {
   function acceptAssignment(item: AssignmentInbox[number]) {
     if (!readyForOffers) { setNotice({ type: "error", text: "Complete your paralegal setup before accepting a case." }); return; }
     void run(async () => {
-      await respondToAssignment({ assignmentId: item.assignment._id, response: "accepted" });
+      const result = await respondToAssignment({ assignmentId: item.assignment._id, response: "accepted" });
+      if(result.status!=="accepted") { setNotice({type:"error",text:locale==='sw'?'Ombi hili haliko wazi tena. Halijaongezwa kwenye kazi zako.':'This offer is no longer open. It has not been added to your work.'}); return; }
       if (item.case) {
         selectCase(item.case._id);
         }
@@ -264,11 +276,12 @@ const ParalegalDashboard = () => {
 
   function declineAssignment(item: AssignmentInbox[number]) {
     void run(async () => {
-      await respondToAssignment({
+      const result = await respondToAssignment({
         assignmentId: item.assignment._id,
         response: "declined",
         reason: declineReason.trim() || undefined,
       });
+      if(result.status!=="declined") { setNotice({type:"error",text:locale==='sw'?'Ombi hili haliko wazi tena.':'This offer is no longer open.'}); return; }
       setDeclineReason("");
       setNotice({ type: "success", text: "Assignment declined and recorded." });
     });
@@ -373,15 +386,24 @@ const ParalegalDashboard = () => {
   }
 
   function saveOutcome() {
-    if (!selectedCaseId || outcomeSummary.trim().length < 20) {
+    if (!selectedCaseId || !caseDetail || outcomeSummary.trim().length < 20) {
       setNotice({ type: "error", text: "Add an outcome summary of at least 20 characters." });
       return;
     }
-    if (!reviewingOutcome) { setReviewingOutcome(true); return; }
+    if (outcomeLock.current) return;
+    if (!reviewingOutcome || !outcomeAttempt.current || outcomeAttempt.current.caseId !== selectedCaseId) {
+      outcomeAttempt.current={caseId:selectedCaseId,...(caseDetail.outcomeVersionCheck?{expectedVersion:caseDetail.case.version}:{}),outcomeCode,summary:outcomeSummary.trim(),resolution:caseDetail.case.status==='resolved'?'resolved':caseDetail.case.status==='assistance_underway'?outcomeResolution:'closed_unresolved'};
+      setReviewingOutcome(true); return;
+    }
+    const attempt=outcomeAttempt.current;outcomeLock.current=true;
     void run(async () => {
-      await recordOutcome({ caseId: selectedCaseId, outcomeCode, summary: outcomeSummary.trim(), resolution: caseDetail?.case.status === "resolved" ? "resolved" : caseDetail?.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved" });
-      setOutcomeSummary(""); setReviewingOutcome(false);
-      setNotice({ type: "success", text: "Outcome recorded and feedback request sent." });
+      try {
+        await recordOutcome(attempt);
+        if(outcomeAttempt.current===attempt){setOutcomeSummary("");setReviewingOutcome(false);outcomeAttempt.current=null;setNotice({type:"success",text:"Outcome recorded and feedback request sent."});}
+      } catch(error) {
+        if(nextStepConflict(error)&&outcomeAttempt.current===attempt){outcomeAttempt.current=null;setReviewingOutcome(false);}
+        throw error;
+      } finally { outcomeLock.current=false; }
     });
   }
 
@@ -471,7 +493,7 @@ const ParalegalDashboard = () => {
           </div>
         )}
 
-        {tab === "home" ? <ProviderOverview /> : tab === "appointments" || tab === "documents" ? <ProviderRecords key={tab} kind={tab} /> : tab === "tools" ? <WorkTools onOpenCase={id => { selectCase(id); setCaseTab("overview"); }} /> : tab === "referrals" ? (
+        {tab === "home" ? <><ProviderOverview /><ProviderRoutingSetup /></> : tab === "appointments" || tab === "documents" ? <ProviderRecords key={tab} kind={tab} /> : tab === "tools" ? <WorkTools onOpenCase={id => { selectCase(id); setCaseTab("overview"); }} /> : tab === "referrals" ? (
           <section className="rounded-2xl border bg-white shadow-sm">
             <div className="border-b p-5 flex items-center gap-4"><ParalegalIllustration pose="direction" size={72} /><div className="flex-1">
               <h2 className="text-xl">{c("Referrals received")}</h2>{searchParams.get("referral") && <button className="text-sm font-semibold text-primary underline" onClick={() => setSearchParams(current => { const next = new URLSearchParams(current); next.delete("referral"); return next; })}>{c("View all referrals")}</button>}
@@ -662,26 +684,31 @@ const ParalegalDashboard = () => {
                   </div>
 
                   {!!pendingStatus && <div className="mb-5 rounded-xl bg-teal-50 p-4"><p>{pendingStatus === "closed" ? c("Close this case? No new work can be added.") : c("Confirm that you have started helping. The person will see this update.")}</p><div className="flex gap-3"><Button disabled={pending} onClick={() => changeCaseStatus(pendingStatus)}>{c("Confirm and save")}</Button><Button variant="outline" onClick={() => setPendingStatus("")}>{c("Cancel")}</Button></div></div>}
+                  {caseDetail.assignmentHistory.filter(item => item.assignment.status === "accepted" && item.assignment.assigneeId === access?.user._id && item.assignment.routingConsentId && item.assignment.organizationId).map(item => <ProviderTeamHandover key={item.assignment._id} consentId={item.assignment.routingConsentId!} organizationId={item.assignment.organizationId!} onAppointments={() => setCaseTab("appointments")} />)}
                   <details className="work-presence"><summary>{c("Case team presence")}</summary><CasePresence caseId={selectedCaseId}/></details>
 
 
 
                   <nav aria-label={c("Case steps")} className="work-tabs">
-                    <TabButton active={caseTab === "overview" && !caseWorkOpen} icon={<BriefcaseBusiness className="h-4 w-4" />} label={c("Next step")} onClick={() => { setCaseTab("overview"); }} />
-                    <TabButton active={!caseWorkOpen && caseTab === "messages" && !caseWorkOpen} icon={<MessageSquareText className="h-4 w-4" />} label={c("Messages")} onClick={() => { setCaseTab("messages"); }} />
-                    <TabButton active={caseWorkOpen || ["documents", "appointments", "referrals"].includes(caseTab)} icon={<FileText className="h-4 w-4" />} label={c("Case work")} onClick={() => setCaseTab(caseWorkOpen ? "overview" : "work")} />
-                    <TabButton active={!caseWorkOpen && caseTab === "outcome" && !caseWorkOpen} icon={<FileCheck2 className="h-4 w-4" />} label={c("Finish case")} onClick={() => { setCaseTab("outcome"); }} />
-                    <TabButton active={!caseWorkOpen && caseTab === "timeline" && !caseWorkOpen} icon={<Clock3 className="h-4 w-4" />} label={c("History")} onClick={() => { setCaseTab("timeline"); }} />
+                    <TabButton active={caseTab === "overview"} icon={<BriefcaseBusiness className="h-4 w-4" />} label={c("Next step")} onClick={() => setCaseTab("overview")} />
+                    <TabButton active={caseTab === "messages"} icon={<MessageSquareText className="h-4 w-4" />} label={c("Messages")} onClick={() => setCaseTab("messages")} />
+                    <TabButton active={caseTab === "documents" || caseWorkOpen} icon={<FileText className="h-4 w-4" />} label={c("Documents")} onClick={() => setCaseTab("documents")} />
+                    <TabButton active={caseTab === "appointments"} icon={<CalendarClock className="h-4 w-4" />} label={c("Appointments")} onClick={() => setCaseTab("appointments")} />
+                    <TabButton active={caseTab === "referrals"} icon={<Send className="h-4 w-4" />} label={c("Referrals")} onClick={() => setCaseTab("referrals")} />
+                    <TabButton active={caseTab === "outcome"} icon={<FileCheck2 className="h-4 w-4" />} label={c("Finish case")} onClick={() => setCaseTab("outcome")} />
+                    <TabButton active={caseTab === "timeline"} icon={<Clock3 className="h-4 w-4" />} label={c("History")} onClick={() => setCaseTab("timeline")} />
                   </nav>
 
-                  {caseWorkOpen && <section aria-label={c("Choose case work")} className="mb-5 grid gap-2">{[["documents", "Work with documents", "Upload and review case papers."], ["appointments", "Arrange a meeting", "Plan a meeting and record what happened."], ["referrals", "Ask another service to help", "Choose a service, then ask the person for permission."]].map(([area,title,hint]) => <button key={area} onClick={() => { setCaseTab(area as CaseSubTab); }} className="min-h-14 rounded-xl border bg-white p-4 text-left"><strong className="block text-primary">{title} →</strong><span className="text-sm text-neutral-600">{hint}</span></button>)}</section>}
-                  {caseTab === "overview" && !caseWorkOpen && journey && <section className="rounded-2xl bg-teal-50 p-5"><p className="mb-1 text-xs font-bold uppercase text-teal-800">{c("Your next step")}</p><h3 className="text-xl">{journey.title}</h3><p>{journey.description}</p>{journey.area !== "overview" && <Button onClick={() => setCaseTab(journey.area)}>{journey.action}</Button>}<p className="mb-0 mt-4 text-sm text-neutral-600">{c("Case work: documents, meetings and help from another service. Finish case: record the result and complete final checks.")}</p></section>}
+                  {caseTab === "overview" && journey && <section className="rounded-2xl bg-teal-50 p-5"><p className="mb-1 text-xs font-bold uppercase text-teal-800">{c("Your next step")}</p><h3 className="text-xl">{journey.title}</h3><p>{journey.description}</p>{journey.area !== "overview" && <Button onClick={() => setCaseTab(journey.area)}>{journey.action}</Button>}<p className="mb-0 mt-4 text-sm text-neutral-600">{c("Use the tabs above for documents, appointments, referrals, or to finish the case.")}</p></section>}
+                  {caseTab === "overview" && <CaseSupport key={`${caseDetail.case._id}:${access?.user._id}`} details={caseDetail}/>}
+                  {caseTab === "overview" && <div className="mb-5"><CaseDeliveryTracker key={`delivery:${caseDetail.case._id}`} caseId={caseDetail.case._id} /></div>}
+                  {caseTab === "overview" && <CaseNextStep key={caseDetail.case._id} details={caseDetail} actorId={access?.user._id}/>}
                   {caseTab === "overview" && <div className="mb-5 rounded-2xl bg-[#f8f2f4] p-5">
                     <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">{c("Case summary")}</p>
                     <p className="mb-0 whitespace-pre-wrap leading-7">{caseDetail.case.summary}</p>
                   </div>}
 
-                  {!caseWorkOpen && caseTab === "timeline" && (
+                  {caseTab === "timeline" && (
                     <div className="space-y-3">
                       {caseDetail.assignmentHistory.length > 0 && (
                         <div className="rounded-xl border bg-[#fbf7f8] p-4">
@@ -715,29 +742,32 @@ const ParalegalDashboard = () => {
                     </div>
                   )}
 
-                  {!caseWorkOpen && caseTab === "messages" && (
+                  {caseTab === "messages" && (
                     <div className="grid gap-4">
                       <div className="max-h-[420px] overflow-y-auto rounded-xl border bg-[#fbfafa] p-4">
                         {messages === undefined && <BrandLoading compact text={c("Loading messages...")}/>}
                         {messages?.length === 0 && <p className="py-8 text-center text-sm text-neutral-500">{c("No case messages yet.")}</p>}
                         {messages?.map((item) => (
                           <div key={item._id} className="mb-3 max-w-[780px] rounded-xl border bg-white p-3">
-                            <p className="mb-1 whitespace-pre-wrap text-sm leading-6">{item.body}</p>{item.type === "voice" && item.audioUrl && <audio controls preload="metadata" src={item.audioUrl} aria-label={c("Case voice note")} className="max-w-full" />}
+                            <p className="mb-1 text-xs font-semibold text-neutral-600">{item.senderName ?? c("Case participant")}</p>
+                            <p className="mb-1 whitespace-pre-wrap text-sm leading-6">{item.body}</p>{item.type === "voice" && <PrivateVoicePlayer download={item.download} url={item.audioUrl} label={c("Case voice note")}/>}
                             <p className="mb-0 text-xs text-neutral-400">{formatDate(item.createdAt)}</p>
                           </div>
                         ))}
                       </div>
-                      <div className="flex flex-col gap-3 sm:flex-row">
+                      {caseDetail?.chatState === "open" ? <><div className="flex flex-col gap-3 sm:flex-row">
                         <Textarea aria-label={c("Message to the person and case team")} value={message} onChange={(event) => setMessage(event.target.value)} maxLength={4000} placeholder={c("Write a case-scoped message...")} className="min-h-24 flex-1" />
                         <Button disabled={pending || !message.trim()} onClick={sendMessage} className="sm:self-end">
                           <Send className="mr-2 h-4 w-4" />{c("Send")}</Button>
                       </div>
-                      {selectedCaseId && <CaseVoiceNote key={selectedCaseId} caseId={selectedCaseId} />}
+                      {selectedCaseId && <CaseVoiceNote key={selectedCaseId} caseId={selectedCaseId} />}</> :
+                        <p className="text-sm text-neutral-600">{caseDetail?.chatState === "waiting" ? c("Chat opens when a helper is confirmed.") : c("This case is closed. You can read earlier messages.")}</p>}
                     </div>
                   )}
 
-                  {!caseWorkOpen && caseTab === "documents" && (
+                  {(caseTab === "documents" || caseWorkOpen) && (
                     <div className="grid gap-4">
+                      <CaseDocumentRequests key={`${caseDetail.case._id}:${access?.user._id}`} details={caseDetail} documents={documents} worker/>
                       {selectedCaseId && caseDetail.case.status !== "closed" && <CaseDocumentUpload key={selectedCaseId} caseId={selectedCaseId} />}
                       {documents === undefined && <BrandLoading compact text={c("Loading case documents...")}/>}
                       {documents?.length === 0 && (
@@ -759,10 +789,7 @@ const ParalegalDashboard = () => {
                               {document.note && <p className="mb-0 mt-2 text-sm text-neutral-600">{document.note}</p>}
                             </div>
                             <div className="flex flex-wrap gap-2">
-                              {document.url && (
-                                <a href={document.url} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-lg border px-3 text-sm font-bold text-primary hover:bg-primary/5">
-                                  <ExternalLink className="mr-2 h-4 w-4" />{c("Open")}</a>
-                              )}
+                              <PrivateFileOpen download={document.download} url={document.url} name={document.name} label={c("Open")}/>
                               {document.status === "pending_review" && (
                                 <>
                                   <Button disabled={pending} size="sm" onClick={() => setDocumentStatus(document._id, "accepted")}>{c("Accept")}</Button>
@@ -778,7 +805,7 @@ const ParalegalDashboard = () => {
                     </div>
                   )}
 
-                  {!caseWorkOpen && caseTab === "appointments" && (
+                  {caseTab === "appointments" && (
                     <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
                       <div className="space-y-3">
                         {appointmentRequests.length > 0 && (
@@ -842,9 +869,9 @@ const ParalegalDashboard = () => {
                   )}
 
                   {caseTab === "referrals" && selectedCaseId && <CaseReferralRequests key={selectedCaseId} caseId={selectedCaseId} status={caseDetail.case.status} supportHref={organisationStaff ? "/dashboard/provider?tab=tools" : "/dashboard/paralegal?tab=tools"} />}
-                  {!caseWorkOpen && caseTab === "outcome" && caseDetail.closureReadiness && Boolean(caseDetail.outcome) && caseDetail.case.status !== "closed" && <section className="mb-5 rounded-2xl border bg-[#fff8ef] p-5"><h3 className="text-lg">{c("Before you close the case")}</h3><p className="text-sm text-neutral-600">{c("Complete each check. Saving the result asks the person for feedback; they do not need to reply before closure.")}</p><div className="grid gap-2 sm:grid-cols-2">{finalChecks.map(check => { const ready = caseDetail.closureReadiness!.requirements[check.key]; return <button key={check.key} onClick={() => { if (check.area === "outcome") document.getElementById("outcome-summary")?.focus(); else setCaseTab(check.area); }} disabled={ready} className="flex min-h-12 items-center gap-3 rounded-xl border bg-white p-3 text-left text-sm"><span aria-label={ready ? c("Done") : "Needed"}>{ready ? "✓" : "○"}</span><span>{ready ? (locale === "sw" ? check.doneSw : check.doneLabel) : (locale === "sw" ? check.sw : check.label)}</span>{!ready && <span className="ml-auto font-semibold text-primary">{c("Open →")}</span>}</button>; })}</div>{!caseDetail.closureReadiness.requirements.reviewRequestsResolved && <p className="mt-3 text-sm">{c("LSF must answer the review request. ")}<Link className="font-bold text-primary" to={organisationStaff ? "/dashboard/provider?tab=tools" : "/dashboard/paralegal?tab=tools"}>{c("Ask LSF for help →")}</Link></p>}</section>}
+                  {caseTab === "outcome" && caseDetail.closureReadiness && Boolean(caseDetail.outcome) && caseDetail.case.status !== "closed" && <section className="mb-5 rounded-2xl border bg-[#fff8ef] p-5"><h3 className="text-lg">{c("Before you close the case")}</h3><p className="text-sm text-neutral-600">{c("Complete each check. Saving the result asks the person for feedback; they do not need to reply before closure.")}</p><div className="grid gap-2 sm:grid-cols-2">{finalChecks.map(check => { const ready = caseDetail.closureReadiness!.requirements[check.key]; return <button key={check.key} onClick={() => { if (check.area === "outcome") document.getElementById("outcome-summary")?.focus(); else setCaseTab(check.area); }} disabled={ready} className="flex min-h-12 items-center gap-3 rounded-xl border bg-white p-3 text-left text-sm"><span aria-label={ready ? c("Done") : "Needed"}>{ready ? "✓" : "○"}</span><span>{ready ? (locale === "sw" ? check.doneSw : check.doneLabel) : (locale === "sw" ? check.sw : check.label)}</span>{!ready && <span className="ml-auto font-semibold text-primary">{c("Open →")}</span>}</button>; })}</div>{!caseDetail.closureReadiness.requirements.reviewRequestsResolved && <p className="mt-3 text-sm">{c("LSF must answer the review request. ")}<Link className="font-bold text-primary" to={organisationStaff ? "/dashboard/provider?tab=tools" : "/dashboard/paralegal?tab=tools"}>{c("Ask LSF for help →")}</Link></p>}</section>}
 
-                  {!caseWorkOpen && caseTab === "outcome" && (
+                  {caseTab === "outcome" && (
                     <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
                       <div className="rounded-xl border bg-[#fbfafa] p-5">
                         <h3 className="mb-3 flex items-center gap-2 text-base"><FileCheck2 className="h-5 w-5 text-primary" />{c("Result")}</h3>
@@ -852,13 +879,13 @@ const ParalegalDashboard = () => {
                       </div>
                       {!caseDetail.outcome && caseDetail.case.status !== "closed" && <div className="rounded-xl border p-4">
                         <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-neutral-500" htmlFor="outcome-code">{c("What help did you give?")}</label>
-                        <select id="outcome-code" value={outcomeCode} onChange={(event) => { setOutcomeCode(event.target.value); setReviewingOutcome(false); }} className="mb-3 h-10 w-full rounded-md border bg-white px-3 text-sm">
+                        <select id="outcome-code" disabled={pending} value={outcomeCode} onChange={(event) => { setOutcomeCode(event.target.value); setReviewingOutcome(false); }} className="mb-3 h-10 w-full rounded-md border bg-white px-3 text-sm">
                           {outcomeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                         </select>
                         <label className="mb-2 block text-sm font-semibold" htmlFor="outcome-resolution">{c("Was the issue resolved?")}</label>
-                        <select id="outcome-resolution" value={caseDetail.case.status === "resolved" ? "resolved" : caseDetail.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved"} onChange={event => { setOutcomeResolution(event.target.value as typeof outcomeResolution); setReviewingOutcome(false); }} className="mb-3 min-h-12 w-full rounded-xl border bg-white px-3"><option value="resolved" disabled={!["assistance_underway", "resolved"].includes(caseDetail.case.status)}>{c("Issue resolved")}</option><option value="closed_unresolved" disabled={caseDetail.case.status === "resolved"}>{c("Issue remains unresolved")}</option></select>
+                        <select id="outcome-resolution" disabled={pending} value={caseDetail.case.status === "resolved" ? "resolved" : caseDetail.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved"} onChange={event => { setOutcomeResolution(event.target.value as typeof outcomeResolution); setReviewingOutcome(false); }} className="mb-3 min-h-12 w-full rounded-xl border bg-white px-3"><option value="resolved" disabled={!["assistance_underway", "resolved"].includes(caseDetail.case.status)}>{c("Issue resolved")}</option><option value="closed_unresolved" disabled={caseDetail.case.status === "resolved"}>{c("Issue remains unresolved")}</option></select>
                         <label className="mb-2 block text-sm font-semibold" htmlFor="outcome-summary">{c("Help provided and next step")}</label>
-                        <Textarea id="outcome-summary" value={outcomeSummary} onChange={(event) => { setOutcomeSummary(event.target.value); setReviewingOutcome(false); }} maxLength={3000} className="min-h-32" />
+                        <Textarea id="outcome-summary" disabled={pending} value={outcomeSummary} onChange={(event) => { setOutcomeSummary(event.target.value); setReviewingOutcome(false); }} maxLength={3000} className="min-h-32" />
                         {reviewingOutcome && <p className="mt-3 text-sm">{c("Review the summary and whether the issue is resolved. The beneficiary will see this outcome. New work cannot be added after saving.")}</p>}<Button disabled={pending || outcomeSummary.trim().length < 20} onClick={saveOutcome} className="mt-4 w-full">{reviewingOutcome ? c("Confirm and save outcome") : c("Review outcome")}</Button>
                       </div>}
                     </div>

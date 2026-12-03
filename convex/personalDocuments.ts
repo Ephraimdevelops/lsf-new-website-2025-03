@@ -1,3 +1,4 @@
+import {privateFileDelivery} from "./lib/privateFileDelivery";
 import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { requireAuthenticatedUser } from "./lib/auth";
@@ -41,7 +42,7 @@ export const get = query({
     const document = await ctx.db.get(args.id);
     if (!document || document.ownerId !== user._id) throw new ConvexError("Document not found");
     await requireCleanOwnedUpload(ctx, document.storageId, user._id, "personal_document");
-    return { ...document, url: await ctx.storage.getUrl(document.storageId) };
+    return { ...document, ...await privateFileDelivery(ctx,"personal_document",document._id,document.storageId) };
   },
 });
 

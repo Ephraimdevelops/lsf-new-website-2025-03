@@ -1,3 +1,4 @@
+import { ProviderRoutingSetup } from '../src/provider/ProviderRoutingSetup';
 import { BrandLoading } from '../src/components/BrandLoading';
 import { plainError } from "../../shared/plainLanguage";
 import { ParalegalIntro } from "../src/components/ParalegalIntro";
@@ -28,6 +29,8 @@ export default function ParalegalAvailabilityScreen() {
   const { locale } = useLanguage();
   const sw = locale === "sw";
   const access = useQuery(api.users.currentAccess, isSignedIn ? {} : "skip");
+  const capabilities=useQuery(api.ops.getSystemStatus,isSignedIn?{}:'skip');
+  const setupAvailable=capabilities?.providerSetupAvailable===true;
   const approved = access?.roles.some((role) => ["paralegal", "provider_staff"].includes(role)) ?? false;
   const application = useQuery(api.paralegals.getMyApplication, approved ? {} : "skip");
   const updateProfile = useMutation(api.paralegals.updateParalegalProfile);
@@ -37,6 +40,7 @@ export default function ParalegalAvailabilityScreen() {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [showLegacy,setShowLegacy]=useState(false);
 
   useEffect(() => {
     if (!application) return;
@@ -65,11 +69,13 @@ export default function ParalegalAvailabilityScreen() {
   if (!isSignedIn) return <Screen footer={approved ? <ParalegalNavigation current="profile" /> : undefined}>{header}<ParalegalIntro pose="location" title={sw ? "Unaweza kupokea kesi mpya?" : "Can you take new cases?"} body={sw ? "Onyesha kama unapokea kesi mpya na saa zako za kazi." : "Show whether you can accept new cases and your working hours."} /><AccessCard sw={sw} signedOut /></Screen>;
   if (access === undefined) return <Screen footer={approved ? <ParalegalNavigation current="profile" /> : undefined}>{header}<BrandLoading compact text={sw ? "Tunapakia ruhusa..." : "Loading access..."}/></Screen>;
   if (!approved) return <Screen footer={approved ? <ParalegalNavigation current="profile" /> : undefined}>{header}<AccessCard sw={sw} /></Screen>;
+  if(setupAvailable&&!showLegacy)return <Screen footer={<ParalegalNavigation current="profile"/>}>{header}<ParalegalIntro pose="location" title={sw?'Andaa huduma unayoweza kutoa.':'Prepare the help you can offer.'} body={sw?'Weka maeneo, aina za msaada na nafasi yako kwa ukaguzi wa LSF. Unaweza kuandaa mipangilio hii kabla ya kuanza kupokea maombi.':'Declare your service areas, issues and capacity for LSF review. You can prepare these settings before requests start coming in.'}/><ProviderRoutingSetup/>{application?<Button variant="quiet" label={sw?'Saa za kazi na wasifu wa umma':'Working hours and public profile'} onPress={()=>setShowLegacy(true)}/>:null}</Screen>;
   if (application === undefined) return <Screen footer={approved ? <ParalegalNavigation current="profile" /> : undefined}>{header}<BrandLoading compact text={sw ? "Tunapakia wasifu..." : "Loading profile..."}/></Screen>;
   if (!application) return <Screen footer={approved ? <ParalegalNavigation current="profile" /> : undefined}>{header}<View style={styles.empty}><Text style={styles.heading}>{sw ? "Hakuna ombi lililounganishwa" : "No linked application"}</Text><Text style={styles.muted}>{sw ? "Wasiliana na LSF kuhusu wasifu wako wa msaidizi wa kisheria." : "Contact LSF about your paralegal profile."}</Text></View></Screen>;
 
   return <Screen footer={approved ? <ParalegalNavigation current="profile" /> : undefined}>{header}
     <ParalegalIntro pose="location" title={sw ? "Weka hali yako ya sasa." : "Keep your status current."} body={sw ? "Sasisha hali yako ukiwa haupatikani." : "Update your status when you are unavailable."} />
+    {setupAvailable?<View><Text style={styles.message}>{sw?'Hii ni mipangilio ya wasifu wa umma na makadirio ya wiki. Haibadili nafasi ya kupokea maombi yanayolinganishwa.':'These are public-profile settings and weekly estimates. They do not change automatic matching capacity.'}</Text><Button variant="secondary" label={sw?'Rudi kwenye kupokea maombi':'Back to request settings'} onPress={()=>setShowLegacy(false)}/></View>:null}
     <Text style={styles.heading}>{sw ? "Hali yangu sasa" : "My current status"}</Text>
     <View style={styles.options}>{states.map((item) => <Pressable key={item.key} accessibilityRole="radio" accessibilityState={{ checked: status === item.key }} aria-checked={status === item.key} onPress={() => setStatus(item.key)} style={[styles.option, status === item.key && styles.selected]}><Ionicons name={item.icon} size={23} color={status === item.key ? colors.burgundy : colors.inkMuted} /><Text style={[styles.optionText, status === item.key && styles.selectedText]}>{sw ? item.sw : item.en}</Text><Ionicons name={status === item.key ? "radio-button-on" : "radio-button-off"} size={20} color={colors.burgundy} /></Pressable>)}</View>
     <Text style={styles.heading}>{sw ? "Saa za kazi na idadi ya kesi" : "Working hours and case limit"}</Text>

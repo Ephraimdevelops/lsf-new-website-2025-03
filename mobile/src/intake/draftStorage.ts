@@ -1,4 +1,6 @@
 import type { IntakeDraft } from "./IntakeDraftContext";
+import { assertHelpContextMatchesSubmission, parseHelpContext } from "../../../shared/confirmedHelpContext";
+import { nativeDraftSubmission } from "./confirmedDraft";
 
 export function draftStorageKey(owner: string | null): string {
   if (owner === null) return "haki_yangu_intake_v2_guest";
@@ -27,6 +29,19 @@ export function decodeDraft(value: string): IntakeDraft {
   const issueCategory = row.issueCategory === undefined ? undefined : choice("issueCategory", ["employment", "land", "family", "safety", "consumer", "other"] as const);
   const sourceServiceId = row.sourceServiceId === undefined ? undefined : text("sourceServiceId", 100);
   const extra: Partial<IntakeDraft> = {};
+  if (row.intakeVersion !== undefined) {
+    if(row.intakeVersion!==2) throw new Error("Invalid saved intake version");
+    extra.intakeVersion=2;
+  }
+  if(row.intakeContext!==undefined) {
+    if(row.intakeVersion!==2) throw new Error("Invalid saved intake context");
+    extra.intakeContext=parseHelpContext(row.intakeContext);
+  }
+  if(row.safeContactValue!==undefined) extra.safeContactValue=text('safeContactValue',254);
+  if(row.serverVersion!==undefined) {
+    if(!Number.isSafeInteger(row.serverVersion)||(row.serverVersion as number)<1) throw new Error("Invalid saved server revision");
+    extra.serverVersion=row.serverVersion as number;
+  }
   if (row.issueDetail !== undefined) extra.issueDetail = text("issueDetail", 100);
   if (row.helpGoal !== undefined) extra.helpGoal = choice("helpGoal", ["rights", "professional", "claim", "safety", "guidance"] as const);
   if (row.evidence !== undefined) {
@@ -43,7 +58,7 @@ export function decodeDraft(value: string): IntakeDraft {
       return { uri: item.uri, name: item.name, mimeType: item.mimeType, size: item.size, ...receipt };
     });
   }
-  return {
+  const draft:IntakeDraft = {
     ...extra,
     clientRequestId, locale: choice("locale", ["sw", "en"] as const),
     description: text("description", 5000), issueCategory, sourceServiceId,
@@ -54,6 +69,8 @@ export function decodeDraft(value: string): IntakeDraft {
     preferredLanguageOther: text("preferredLanguageOther", 80),
     urgency: choice("urgency", ["standard", "urgent", "immediate_safety"] as const), hasDocuments: row.hasDocuments,
   };
+  if(draft.intakeContext) assertHelpContextMatchesSubmission(draft.intakeContext,nativeDraftSubmission(draft));
+  return draft;
 }
 
 type DraftStore = {
@@ -68,6 +85,12 @@ export async function transferGuestDraft(owner: string, clientRequestId: string,
   const value = await store.read(guest);
   if (!value) return null;
   const transferred = { ...decodeDraft(value), clientRequestId };
+  delete transferred.serverVersion;
+  if(transferred.intakeContext) {
+    const {reviewedRevision,...unreviewed}=transferred.intakeContext;
+    transferred.intakeContext=unreviewed;
+  }
+  if(transferred.evidence) transferred.evidence=transferred.evidence.map(({storageId,attachmentId,requestId,...local})=>local);
   // Copy before removing. Failure leaves recoverable text, and the caller must
   // not expose the transferred form until the anonymous copy is gone.
   await store.write(target, JSON.stringify(transferred));

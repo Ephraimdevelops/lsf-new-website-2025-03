@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-11-19T13:07:09.716Z",
+  "scope": "development pending-source metadata only",
+  "actorPurpose": "existing QA admin performing metadata maintenance; not a legal reviewer",
+  "receipts": [
+    {
+      "previousTitle": "Constitution of Zanzibar, English government-hosted copy",
+      "title": "Constitution of Zanzibar — English R.E. 2006 (historical copy)",
+      "fieldsChanged": [
+        "sourceType",
+        "title",
+        "publisher",
+        "versionLabel"
+      ],
+      "reviewDateUnchanged": true,
+      "effectiveDateUnchanged": true,
+      "approvalStatus": "pending",
+      "curationFlagsUnchanged": true,
+      "independentLegalApproval": false,
+      "applied": false
+    },
+    {
+      "previousTitle": "Labour Laws Amendments Act",
+      "title": "Labour Laws (Amendments) Act, 2025 (Act 4/2025)",
+      "fieldsChanged": [
+        "sourceType",
+        "title",
+        "versionLabel"
+      ],
+      "reviewDateUnchanged": true,
+      "effectiveDateUnchanged": true,
+      "approvalStatus": "pending",
+      "curationFlagsUnchanged": true,
+      "independentLegalApproval": false,
+      "applied": false
+    }
+  ],
+  "backendContentWrites": 0,
+  "approvalsGranted": 0,
+  "sourceTextOrFilesChanged": false,
+  "reviewerIdentityChanged": false,
+  "productionChanged": false
+}

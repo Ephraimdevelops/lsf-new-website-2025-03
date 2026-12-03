@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -170,26 +171,32 @@ const AdminOpportunities = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <h2 className="text-2xl font-bold font-panton">Opportunities Management</h2>
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
-            <Input
-              type="search"
-              placeholder="Search opportunities..."
-              className="pl-8 font-calibri"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <WorkHeader
+          eyebrow="Website & publishing"
+          title="Opportunities"
+          description="Publish and manage job openings, tenders, and calls for applications."
+          aside={
+            <div className="relative min-w-[220px]">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+              <Input
+                type="search"
+                placeholder="Search opportunities..."
+                className="pl-8"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+          }
+          action={
             <DialogTrigger asChild>
-              <Button onClick={handleNewOpportunity} className="shrink-0 gap-1 font-calibri">
+              <Button onClick={handleNewOpportunity} className="shrink-0 gap-1">
                 <Plus size={16} /> Add Opportunity
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          }
+        />
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>
                   {editingOpportunity ? 'Edit Opportunity' : 'Create New Opportunity'}
@@ -424,8 +431,6 @@ const AdminOpportunities = () => {
               </Form>
             </DialogContent>
           </Dialog>
-        </div>
-      </div>
 
       <Card>
         <CardHeader>

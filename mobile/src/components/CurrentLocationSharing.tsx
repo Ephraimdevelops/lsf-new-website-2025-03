@@ -1,23 +1,169 @@
-import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import * as Location from 'expo-location';
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '../backend/api';
-import { useLanguage } from '../i18n';
-import { colors } from '../theme';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { AppState, Switch, Text, View } from "react-native";
+import * as Location from "expo-location";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "../backend/api";
+import { withRequestDeadline } from "../backend/requestDeadline";
+import { useLanguage } from "../i18n";
+import { colors, type } from "../theme";
+
+const SharingContext = createContext<{
+  enabled: boolean;
+  setEnabled: (value: boolean) => void;
+  sharing: boolean;
+} | null>(null);
+
+export function ParalegalLocationProvider({
+  ready,
+  children,
+}: {
+  ready: boolean;
+  children: ReactNode;
+}) {
+  const [enabled, setEnabled] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const share = useMutation(api.paralegalLocation.share);
+  const stop = useMutation(api.paralegalLocation.stop);
+  const generation = useRef(0);
+  const access = useQuery(
+    api.users.currentAccess,
+    ready && enabled ? {} : "skip",
+  );
+  const canShare =
+    ready && enabled && access?.roles.includes("paralegal") === true;
+
+  useEffect(() => {
+    if (!ready) {
+      setEnabled(false);
+      setSharing(false);
+    }
+  }, [ready]);
+
+  useEffect(() => {
+    if (!canShare) return;
+    let active = true;
+    let pending = false;
+    let prompted = false;
+    const foreground = () =>
+      AppState.currentState === "active" &&
+      (typeof document === "undefined" ||
+        document.visibilityState === "visible");
+
+    async function refresh() {
+      if (!active || !foreground() || pending) return;
+      const current = ++generation.current;
+      pending = true;
+      try {
+        const permission = prompted
+          ? await Location.getForegroundPermissionsAsync()
+          : await Location.requestForegroundPermissionsAsync();
+        prompted = true;
+        if (!active || generation.current !== current || !foreground()) return;
+        if (!permission.granted) {
+          setSharing(false);
+          await stop({});
+          return;
+        }
+        const { coords, timestamp } = await withRequestDeadline(
+          Location.getCurrentPositionAsync({
+            accuracy: Location.Accuracy.Balanced,
+          }),
+          10_000,
+        );
+        if (
+          !active ||
+          generation.current !== current ||
+          !foreground() ||
+          coords.accuracy === null
+        )
+          return;
+        await share({
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          accuracy: coords.accuracy,
+          capturedAt: timestamp,
+        });
+        if (active && generation.current === current && foreground())
+          setSharing(true);
+        else if (!active || !foreground())
+          await stop({}).catch(() => undefined);
+      } catch {
+        if (active && generation.current === current) setSharing(false);
+      } finally {
+        pending = false;
+      }
+    }
+
+    function visibilityChanged() {
+      if (foreground()) {
+        void refresh();
+        return;
+      }
+      generation.current += 1;
+      setSharing(false);
+      void stop({}).catch(() => undefined);
+    }
+
+    void refresh();
+    const timer = setInterval(() => void refresh(), 60_000);
+    const subscription = AppState.addEventListener("change", visibilityChanged);
+    if (typeof document !== "undefined")
+      document.addEventListener("visibilitychange", visibilityChanged);
+    return () => {
+      active = false;
+      generation.current += 1;
+      clearInterval(timer);
+      subscription.remove();
+      if (typeof document !== "undefined")
+        document.removeEventListener("visibilitychange", visibilityChanged);
+      void stop({}).catch(() => undefined);
+    };
+  }, [canShare, share, stop]);
+
+  return (
+    <SharingContext.Provider
+      value={{ enabled, setEnabled, sharing: canShare && sharing }}
+    >
+      {children}
+    </SharingContext.Provider>
+  );
+}
+
 export function CurrentLocationSharing() {
-  const sw = useLanguage().locale === 'sw';
-  const status = useQuery(api.paralegalLocation.status, {}), share = useMutation(api.paralegalLocation.share), stop = useMutation(api.paralegalLocation.stop);
-  const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [now, setNow] = useState(Date.now());
-  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 10000); return () => clearInterval(timer); }, []);
-  async function locate() { setBusy(true); setMessage(''); let timer: ReturnType<typeof setTimeout> | undefined; try {
-    if (!(await Location.requestForegroundPermissionsAsync()).granted) throw new Error('permission');
-    const point = await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 20000); })]);
-    if (point.coords.accuracy == null) throw new Error('accuracy');
-    await share({ latitude: point.coords.latitude, longitude: point.coords.longitude, accuracy: point.coords.accuracy, capturedAt: point.timestamp });
-    setMessage(sw ? 'Eneo la makadirio limeshirikiwa kwa dakika tano.' : 'Approximate location shared for five minutes.');
-  } catch { setMessage(sw ? 'Eneo halijashirikiwa. Ruhusu GPS na ujaribu tena. Ofisi yako bado ni chaguo la ziada.' : 'Location could not be shared. Allow GPS and retry. Your office remains the fallback.'); } finally { if (timer) clearTimeout(timer); setBusy(false); } }
-  async function clear() { setBusy(true); try { await stop({}); setMessage(sw ? 'Eneo limeondolewa.' : 'Location removed.'); } catch { setMessage(sw ? 'Jaribu kusitisha tena.' : 'Could not stop sharing. Retry.'); } finally { setBusy(false); } }
-  const active = status?.expiresAt && status.expiresAt > now;
-  return <View style={{ gap: 12, padding: 16, borderWidth: 1, borderColor: colors.line, borderRadius: 16 }}><Text style={{ fontWeight: '700' }}>{sw ? 'Eneo la sasa kwa ulinganishaji wa karibu' : 'Current location for nearby matching'}</Text><Text>{sw ? 'Shiriki ukiwa salama na tayari kusaidia. Eneo la makadirio hutumika kabla ya ofisi kwa dakika tano. Wengine huona umbali wa makadirio, si pini yako binafsi. Hii haibadili upatikanaji wako wa kesi.' : 'Share when safe and ready to help. Approximate current location takes priority over your office for five minutes. Others see approximate distance, not your personal map pin. This does not change case availability.'}</Text><Text>{active ? (sw ? 'Eneo linashirikiwa' : 'Sharing for nearby matching') : (sw ? 'Eneo halishirikiwi' : 'Current location is not shared')}</Text><Pressable accessibilityRole="button" disabled={busy} style={{ minHeight: 48, justifyContent: 'center' }} onPress={() => void locate()}><Text>{busy ? (sw ? 'Subiri…' : 'Please wait…') : active ? (sw ? 'Sasisha eneo la sasa' : 'Refresh current location') : (sw ? 'Shiriki eneo kwa dakika 5' : 'Share current location for 5 minutes')}</Text></Pressable>{active && <Pressable accessibilityRole="button" disabled={busy} style={{ minHeight: 48, justifyContent: 'center' }} onPress={() => void clear()}><Text>{sw ? 'Sitisha kushiriki' : 'Stop sharing'}</Text></Pressable>}<Text accessibilityLiveRegion="polite">{message}</Text></View>;
+  const status = useContext(SharingContext);
+  const sw = useLanguage().locale === "sw";
+  if (!status) return null;
+  const label = sw
+    ? "Shiriki eneo nikiwa kwenye programu"
+    : "Share location while using the app";
+  return (
+    <View style={{ gap: 8, paddingVertical: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <Text style={{ flex: 1, fontFamily: type.medium, color: colors.ink }}>
+          {label}
+        </Text>
+        <Switch
+          accessibilityLabel={label}
+          value={status.enabled}
+          onValueChange={status.setEnabled}
+        />
+      </View>
+      <Text style={{ fontFamily: type.regular, color: colors.inkMuted }}>
+        {status.sharing
+          ? sw
+            ? "Umbali wa makadirio unaonekana kwenye utafutaji."
+            : "Approximate distance is visible in search."
+          : sw
+            ? "Eneo likikosekana, utafutaji utatumia ofisi yako iliyothibitishwa."
+            : "Search uses your verified office when a current location is unavailable."}
+      </Text>
+    </View>
+  );
 }

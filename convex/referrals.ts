@@ -1,3 +1,4 @@
+import { consentEvidenceDelivery } from "./lib/privateFileDelivery";
 import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
@@ -275,6 +276,7 @@ export const staffQueue = query({
       : await ctx.db.query("referrals").order("desc").take(100);
     return await Promise.all(records.map(async (referral) => {
       const consent = referral.consentId ? await ctx.db.get(referral.consentId) : null;
+      const evidence = await consentEvidenceDelivery(ctx, consent);
       const destinationService = await ctx.db.get(referral.destinationServiceId);
       const destinationOrganisation = destinationService?.organizationId ? await ctx.db.get(destinationService.organizationId) : null;
       return {
@@ -287,7 +289,8 @@ export const staffQueue = query({
         parentReferral: referral.parentReferralId ? await ctx.db.get(referral.parentReferralId) : null,
         onwardReferral: referral.onwardReferralId ? await ctx.db.get(referral.onwardReferralId) : null,
         consent,
-        consentEvidenceUrl: consent?.evidenceStorageId ? await ctx.storage.getUrl(consent.evidenceStorageId) : null,
+        consentEvidenceUrl: evidence.url,
+        consentEvidenceDownload: evidence.download,
       };
     }));
   },
@@ -300,6 +303,7 @@ export const getForStaff = query({
     const referral = await ctx.db.get(args.referralId);
     if (!referral) return null;
     const consent = referral.consentId ? await ctx.db.get(referral.consentId) : null;
+    const evidence = await consentEvidenceDelivery(ctx, consent);
     const destinationService = await ctx.db.get(referral.destinationServiceId);
     const destinationOrganisation = destinationService?.organizationId ? await ctx.db.get(destinationService.organizationId) : null;
     return {
@@ -310,7 +314,8 @@ export const getForStaff = query({
       destinationUnavailable: !destinationService?.active || destinationService.verificationStatus !== "verified" || isReferralOrganisationBlocked(destinationOrganisation?.verificationStatus),
       destinationUser: referral.destinationUserId ? await ctx.db.get(referral.destinationUserId) : null,
       consent,
-      consentEvidenceUrl: consent?.evidenceStorageId ? await ctx.storage.getUrl(consent.evidenceStorageId) : null,
+      consentEvidenceUrl: evidence.url,
+      consentEvidenceDownload: evidence.download,
       events: await ctx.db.query("referral_events").withIndex("by_referral_time", (q) => q.eq("referralId", referral._id)).collect(),
     };
   },
@@ -335,7 +340,7 @@ export const staffConsentEvidenceQueue = query({
         beneficiary: await ctx.db.get(consent.userId),
         destinationService: consent.destinationServiceId ? await ctx.db.get(consent.destinationServiceId) : null,
         recordedBy: consent.recordedBy ? await ctx.db.get(consent.recordedBy) : null,
-        url: consent.evidenceStorageId ? await ctx.storage.getUrl(consent.evidenceStorageId) : null,
+        ...(await consentEvidenceDelivery(ctx, consent)),
       };
     }));
   },

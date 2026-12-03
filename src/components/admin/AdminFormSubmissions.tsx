@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -106,11 +107,12 @@ const AdminFormSubmissions = () => {
     };
 
     return (
-        <div className="p-6">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-neutral-900">Form Submissions</h1>
-                <p className="text-neutral-600 mt-1">Review and manage all form submissions</p>
-            </div>
+        <div className="space-y-6">
+            <WorkHeader
+                eyebrow="Website & publishing"
+                title="Form Submissions"
+                description="Review and manage contact messages and inbound form submissions."
+            />
 
             {/* Quick Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
 import { Bot, Users, MessageSquare, Zap, Clock, Activity, ThumbsUp, DollarSign, ShieldAlert } from "lucide-react";
 
@@ -61,16 +62,17 @@ const AdminSaraAnalytics = () => {
 
     return (
         <div className="space-y-8 animate-fade-in">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-3xl font-bold tracking-tight text-gray-900">Haki Yangu AI Overview</h2>
-                    <p className="text-muted-foreground mt-1">Real-time performance metrics for the legal assistant.</p>
-                </div>
-                <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${inventoryLoading ? "bg-gray-50 text-gray-700 border-gray-200" : approvedSources === 0 ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-blue-50 text-blue-800 border-blue-200"}`}>
-                    <Activity className="h-4 w-4" />
-                    {inventoryLoading ? "Checking readiness" : approvedSources === 0 ? "Legal sources need approval" : `${approvedSources} current approved sources`}
-                </div>
-            </div>
+            <WorkHeader
+                eyebrow="Haki Yangu AI & analytics"
+                title="Haki Yangu AI statistics"
+                description="Real-time performance metrics for the legal assistant."
+                action={
+                    <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${inventoryLoading ? "bg-gray-50 text-gray-700 border-gray-200" : approvedSources === 0 ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-blue-50 text-blue-800 border-blue-200"}`}>
+                        <Activity className="h-4 w-4" />
+                        {inventoryLoading ? "Checking readiness" : approvedSources === 0 ? "Legal sources need approval" : `${approvedSources} current approved sources`}
+                    </div>
+                }
+            />
 
             {/* CONTROL PANEL - KILL SWITCH */}
             <OpsDashboard />

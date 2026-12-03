@@ -1,10 +1,11 @@
+import {PrivateFileOpen} from "../../src/privateFiles/PrivateFileOpen";
 import { BrandLoading } from '../../src/components/BrandLoading';
 import { useAuth } from "../../src/auth";
 import { useAction, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Linking, Platform, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { api } from "../../src/backend/api";
 import { Button } from "../../src/components/Button";
@@ -52,7 +53,7 @@ export default function SavedDocumentScreen() {
     <View style={styles.intro}><View style={{ flex: 1 }}><Text style={styles.title}>{!id || document === null ? (sw ? "Hati haipatikani" : "Document unavailable") : (sw ? "Imehifadhiwa kwa ajili yako." : "Saved for you.")}</Text><Text style={styles.body}>{sw ? "Hati binafsi kwenye akaunti yako." : "A private document in your account."}</Text></View><CivicIllustration pose="documents" size={96} /></View>
     {!isLoaded ? <BrandLoading compact task="account"/> : !isSignedIn ? <Button label={sw ? "Ingia kuona hati" : "Sign in to view document"} onPress={() => router.push("/sign-in")} /> : !id || document === null ? <Text accessibilityRole="alert" style={styles.body}>{sw ? "Hati hii haipatikani kwenye akaunti yako. Rudi kwenye orodha ya nyaraka." : "This document is unavailable in your account. Return to your document list."}</Text> : document === undefined ? <BrandLoading compact task="documents"/> : <>
       <Text style={styles.name}>{document.name}</Text><Text style={styles.body}>{(document.size / 1024 / 1024).toFixed(2)} MB · {new Date(document.createdAt).toLocaleDateString(sw ? "sw-TZ" : "en-TZ", { timeZone: "Africa/Dar_es_Salaam" })}</Text>
-      <Button label={sw ? "Fungua hati" : "Open document"} variant="secondary" onPress={() => { if (document.url) void Linking.openURL(document.url).catch(() => setError(sw ? "Hati haijafunguka." : "Could not open document.")); }} />
+      <PrivateFileOpen download={document.download} url={document.url}/>
       <Text style={styles.heading}>{sw ? "Muhtasari wa AI" : "AI summary"}</Text>
       {document.brief && document.briefLocale === locale ? <Text style={styles.brief}>{document.brief}</Text> : <><Text style={styles.body}>{sw ? "Pata muhtasari wa aina ya hati na mambo muhimu." : "Get a summary of the document type and key points."}</Text><Button label={sw ? "Pata muhtasari" : "Get a summary"} loading={busy} disabled={busy} onPress={confirmBrief} /></>}
       {document.brief ? <Button label={sw ? "Uliza Haki Yangu AI kuhusu hati hii" : "Ask Haki Yangu AI about this document"} variant="secondary" onPress={() => router.push({pathname:"/sara",params:{documentId:document._id}})} /> : null}

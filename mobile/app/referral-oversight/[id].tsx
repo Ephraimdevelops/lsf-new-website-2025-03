@@ -1,10 +1,11 @@
+import { PrivateFileOpen } from "../../src/privateFiles/PrivateFileOpen";
 import { plainError } from "../../../shared/plainLanguage";
 import { AdminIntro } from "../../src/admin/AdminIntro";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMutation, useQuery } from "convex/react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { api } from "../../src/backend/api";
 import { AppHeader } from "../../src/components/AppHeader";
@@ -51,11 +52,6 @@ export default function StaffReferralDetailScreen() {
     ]);
   }
 
-  async function openEvidence() {
-    if (!detail?.consentEvidenceUrl) return;
-    try { await Linking.openURL(detail.consentEvidenceUrl); }
-    catch { setError(sw ? "Faili halijafunguka. Jaribu tena." : "The file could not be opened. Please try again."); }
-  }
 
   return <Screen>
     <AppHeader back title={sw ? "Maelezo ya rufaa" : "Referral details"} eyebrow="LSF · RESTRICTED" />
@@ -69,7 +65,7 @@ export default function StaffReferralDetailScreen() {
         {detail.destinationUnavailable && !["closed", "declined", "returned"].includes(detail.referral.status) ? <Surface tone="orange" style={styles.block}><Text accessibilityRole="alert" style={styles.title}>{sw ? "Mahali pa rufaa hapokei tena" : "Referral destination unavailable"}</Text><Text style={styles.body}>{sw ? "Huduma au taasisi imezimwa. Usitume taarifa nyingine. Kagua kesi na mpange msaada mwingine pamoja na mnufaika." : "The service or organisation is no longer active. Do not share more information. Review the case and arrange another option with the beneficiary."}</Text></Surface> : null}
         <Surface style={styles.block}><Text style={styles.title}>{sw ? "Sababu na taarifa" : "Reason and sharing scope"}</Text><Text style={styles.body}>{detail.referral.reason}</Text>{detail.referral.informationShared.map((item, index) => <View key={`${index}-${item}`} style={styles.listRow}><Ionicons name="checkmark-circle-outline" size={19} color={colors.burgundy} /><Text style={styles.listText}>{item}</Text></View>)}</Surface>
         <Surface tone={detail.consent?.granted ? "teal" : "orange"} style={styles.block}><Text style={styles.title}>{sw ? "Ridhaa ya mnufaika" : "Beneficiary consent"}</Text><Text style={styles.body}>{detail.consent?.granted ? (sw ? "Mnufaika ameidhinisha kushiriki taarifa zilizoorodheshwa." : "The beneficiary approved sharing the listed information.") : (sw ? "Ridhaa haijaidhinishwa. Mtoa huduma hatakiwi kupokea taarifa hizi." : "Consent is not approved. The provider must not receive these details.")}</Text>{detail.consent?.recordedAt ? <Text style={styles.meta}>{new Date(detail.consent.recordedAt).toLocaleString(sw ? "sw-TZ" : "en-TZ")}</Text> : null}</Surface>
-        {detail.consent?.evidenceStorageId ? <Surface style={styles.block}><Text style={styles.title}>{sw ? "Ushahidi wa ridhaa" : "Consent evidence"}</Text><Text style={styles.body}>{sw ? "Kagua faili lililopakiwa na uthibitisho wake. Hii ni hatua tofauti na uamuzi wa mnufaika ndani ya programu." : "Inspect the uploaded file and its provenance. This is separate from the beneficiary's in-app decision."}</Text><Info label={sw ? "Hali ya ukaguzi" : "Review status"} value={detail.consent.reviewStatus ?? "pending_review"} />{detail.consentEvidenceUrl ? <Button label={sw ? "Fungua faili la ushahidi" : "Open evidence file"} variant="secondary" onPress={() => void openEvidence()} /> : <Text style={styles.meta}>{sw ? "Faili halipatikani kwa sasa." : "The file is not available right now."}</Text>}
+        {detail.consent?.evidenceStorageId ? <Surface style={styles.block}><Text style={styles.title}>{sw ? "Ushahidi wa ridhaa" : "Consent evidence"}</Text><Text style={styles.body}>{sw ? "Kagua faili lililopakiwa na uthibitisho wake. Hii ni hatua tofauti na uamuzi wa mnufaika ndani ya programu." : "Inspect the uploaded file and its provenance. This is separate from the beneficiary's in-app decision."}</Text><Info label={sw ? "Hali ya ukaguzi" : "Review status"} value={detail.consent.reviewStatus ?? "pending_review"} />{detail.consentEvidenceUrl || detail.consentEvidenceDownload ? <PrivateFileOpen url={detail.consentEvidenceUrl} download={detail.consentEvidenceDownload} /> : <Text style={styles.meta}>{sw ? "Faili halipatikani kwa sasa." : "The file is not available right now."}</Text>}
           {detail.consent.reviewStatus === "pending_review" && !completed ? <><View style={styles.choices}>{(["accepted", "rejected"] as EvidenceDecision[]).map((item) => <Pressable key={item} accessibilityRole="radio" accessibilityState={{ checked: decision === item }} aria-checked={decision === item} onPress={() => setDecision(item)} style={[styles.choice, decision === item && styles.choiceActive]}><Ionicons name={decision === item ? "radio-button-on" : "radio-button-off"} size={20} color={colors.burgundy} /><Text style={styles.listText}>{item === "accepted" ? (sw ? "Kubali ushahidi" : "Accept evidence") : (sw ? "Kataa ushahidi" : "Reject evidence")}</Text></Pressable>)}</View>{decision ? <><TextInput value={note} onChangeText={setNote} multiline maxLength={1000} style={styles.input} placeholder={sw ? "Andika sababu za ukaguzi" : "Record review reasons"} placeholderTextColor={colors.inkMuted} />{error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}<Button label={sw ? "Hifadhi uamuzi wa ushahidi" : "Save evidence decision"} disabled={busy || (decision === "rejected" && note.trim().length < 10)} loading={busy} onPress={confirmDecision} /></> : null}</> : null}
           {completed ? <Text style={styles.success}>{sw ? "Uamuzi wa ushahidi umehifadhiwa." : "Evidence decision recorded."}</Text> : null}
         </Surface> : null}

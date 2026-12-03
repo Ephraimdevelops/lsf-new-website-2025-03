@@ -173,7 +173,7 @@ test("base-role change needs independent review and another active administrator
 
 test("Saada approval requires indexed content and current provenance", () => {
   const now = Date.now();
-  const source = { indexingStatus: "ready", processedAt: now, publisher: "Official publisher", jurisdiction: "national", language: "sw", contentCategory: "Law", versionLabel: "2026", reviewDueAt: now + 86_400_000 };
+  const source = { sourceType: "legal_reference", indexingStatus: "ready", processedAt: now, publisher: "Official publisher", jurisdiction: "national", language: "sw", contentCategory: "Law", versionLabel: "2026", reviewDueAt: now + 86_400_000 };
   assert.doesNotThrow(() => requireReadySourceForApproval(source, true, now));
   assert.throws(() => requireReadySourceForApproval({ ...source, indexingStatus: "failed" }, true, now));
   assert.throws(() => requireReadySourceForApproval(source, false, now));
@@ -289,7 +289,7 @@ test("sensitive notifications use translation keys, not case content", () => {
 });
 
 test("domain notifications use the central delivery helper", () => {
-  for (const file of ["../convex/caseManagement.ts", "../convex/legalHelp.ts"]) {
+  for (const file of ["../convex/caseManagement.ts", "../convex/lib/helpSubmission.ts", "../convex/lib/caseCreation.ts", "../convex/helpRouting.ts"]) {
     const source = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.match(source, /createNotification\(ctx,/);
     assert.doesNotMatch(source, /ctx\.db\.insert\("notifications"/);
@@ -357,13 +357,15 @@ test("intake captures preferred support language for staff routing and matching"
   assert.match(legalHelp, /preferredLanguageValidator/);
   assert.match(legalHelp, /preferredLanguage:\s*args\.preferredLanguage/);
   assert.match(legalHelp, /preferredLanguageOther:\s*normalizeOptionalText\(args\.preferredLanguageOther/);
-  assert.match(legalHelp, /!request\.preferredLanguage/);
-  assert.match(legalHelp, /request\.preferredLanguage === "other" && !request\.preferredLanguageOther/);
+  const {intakeReadiness}=loadHandlerModule("shared/helpIntakeContract.ts");
+  const minimal={intakeVersion:2,description:"TEST ONLY — synthetic issue",region:"Dar es Salaam",district:"Kinondoni",safeContactMethod:"in_app",urgency:"standard"};
+  assert.ok(intakeReadiness(minimal).missing.includes("preferredLanguage"));
+  assert.ok(intakeReadiness({...minimal,preferredLanguage:"other"}).missing.includes("preferredLanguageOther"));
   assert.match(intakeDraft, /preferredLanguage:\s*"sw" \| "en" \| "both" \| "other"/);
   assert.match(intakeDraft, /preferredLanguageOther:\s*string/);
-  assert.match(mobileIntake, /IntakeSelect label=\{sw \? "Lugha ya msaada" : "Support language"\} value=\{draft\.preferredLanguage\}/);
-  assert.match(mobileIntake, /preferredLanguage:\s*draft\.preferredLanguage/);
-  assert.match(mobileIntake, /preferredLanguageOther:\s*draft\.preferredLanguageOther/);
+  assert.match(mobileIntake, /IntakeSelect label=\{sw\s*\?\s*['"]Lugha ya msaada['"]\s*:\s*['"]Support language['"]\} value=\{draft\.preferredLanguage\}/);
+  assert.match(mobileIntake, /preferredLanguage:\s*snapshot\.preferredLanguage/);
+  assert.match(mobileIntake, /preferredLanguageOther:\s*snapshot\.preferredLanguageOther/);
   assert.match(mobileIntake, /Enter language/);
   assert.match(staffDashboard, /Support language/);
   assert.match(staffDashboard, /preferredLanguageOther/);
@@ -372,7 +374,7 @@ test("intake captures preferred support language for staff routing and matching"
   assert.match(caseManagement, /preferredLanguageOther/);
 });
 
-test("beneficiary intake persists complete triage context into staff review", () => {
+test("simplified intake preserves optional triage context for authorised follow-up", () => {
   const schema = readFileSync(new URL("../convex/schema.ts", import.meta.url), "utf8");
   const legalHelp = readFileSync(new URL("../convex/legalHelp.ts", import.meta.url), "utf8");
   const intakeDraft = readFileSync(new URL("../mobile/src/intake/IntakeDraftContext.tsx", import.meta.url), "utf8");
@@ -384,10 +386,11 @@ test("beneficiary intake persists complete triage context into staff review", ()
   assert.match(legalHelp, /involvedParties:\s*normalizeOptionalText\(args\.involvedParties/);
   assert.match(intakeDraft, /occurredOn:\s*string/);
   assert.match(intakeDraft, /involvedParties:\s*string/);
-  assert.match(mobileIntake, /const TOTAL_STEPS = 8/);
-  assert.match(mobileIntake, /Boolean\(draft\.issueCategory\)/);
-  assert.match(mobileIntake, /occurredAt:\s*draft\.occurredOn/);
-  assert.match(mobileIntake, /involvedParties:\s*draft\.involvedParties/);
+  assert.match(mobileIntake, /See suitable help/);
+  assert.doesNotMatch(mobileIntake, /TOTAL_STEPS/);
+  assert.match(mobileIntake, /Add details or documents \(optional\)/);
+  assert.match(mobileIntake, /occurredAt:\s*snapshot\.occurredOn/);
+  assert.match(mobileIntake, /involvedParties:\s*snapshot\.involvedParties/);
   assert.match(staffDashboard, /People or organisations involved/);
   assert.match(staffDashboard, /detail\.request\.involvedParties/);
 });
@@ -401,7 +404,7 @@ test("submitted requests have an owner-scoped progress and withdrawal journey", 
   assert.match(legalHelp, /request\.ownerId !== user\._id/);
   assert.match(legalHelp, /export const withdrawMyRequest = mutation/);
   assert.match(legalHelp, /help_request\.withdrawn/);
-  assert.match(cases, /pathname: "\/request\/\[id\]"/);
+  assert.match(cases, /pathname:\s*["']\/request\/\[id\]["']/);
   assert.match(requestDetail, /Progress so far/);
   assert.match(requestDetail, /progressStages\.map/);
   assert.match(requestDetail, /withdrawMyRequest/);
@@ -498,7 +501,7 @@ test("case detail exposes assignment history to workers without beneficiary leak
   assert.match(caseManagement, /assigneeName/);
   assert.match(caseManagement, /offeredByName/);
   assert.match(caseManagement, /availabilityOverrideReason/);
-  assert.match(caseManagement, /return \{ case: access\.caseRecord, events: visibleEvents, appointments, outcome, feedback, reviewRequests, assignmentHistory, closureReadiness, tasks \}/);
+  assert.match(caseManagement, /return \{ case: access\.caseRecord, chatState, originDirectChatId, contactName, outcomeVersionCheck: true, nextStepCurrent, documentRequests, workerSupportRequests, events: visibleEvents, appointments, outcome, feedback, reviewRequests, assignmentHistory, closureReadiness, tasks \}/);
   assert.match(staffDashboard, /Assignment history/);
   assert.match(staffDashboard, /caseDetail\.assignmentHistory\.map/);
   assert.match(staffDashboard, /Override:/);
@@ -780,7 +783,10 @@ test("mobile my-documents library is backed by scoped case documents", () => {
   assert.match(caseManagement, /withIndex\("by_user"/);
   assert.match(caseManagement, /withIndex\("by_case"/);
   assert.match(caseManagement, /casePublicId/);
-  assert.match(caseManagement, /ctx\.storage\.getUrl\(document\.storageId\)/);
+  assert.match(caseManagement, /privateFileDelivery\(ctx,\s*"case_document",\s*document\._id,\s*document\.storageId\)/);
+  const delivery=readFileSync(new URL("../convex/lib/privateFileDelivery.ts",import.meta.url),"utf8");
+  assert.match(delivery,/HAKI_PRIVATE_FILE_DELIVERY_ENABLED/);
+  assert.match(delivery,/download:/);
   assert.match(security, /\["caseManagement\.myDocuments",\s*"authenticated"\]/);
   assert.match(layout, /documents/);
   assert.match(home, /router\.push\("\/explore"\)/);
@@ -789,7 +795,7 @@ test("mobile my-documents library is backed by scoped case documents", () => {
   assert.match(documents, /api\.caseManagement\.myDocuments/);
   assert.match(documents, /pathname: "\/document\/\[id\]"/);
   assert.match(documentDetail, /api\.caseManagement\.getDocument/);
-  assert.match(documentDetail, /Linking\.openURL/);
+  assert.match(documentDetail, /PrivateFileOpen/);
   assert.match(documentDetail, /pathname: "\/case\/\[id\]"/);
   assert.match(documents, /document\.textContent/);
   assert.match(documents, /reviewNotes/);
@@ -1058,13 +1064,17 @@ test("Saada restores governed history and only exposes verified public directory
   const registry = readFileSync(new URL("../convex/lib/saadaAgent.ts", import.meta.url), "utf8");
   assert.match(registry, /find_services:/);
   assert.match(actions, /tools:\s*allowedTools as any/);
-  assert.match(actions, /api\.justiceServices\.listPublicServices/);
-  assert.match(actions, /do not claim a referral was sent/);
+  const publicTools = readFileSync(new URL("../convex/lib/socialPublicTools.ts", import.meta.url), "utf8");
+  assert.match(actions, /makeSocialTools/);
+  assert.match(publicTools, /api\.justiceServices\.listPublicServices/);
+  assert.match(publicTools, /referralSent:false/);
   assert.match(actions, /Police Emergency:\*\* \*\*112/);
   assert.match(actions, /Gender and Children Desk \/ Child Helpline/);
   assert.doesNotMatch(actions, /\+255 22 215 0302/);
   assert.doesNotMatch(actions, /\+255 22 266 2755/);
-  assert.match(services, /service\.servicePointType !== "safe_house"/);
+  const policy = readFileSync(new URL("../convex/lib/directoryLifecycle.ts", import.meta.url), "utf8");
+  assert.match(services, /\.filter\(isCurrentPublicService\)/);
+  assert.match(policy, /service\.servicePointType !== "safe_house"/);
 });
 
 test("Saada exposes real backend activity events instead of a generic spinner", () => {
@@ -1139,7 +1149,8 @@ test("referral graph connects staff creation, provider response, and beneficiary
   assert.match(referrals, /expireConsentEvidenceRetention/);
   assert.match(referrals, /issueManagedUpload\(ctx, user\._id, "referral_consent", args\.caseId\)/);
   assert.match(referrals, /requireCleanOwnedUpload\(ctx, args\.consentEvidenceStorageId, user\._id, "referral_consent", args\.caseId\)/);
-  assert.match(referrals, /ctx\.storage\.getUrl\(consent\.evidenceStorageId\)/);
+  assert.match(referrals, /consentEvidenceDelivery\(ctx, consent\)/);
+  assert.match(staffDashboard, /consentEvidenceDownload/);
   assert.match(referrals, /destinationUserId:\s*v\.optional\(v\.id\("users"\)\)/);
   assert.match(referrals, /consentMethod:\s*v\.optional\(consentMethod\)/);
   assert.match(referrals, /consentEvidenceStorageId:\s*v\.optional\(v\.id\("_storage"\)\)/);
@@ -1445,8 +1456,10 @@ test("mobile paralegal applications securely collect reviewable identity and cre
   assert.match(forms, /Application email must match the signed-in account/);
   assert.match(forms, /Identity evidence is required before approval/);
   assert.match(forms, /Paralegal credential evidence is required before approval/);
-  assert.match(forms, /identityDocumentUrl/);
-  assert.match(forms, /certificateDocumentUrl/);
+  assert.match(forms, /applicationFileProjection\(ctx, application\)/);
+  const delivery = readFileSync(new URL("../convex/lib/privateFileDelivery.ts", import.meta.url), "utf8");
+  assert.match(delivery, /identityDownload/);
+  assert.match(delivery, /certificateDownload/);
   assert.match(join, /DocumentPicker\.getDocumentAsync/);
   assert.match(join, /idDocumentStorageId: identityDocument\.id/);
   assert.match(join, /certificateStorageId: certificateDocument\.id/);

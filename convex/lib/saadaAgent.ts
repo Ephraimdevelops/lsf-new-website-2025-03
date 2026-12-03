@@ -177,7 +177,7 @@ type Chunk = {
     };
     finish_reason?: string | null;
   }>;
-  usage?: { total_tokens?: number } | null;
+  usage?: { total_tokens?: number; completion_tokens?: number } | null;
 };
 
 // Dependency-injected runtime: tested without network or a real user identity.
@@ -197,6 +197,8 @@ export async function runSaadaAgent(options: {
   hasPersonalEvidence?: () => boolean;
   hasOrganisationEvidence?:()=>boolean;
   noEvidence: string;
+  validateFinal?: (content:string) => string|null;
+  repairFinal?: (content:string,toolsUsed:string[]) => string|undefined;
   now?: () => number;
 }) {
   const now = options.now ?? Date.now;
@@ -205,11 +207,14 @@ export async function runSaadaAgent(options: {
   const results: AgentToolResult[] = [];
   const toolsUsed: string[] = [];
   let tokens = 0,
+    generatedTokens = 0,
     executed = 0,
     content = "",
-    exhausted = false;
+    exhausted = false,
+    validatedFinal = false,
+    finalRepairs = 0;
   for (let round = 0; round < 6; round++) {
-    if (now() >= deadline || tokens >= 12_000) {
+    if (now() >= deadline || generatedTokens >= 12_000) {
       exhausted = true;
       break;
     }
@@ -217,17 +222,19 @@ export async function runSaadaAgent(options: {
     const calls = new Map<number, Call>();
     let draft = "",
       finish: string | null | undefined;
-    const stream = await options.create(
-      options.messages,
-      toolsAllowed,
-      deadline - now(),
-    );
+    let stream:AsyncIterable<Chunk>;
+    try { stream=await options.create(options.messages,toolsAllowed,deadline-now()); }
+    catch(error) { if(!finalRepairs)throw error; exhausted=true;break; }
+    try {
     for await (const chunk of stream) {
       if (now() >= deadline) {
         exhausted = true;
         break;
       }
       tokens += chunk.usage?.total_tokens ?? 0;
+      // Repeated system/history input is billed and audited, but is not generated output.
+      // The shared dollar reservation still accounts for the entire request.
+      generatedTokens += chunk.usage?.completion_tokens ?? chunk.usage?.total_tokens ?? 0;
       const choice = chunk.choices[0];
       finish = choice?.finish_reason ?? finish;
       draft += choice?.delta?.content ?? "";
@@ -257,9 +264,17 @@ export async function runSaadaAgent(options: {
         calls.set(delta.index, call);
       }
     }
+    } catch(error) { if(!finalRepairs)throw error;exhausted=true;break; }
     if (exhausted) break;
     if (!calls.size) {
-      if (finish === "stop") content = draft;
+      if (finish === "stop") {
+        const accepted=options.validateFinal?options.validateFinal(draft):draft;
+        if(accepted===null&&finalRepairs<1&&round<5){
+          const repair=options.repairFinal?.(draft,toolsUsed);
+          if(repair){finalRepairs++;options.messages.push({role:"assistant",content:draft},{role:"system",content:repair});continue;}
+        }
+        content=accepted??"";validatedFinal=!!accepted&&!!options.validateFinal;
+      }
       else exhausted = true; // Never publish truncated or filtered model output.
       break;
     }
@@ -284,7 +299,7 @@ export async function runSaadaAgent(options: {
     for (const call of batch) {
       let result: AgentToolResult;
       try {
-        if (executed >= 10 || now() >= deadline || tokens >= 12_000)
+        if (executed >= 10 || now() >= deadline || generatedTokens >= 12_000)
           throw new Error("Tool budget reached.");
         const validated = validateSaadaTool(
           call.function.name,
@@ -296,8 +311,9 @@ export async function runSaadaAgent(options: {
         ]);
         // Count attempts as well as successful calls; repeated calls cannot extend the loop.
         executed++;
+        const freshEvidence = validated.name === "search_knowledge" || validated.name === "find_guides";
         result =
-          cache.get(key) ??
+          (!freshEvidence ? cache.get(key) : undefined) ??
           (await options.execute(validated.name, validated.args));
         if(validated.name==="report_information_problem"){cache.clear();results.length=0;}
         cache.set(key, result);
@@ -323,12 +339,12 @@ export async function runSaadaAgent(options: {
   }
   // Directory/skill-only responses are deterministic: they cannot authorize invented legal advice.
   const canGenerate =
-    options.hasLegalEvidence() || options.hasPersonalEvidence?.() || options.hasOrganisationEvidence?.() ||
+    validatedFinal || options.hasLegalEvidence() || options.hasPersonalEvidence?.() || options.hasOrganisationEvidence?.() ||
     results.some(
       (result) => result.evidence === "legal" || result.evidence === "personal" || result.evidence === "organisation",
     );
   const question = results.filter(result => result.clarification && result.fallback).slice(-1)[0]?.fallback;
-  if (question) content = question;
+  if (question && !validatedFinal) content = question;
   else if (!canGenerate || !content.trim() || exhausted)
     content =
       [

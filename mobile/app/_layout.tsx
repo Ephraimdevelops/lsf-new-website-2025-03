@@ -1,3 +1,5 @@
+import {useEffect, useLayoutEffect} from "react";
+import {resetPrivateFileCache} from "../src/privateFiles/cache";
 import { useNotificationNavigation } from "../src/useNotificationNavigation";
 import { BrandLoading } from '../src/components/BrandLoading';
 import { LanguagePreferenceSync } from "../src/components/LanguagePreferenceSync";
@@ -43,10 +45,12 @@ function isValidSecureStoreKey(key: string) {
   return /^[A-Za-z0-9._-]+$/.test(key);
 }
 
+function PrivateFileCacheStartup(){const {userId,isLoaded}=useAuth();useLayoutEffect(()=>{if(isLoaded)void resetPrivateFileCache().catch(()=>undefined);},[isLoaded,userId]);return null;}
+
 function Navigation() {
   const { locale } = useLanguage();
   return (
-    <AccountSyncProvider><IntakeDraftProvider initialLocale={locale}><AccountPushRegistration /><LanguagePreferenceSync />
+    <AccountSyncProvider><IntakeDraftProvider initialLocale={locale}><AccountPushRegistration /><LanguagePreferenceSync /><PrivateFileCacheStartup />
       <Stack screenLayout={accountScreenLayout} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" />
@@ -58,6 +62,7 @@ function Navigation() {
         <Stack.Screen name="explore" />
         <Stack.Screen name="intake" />
         <Stack.Screen name="case/[id]" />
+        <Stack.Screen name="paralegal-chat/[id]" />
         <Stack.Screen name="case-outcome/[id]" />
         <Stack.Screen name="case-review/[id]" />
         <Stack.Screen name="case-follow-up/[id]" />

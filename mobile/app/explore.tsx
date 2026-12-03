@@ -26,7 +26,7 @@ const groups: { sw: string; en: string; stepsSw: string; stepsEn: string; destin
       { route: "/saved-services", icon: "bookmark-outline", sw: "Huduma nilizohifadhi", en: "Saved Help", detailSw: "Orodha na mipango yako hulindwa", detailEn: "Your saved list and plans are private", private: true },
       { route: "/service-visit", icon: "calendar-outline", sw: "Safari ya huduma", en: "Service visit", detailSw: "Panga na fuatilia ziara", detailEn: "Plan and follow up a visit", private: true },
       { route: "/paralegals", icon: "people-outline", sw: "Msaidizi wa kisheria", en: "Paralegals", detailSw: "Tafuta msaada wa jamii", detailEn: "Find community legal help" },
-      { route: "/intake", icon: "document-text-outline", sw: "Omba Msaada", en: "Request Help", detailSw: "Eleza tatizo lako", detailEn: "Eight steps through request review" },
+      { route: "/intake", icon: "document-text-outline", sw: "Omba Msaada", en: "Request Help", detailSw: "Eleza tatizo lako", detailEn: "Explain, confirm and review" },
       { route: "/(tabs)/cases", icon: "folder-outline", sw: "Maombi na kesi", en: "Requests and cases", detailSw: "Historia binafsi inahitaji akaunti", detailEn: "Personal history requires an account", private: true },
       { route: "/(tabs)/help", icon: "chatbubbles-outline", sw: "Ujumbe", en: "Messages", detailSw: "Mazungumzo ya kesi hulindwa", detailEn: "Case conversations are protected", private: true },
       { route: "/documents", icon: "folder-open-outline", sw: "Nyaraka", en: "Documents", detailSw: "Faili zako hulindwa", detailEn: "Your files are protected", private: true },

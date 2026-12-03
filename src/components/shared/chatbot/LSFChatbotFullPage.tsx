@@ -1,16 +1,10 @@
-import React from 'react';
+import {useLanguage} from '@/providers/LanguageProvider';
 import LSFPersonalAssistant from './LSFChatbot';
 
-const LSFChatbotFullPage = () => {
-  // Render the chatbot always open, without the popup button
-  return (
-    <div className="w-full max-w-2xl mx-auto p-4">
-      <h1 className="text-3xl font-bold text-center mb-6">LSF AI Legal Assistant</h1>
-      <div className="bg-white rounded-xl shadow-lg p-4 min-h-[600px] flex flex-col">
-        <LSFPersonalAssistant forceOpen fullPage />
-      </div>
-    </div>
-  );
-};
-
-export default LSFChatbotFullPage;
+export default function LSFChatbotFullPage(){
+ const {locale}=useLanguage();
+ return <main className="mx-auto h-[100dvh] w-full max-w-2xl p-3 sm:p-4">
+  <h1 className="sr-only">Haki Yangu AI</h1>
+  <LSFPersonalAssistant forceOpen fullPage language={locale==='sw'?'swahili':'english'}/>
+ </main>;
+}

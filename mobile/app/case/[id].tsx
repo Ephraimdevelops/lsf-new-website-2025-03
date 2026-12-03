@@ -1,8 +1,22 @@
+import { reportedAgeBands, reportedGenders } from "../../../shared/caseReportingLabels";
+import { CaseDeliveryCard } from "../../src/components/CaseDeliveryCard";
+import { displayLabel as caseReportLabel } from "../../../shared/plainLanguage";
+import type { ScrollViewInstance } from "react-native";
+import { caseStatusCopy, supportTitle } from "../../../shared/beneficiarySupport";
+import {CaseSupport} from "../../src/work/CaseSupport";
+import {nextStepConflict} from "../../../shared/caseNextStep";
+import type {FunctionArgs} from "convex/server";
+import {CaseDocumentRequests} from "../../src/work/CaseDocumentRequests";
+import {CaseNextStep} from "../../src/work/CaseNextStep";
+import { ProviderTeamHandover } from "../../src/provider/ProviderTeamHandover";
+import {PrivateFileOpen} from "../../src/privateFiles/PrivateFileOpen";
+import {PrivateVoiceNote} from "../../src/privateFiles/PrivateVoiceNote";
 import { useAuth } from "../../src/auth";
 import { replayPendingActions } from "../../src/replayPendingActions";
 import { BrandLoading } from '../../src/components/BrandLoading';
-import { plainError } from "../../../shared/plainLanguage";
-import { CasePresence } from "../../src/components/CasePresence";
+import { displayLabel, plainError } from "../../../shared/plainLanguage";
+import { useConversationRead } from "../../src/components/useConversationRead";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { workCaseStatusTitle } from "../../../shared/workCaseJourney";
 import { useWorkMode } from "../../src/work/WorkMode";
 import { WorkDateTime, workTimestamp } from "../../src/work/WorkDateTime";
@@ -15,7 +29,7 @@ import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, 
 import { useMutation, useQuery } from "convex/react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { api } from "../../src/backend/api";
 import { caseStatusLabels } from "../../src/caseLabels";
@@ -44,6 +58,13 @@ const documentCategories: Array<{ value: DocumentCategory; sw: string; en: strin
 ];
 
 const eventLabels: Record<string, { sw: string; en: string }> = {
+  document_request_updated: { sw: "Ombi la hati limesasishwa", en: "Document request updated" },
+  next_step_updated:{sw:"Hatua inayofuata imebadilishwa",en:"Next step updated"},
+  matching_started:{sw:"Tunatafuta msaada unaofaa kwa ombi lako",en:"Finding suitable assistance for your request"},
+  assignment_offered:{sw:"Ombi limetumwa kwa msaidizi; tunasubiri akubali",en:"Request offered to a helper; waiting for acceptance"},
+  assignment_declined:{sw:"Msaidizi hajapokea ombi; unaweza kuchagua mwingine",en:"The helper declined; you can choose an alternative"},
+  assignment_expired:{sw:"Muda wa kujibu umeisha; unaweza kuchagua mwingine",en:"The response window expired; you can choose an alternative"},
+  assignment_revoked:{sw:"Umeondoa ruhusa ya kushiriki na msaidizi huyu",en:"You withdrew sharing permission for this helper"},
   case_created: { sw: "Ombi limepitiwa na kesi imefunguliwa", en: "Your request was reviewed and a case was opened" },
   assignment_accepted: { sw: "Msaidizi wa kisheria amepatikana", en: "A legal support worker was assigned" },
   case_status_changed: { sw: "Hatua ya kesi imebadilika", en: "The case status changed" },
@@ -105,7 +126,7 @@ const appointmentModes: Array<{ value: AppointmentMode; icon: keyof typeof Ionic
 
 const reviewReasons: Array<{ value: ReviewReason; sw: string; en: string }> = [
   { value: "reassignment", sw: "Nahitaji msaidizi mwingine", en: "I need a different helper" },
-  { value: "service_concern", sw: "Nina wasiwasi kuhusu huduma", en: "I have a service concern" },
+  { value: "service_concern", sw: "Wasiwasi kuhusu huduma au matokeo", en: "Concern about support or outcome" },
   { value: "safety_concern", sw: "Nina wasiwasi wa usalama", en: "I have a safety concern" },
   { value: "other", sw: "Sababu nyingine", en: "Another reason" },
 ];
@@ -169,6 +190,10 @@ function ScopedCaseDetailScreen() {
   const [showWorkHistory, setShowWorkHistory] = useState(false);
   const [workToolsOpen, setWorkToolsOpen] = useState(false);
   const details = useQuery(api.caseManagement.getCase, { caseId });
+  const caseSnapshot = useQuery(api.caseReporting.snapshot,
+    workAccess?.roles.some(role => role === "admin" || role === "supervisor")
+      && details && details.case.beneficiaryId !== workAccess.user._id ? { caseId } : "skip");
+  const [showCaseSnapshot, setShowCaseSnapshot] = useState(false);
   const messages = useQuery(api.caseManagement.listMessages, { caseId });
   const documents = useQuery(api.caseManagement.listDocuments, { caseId });
   const referrals = useQuery(api.referrals.listForCase, { caseId });
@@ -191,6 +216,9 @@ function ScopedCaseDetailScreen() {
   const [outcomeCode, setOutcomeCode] = useState("advice_given");
   const [outcomeSummary, setOutcomeSummary] = useState("");
   const [reviewingOutcome, setReviewingOutcome] = useState(false);
+  const outcomeAttempt=useRef<FunctionArgs<typeof api.caseManagement.recordOutcome>|null>(null);
+  const outcomeLock=useRef(false);
+  useEffect(()=>()=>{outcomeAttempt.current=null;},[caseId]);
   const [taskDue, setTaskDue] = useState("");
   const [documentReviewNotes, setDocumentReviewNotes] = useState<Record<string, string>>({});
   const [outcomeResolution, setOutcomeResolution] = useState<"resolved" | "closed_unresolved">("resolved");
@@ -238,8 +266,23 @@ function ScopedCaseDetailScreen() {
   useEffect(() => { pendingReplayActive.current = true; return () => { pendingReplayActive.current = false; }; }, []);
   const [error, setError] = useState("");
   const [tab, setTab] = useState<CaseTab>(section && caseTabs.includes(section) ? section : "timeline");
+  const [showCaseHistory,setShowCaseHistory]=useState(false),[caseSummaryExpanded,setCaseSummaryExpanded]=useState(false);
+  const caseScroll=useRef<ScrollViewInstance>(null);
+  const chatScroll=useRef<ScrollViewInstance>(null);
+  const chatAtEnd=useRef(true);
+  useConversationRead("case", caseId, tab === "messages" && messages !== undefined, messages?.at(-1)?._id);
+  useEffect(()=>{
+    if(tab==='messages'){chatAtEnd.current=true;return;}
+    if (!caseScroll.current) return;
+    const frame=requestAnimationFrame(()=>caseScroll.current?.scrollTo({y:0,animated:false}));
+    return()=>cancelAnimationFrame(frame);
+  },[tab]);
+
   useEffect(() => {
-    if (section && caseTabs.includes(section)) setTab(section);
+    if (section && caseTabs.includes(section)) {
+      setTab(section);
+      if (section === "messages") setWorkToolsOpen(false);
+    }
   }, [section]);
   const { setMode } = useWorkMode();
   useEffect(() => { setOutcomeSummary(""); setReviewingOutcome(false); setError(""); setMessage(""); documentAttempt.current = null; setDocumentRetryName(""); messageAttempt.current = null; }, [caseId]);
@@ -278,6 +321,7 @@ function ScopedCaseDetailScreen() {
 
   const isWorkCase = Boolean(details.case.beneficiaryId !== workAccess?.user._id && details.closureReadiness && workAccess?.roles.some(role => ["paralegal", "provider_staff", "admin", "staff", "supervisor"].includes(role)));
   const caseStatus = details.case.status as keyof typeof caseStatusLabels.en;
+  const chatState = details.chatState ?? (details.case.status === "closed" ? "closed" : "open");
   const isResolved = details.case.status === "resolved" || details.case.status === "closed";
   const isClosureState = isResolved || details.case.status === "closed_unresolved";
   const closure = closureCopy(caseStatus, Boolean(details.feedback), locale);
@@ -307,13 +351,16 @@ function ScopedCaseDetailScreen() {
   }
 
   async function recordOutcome() {
-    if (!details) return;
+    if (!details || outcomeLock.current) return;
     if (outcomeSummary.trim().length < 20) { setError(locale === "sw" ? "Andika muhtasari wa matokeo kwa ufupi." : "Write an outcome summary of at least 20 characters."); return; }
-    if (!reviewingOutcome) { setReviewingOutcome(true); return; }
-    setRecordingOutcome(true); setError("");
-    try { await recordOutcomeMutation({ caseId, outcomeCode, summary: outcomeSummary.trim(), resolution: details.case.status === "resolved" ? "resolved" : details.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved" }); setOutcomeSummary(""); setReviewingOutcome(false); }
-    catch (caught) { setError(plainError(caught, locale, (locale === "sw" ? "Matokeo hayajahifadhiwa." : "Outcome could not be saved."))); }
-    finally { setRecordingOutcome(false); }
+    if (!reviewingOutcome || !outcomeAttempt.current || outcomeAttempt.current.caseId!==caseId) {
+      outcomeAttempt.current={caseId,...(details.outcomeVersionCheck?{expectedVersion:details.case.version}:{}),outcomeCode,summary:outcomeSummary.trim(),resolution:details.case.status==='resolved'?'resolved':details.case.status==='assistance_underway'?outcomeResolution:'closed_unresolved'};
+      setReviewingOutcome(true); return;
+    }
+    const attempt=outcomeAttempt.current;outcomeLock.current=true;setRecordingOutcome(true);setError("");
+    try { await recordOutcomeMutation(attempt);if(outcomeAttempt.current===attempt){setRecordingOutcome(false);setOutcomeSummary("");setReviewingOutcome(false);outcomeAttempt.current=null;} }
+    catch (caught) { if(outcomeAttempt.current===attempt){setRecordingOutcome(false);if(nextStepConflict(caught)){outcomeAttempt.current=null;setReviewingOutcome(false);}setError(plainError(caught,locale,locale==='sw'?'Matokeo hayajahifadhiwa. Hakiki kesi ujaribu tena.':'Could not save the outcome. Review the case and try again.'));} }
+    finally { outcomeLock.current=false; }
   }
 
   async function createTask() {
@@ -403,7 +450,7 @@ function ScopedCaseDetailScreen() {
 
   async function send() {
     const body = message.trim();
-    if (!body) return;
+    if (!body || chatState !== "open" || sending) return;
     if (!messageAttempt.current || messageAttempt.current.caseId !== caseId || messageAttempt.current.body !== body) messageAttempt.current = { caseId, body, id: `mobile-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
     const clientMessageId = messageAttempt.current.id;
     setSending(true);
@@ -614,18 +661,97 @@ function ScopedCaseDetailScreen() {
     }
   }
 
+  const sw = locale === "sw";
+  const chatName = details.contactName ?? (isWorkCase ? (sw ? "Mnufaika" : "Beneficiary") : (sw ? "Timu ya LSF" : "LSF support"));
+  if (tab === "messages") return (
+    <SafeAreaView style={styles.chatScreen}>
+      <KeyboardAvoidingView style={styles.chatScreen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <View style={styles.chatHeader}>
+          <CivicPageHeader compact back title={chatName} subtitle={sw ? "Mazungumzo ya kesi" : "Case chat"}
+            actionIcon="folder-open-outline" showActionLabel actionLabel={sw ? "Kesi" : "Case details"}
+            onAction={() => { setTab("timeline"); setWorkToolsOpen(false); }} />
+        </View>
+        <ScrollView ref={chatScroll} style={styles.chatScreen} contentContainerStyle={styles.chatHistory}
+          keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
+          onContentSizeChange={() => { if (chatAtEnd.current) chatScroll.current?.scrollToEnd({animated:false}); }}
+          onScroll={({nativeEvent}) => {
+            chatAtEnd.current = nativeEvent.contentSize.height - nativeEvent.contentOffset.y - nativeEvent.layoutMeasurement.height < 72;
+          }} scrollEventThrottle={32}>
+          {messages === undefined ? <BrandLoading compact task="messages" /> : messages.length ? messages.map((item) => {
+            const mine = item.senderId === workAccess?.user._id;
+            return <View key={item._id} style={[styles.messageBubble, mine && styles.myMessageBubble]}>
+              {!mine && item.senderName && item.senderName !== details.contactName ? <Text style={styles.senderName}>{item.senderName}</Text> : null}
+              {item.type === "voice" && item.download?<PrivateVoiceNote download={item.download} durationMs={item.durationMs??0} sw={locale==="sw"}/>:item.type === "voice" && item.audioUrl ? <VoiceNote url={item.audioUrl} durationMs={item.durationMs ?? 0} sw={locale === "sw"} /> : <Text style={styles.messageText}>{item.body}</Text>}
+              <Text style={styles.messageTime}>{new Date(item.createdAt).toLocaleTimeString(locale === "sw" ? "sw-TZ" : "en-TZ", { timeZone: "Africa/Dar_es_Salaam", hour: "2-digit", minute: "2-digit" })}</Text>
+            </View>;
+          }) : <Text style={styles.emptyText}>{locale === "sw" ? "Hakuna ujumbe bado." : "No messages yet."}</Text>}
+        </ScrollView>
+        <View style={styles.chatFooter}>
+          {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+          {casePendingActions.length > 0 && <Button variant="quiet"
+            label={sw ? "Tuma ujumbe unaosubiri" : "Retry pending updates"} disabled={syncingPending} onPress={() => void syncPendingActions()} />}
+          {chatState === "waiting" && !isWorkCase && <Button variant="quiet"
+            label={sw ? "Angalia ombi" : "View request"}
+            onPress={() => router.push({ pathname: "/request/[id]", params: { id: details.case.sourceRequestId } })} />}
+          {chatState === "open" && voiceDraft && !voiceState.isRecording && <View style={styles.documentCard}><View style={styles.documentCopy}><Text style={styles.documentName}>{locale === "sw" ? "Sikiliza kabla ya kutuma" : "Listen before sending"}</Text><VoiceNote url={voiceDraft.uri} durationMs={voiceDraft.durationMs} sw={locale === "sw"} /><Button label={locale === "sw" ? "Tuma sauti" : "Send voice note"} loading={sendingVoice} disabled={sendingVoice} onPress={() => void sendRecordedVoice()} /><Button variant="quiet" label={locale === "sw" ? "Ondoa" : "Discard"} disabled={sendingVoice} onPress={() => setVoiceDraft(null)} /></View></View>}
+          {chatState !== "open" && voiceState.isRecording && <Button
+            variant="quiet" label={locale === "sw" ? "Simamisha kurekodi" : "Stop recording"}
+            disabled={recordingBusy} onPress={() => void toggleVoiceRecording()}
+          />}
+          {chatState === "open" ? <View style={styles.composer}>
+            <Pressable accessibilityRole="button" accessibilityLabel={voiceState.isRecording ? (locale === "sw" ? "Simamisha na sikiliza sauti" : "Stop and preview voice note") : (locale === "sw" ? "Rekodi ujumbe wa sauti" : "Record voice note")} disabled={sendingVoice || recordingBusy} onPress={() => void toggleVoiceRecording()} style={[styles.voiceButton, voiceState.isRecording && styles.voiceRecording]}><Ionicons name={voiceState.isRecording ? "stop" : "mic-outline"} size={21} color={voiceState.isRecording ? colors.surface : colors.burgundy} /></Pressable>
+            <TextInput accessibilityLabel={locale === "sw" ? "Ujumbe kwa timu ya kesi" : "Message to your case team"} value={message} onChangeText={setMessage} multiline maxLength={4000} placeholder={locale === "sw" ? "Andika ujumbe..." : "Write a message..."} placeholderTextColor={colors.inkMuted} style={styles.messageInput} />
+            <Pressable accessibilityRole="button" accessibilityLabel={locale === "sw" ? "Tuma ujumbe" : "Send message"} disabled={sending || !message.trim()} onPress={() => void send()} style={[styles.send, (sending || !message.trim()) && styles.disabledSend]}>
+              <Ionicons name="arrow-up" size={21} color={colors.surface} />
+            </Pressable>
+          </View> : <Text accessibilityLiveRegion="polite" style={styles.emptyText}>{chatState === "waiting"
+            ? (locale === "sw" ? "Mazungumzo yatafunguka baada ya msaidizi kuthibitishwa." : "Chat opens when a helper is confirmed.")
+            : (locale === "sw" ? "Kesi hii imefungwa. Unaweza kusoma ujumbe wa awali." : "This case is closed. You can read earlier messages.")}</Text>}
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+
   return (
-    <Screen footer={isWorkCase ? <ParalegalNavigation current="cases" /> : undefined}>
-      <CivicPageHeader compact back title={isWorkCase ? (locale === "sw" ? "Kazi ya kesi" : "Case work") : (locale === "sw" ? "Kesi yangu" : "My case")} actionIcon="notifications-outline" actionLabel={locale === "sw" ? "Arifa" : "Notifications"} onAction={() => router.push("/notifications")} />
+    <Screen scrollRef={caseScroll} footer={isWorkCase ? <ParalegalNavigation current="cases" /> : undefined}>
+      <CivicPageHeader compact back
+        title={isWorkCase ? (sw ? "Kazi ya kesi" : "Case work") : (sw ? "Kesi yangu" : "My case")}
+        actionIcon="chatbubble-outline" actionLabel={sw ? "Fungua ujumbe" : "Open chat"}
+        onAction={() => { setTab("messages"); setWorkToolsOpen(false); }}
+      />
 
       <View style={styles.summaryCard}>
         <View style={styles.caseIntro}><View style={styles.bannerCopy}>
           {!isWorkCase && <View style={styles.statusLabel}><Ionicons name={caseStatus === "waiting_for_information" ? "alert-circle-outline" : isClosureState ? "folder-outline" : "time-outline"} size={22} color={caseStatus === "waiting_for_information" ? colors.burgundy : colors.teal} /><Text style={styles.statusLabelText}>{locale === "sw" ? "Hali ya kesi" : "Case status"}</Text></View>}
-          <Text accessibilityRole="header" style={styles.status}>{isWorkCase ? workCaseStatusTitle(caseStatus, locale === "sw") : caseStatusLabels[locale][caseStatus]}</Text>
+          <Text accessibilityRole="header" style={styles.status}>{isWorkCase ? workCaseStatusTitle(caseStatus, locale === "sw") : caseStatusCopy(caseStatus,locale)}</Text>
           <Text style={styles.caseId}>{details.case.publicId}</Text>
         </View><CivicIllustration pose="review" size={80} /></View>
-        {(!isWorkCase || tab === "timeline" && !workToolsOpen) && <View style={styles.caseDescription}><Text style={styles.caseDescriptionLabel}>{locale === "sw" ? "Kuhusu kesi" : "About this case"}</Text><Text style={styles.summary}>{details.case.summary}</Text></View>}
+        {(!isWorkCase || tab === "timeline" && !workToolsOpen) && <View style={styles.caseDescription}><Text style={styles.caseDescriptionLabel}>{locale === "sw" ? "Kuhusu kesi" : "About this case"}</Text><Text numberOfLines={caseSummaryExpanded?undefined:2} style={styles.summary}>{details.case.summary}</Text>{!isWorkCase&&details.case.summary.length>100?<Pressable accessibilityRole="button" accessibilityState={{expanded:caseSummaryExpanded}} style={{minHeight:44,justifyContent:"center"}} onPress={()=>setCaseSummaryExpanded(value=>!value)}><Text style={styles.smallActionText}>{caseSummaryExpanded?(locale==="sw"?"Onyesha machache":"Show less"):(locale==="sw"?"Soma maelezo":"Read details")}</Text></Pressable>:null}</View>}
       </View>
+
+      {isWorkCase && tab === "timeline" && !workToolsOpen && <CaseDeliveryCard caseId={caseId} sw={locale === "sw"} />}
+      {isWorkCase && tab === "timeline" && caseSnapshot && <>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: showCaseSnapshot }}
+          style={styles.smallAction} onPress={() => setShowCaseSnapshot(value => !value)}>
+          <Ionicons name={showCaseSnapshot ? "chevron-up" : "person-outline"} size={18} color={colors.teal} />
+          <Text style={styles.smallActionText}>{locale === "sw" ? "Muhtasari wa kesi" : "Case snapshot"}</Text>
+        </Pressable>
+        {showCaseSnapshot && <View style={styles.requestPanel}>
+          {([
+            ["Name", "Jina", caseSnapshot.name],
+            ["Gender", "Jinsia", caseSnapshot.gender && reportedGenders[caseSnapshot.gender][Number(locale === "sw")]],
+            ["Age group", "Kundi la umri", caseSnapshot.ageBand && reportedAgeBands[caseSnapshot.ageBand][Number(locale === "sw")]],
+            ["Case location", "Eneo la kesi", [caseSnapshot.district, caseSnapshot.region].filter(Boolean).join(", ")],
+            ["Help recorded", "Msaada uliorekodiwa", caseSnapshot.outcome && caseReportLabel(caseSnapshot.outcome, locale)],
+            ["Resolution", "Matokeo", caseSnapshot.resolution && caseReportLabel(caseSnapshot.resolution, locale)],
+            ["Latest recorded referral", "Rufaa ya karibuni", caseSnapshot.referral && [caseSnapshot.referral.organisation, caseReportLabel(caseSnapshot.referral.status, locale)].filter(Boolean).join(" · ")],
+          ] as const).map(([en, sw, value]) => <View key={en}>
+            <Text style={styles.caseDescriptionLabel}>{locale === "sw" ? sw : en}</Text>
+            <Text style={styles.summary}>{value || (locale === "sw" ? "Haijarekodiwa" : "Not recorded")}</Text>
+          </View>)}
+        </View>}
+      </>}
+      {isWorkCase && details.assignmentHistory.filter(item => item.assignment.status === "accepted" && item.assignment.assigneeId === workAccess?.user._id && item.assignment.routingConsentId && item.assignment.organizationId).map(item => <ProviderTeamHandover key={item.assignment._id} consentId={item.assignment.routingConsentId!} organizationId={item.assignment.organizationId!} onAppointments={() => { setTab("appointments"); setWorkToolsOpen(true); }} />)}
 
       {isClosureState && (!isWorkCase || tab !== "feedback") ? (
         <Pressable style={styles.closureBanner} onPress={() => setTab("feedback")}>
@@ -680,7 +806,7 @@ function ScopedCaseDetailScreen() {
       {isWorkCase ? <>
         <View style={styles.workTabs}>
           <CaseTabButton work label={locale === "sw" ? "Hatua inayofuata" : "Next step"} icon="git-branch-outline" active={(!isWorkCase || !workToolsOpen) && tab === "timeline" && !workToolsOpen} onPress={() => { setTab("timeline"); setWorkToolsOpen(false); }} />
-          <CaseTabButton work label={locale === "sw" ? "Ujumbe" : "Messages"} icon="chatbubble-outline" active={(!isWorkCase || !workToolsOpen) && tab === "messages" && !workToolsOpen} onPress={() => { setTab("messages"); setWorkToolsOpen(false); }} />
+          <CaseTabButton work label={locale === "sw" ? "Ujumbe" : "Messages"} icon="chatbubble-outline" active={false} onPress={() => { setTab("messages"); setWorkToolsOpen(false); }} />
 
           <CaseTabButton work label={locale === "sw" ? "Kamilisha kesi" : "Finish case"} icon="checkmark-done-outline" active={(!isWorkCase || !workToolsOpen) && tab === "feedback" && !workToolsOpen} onPress={() => { setTab("feedback"); setWorkToolsOpen(false); }} />
           <CaseTabButton work label={locale === "sw" ? "Kazi za kesi" : "Case work"} icon="grid-outline" active={workToolsOpen || ["documents", "appointments", "tasks", "referrals"].includes(tab)} onPress={() => setWorkToolsOpen(!workToolsOpen)} />
@@ -691,24 +817,35 @@ function ScopedCaseDetailScreen() {
           ["tasks", "checkbox-outline", locale === "sw" ? "Kazi na ufuatiliaji" : "Tasks and follow-up"],
           ["referrals", "swap-horizontal-outline", locale === "sw" ? "Omba huduma nyingine" : "Ask another service to help"],
         ] as const).map(([value, icon, label]) => <Pressable key={value} accessibilityRole="button" onPress={() => { setTab(value); setWorkToolsOpen(false); }} style={{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: colors.line }}><Ionicons name={icon} size={23} color={colors.burgundy} /><Text style={{ flex: 1, fontFamily: type.medium, fontSize: 16, color: colors.ink }}>{label}</Text><Ionicons name="chevron-forward" size={18} color={colors.inkMuted} /></Pressable>)}</View> : null}
-      </> : (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-        <CaseTabButton label={locale === "sw" ? "Hatua" : "Timeline"} icon="git-branch-outline" active={tab === "timeline"} onPress={() => setTab("timeline")} />
-        <CaseTabButton label={locale === "sw" ? "Ujumbe" : "Messages"} icon="chatbubble-outline" active={tab === "messages"} onPress={() => setTab("messages")} />
-        <CaseTabButton label={locale === "sw" ? "Nyaraka" : "Docs"} icon="document-text-outline" active={tab === "documents"} onPress={() => setTab("documents")} />
-        <CaseTabButton label={locale === "sw" ? "Miadi" : "Appointments"} icon="calendar-outline" active={tab === "appointments"} onPress={() => setTab("appointments")} />
-        <CaseTabButton label={locale === "sw" ? "Rufaa" : "Referrals"} icon="swap-horizontal-outline" active={tab === "referrals"} onPress={() => setTab("referrals")} />
-        {details.closureReadiness ? <CaseTabButton label={locale === "sw" ? "Kazi" : "Tasks"} icon="checkbox-outline" active={tab === "tasks"} onPress={() => setTab("tasks")} /> : null}
-        <CaseTabButton label={locale === "sw" ? "Maoni" : "Feedback"} icon="checkmark-done-outline" active={tab === "feedback"} onPress={() => setTab("feedback")} />
-      </ScrollView>
-      )}
+      </> : tab !== "timeline" ? (
+        <Button variant="quiet" label={sw ? "Maelezo ya kesi" : "Case details"} onPress={() => setTab("timeline")} />
+      ) : null}
 
-
+      {(!isWorkCase || !workToolsOpen) && tab === "timeline" && details.documentRequests?.some(request=>request.current) && <Button variant="secondary" label={locale==='sw'?'Angalia hati zilizoombwa':'View requested documents'} onPress={()=>setTab('documents')}/>}
+      {isWorkCase && !workToolsOpen && tab === "timeline" && workAccess?.roles.some(role=>['paralegal','provider_staff'].includes(role)) && <CaseSupport key={`${caseId}:${workAccess.user._id}`} details={details} sw={locale==='sw'}/>}
+      {(!isWorkCase || !workToolsOpen) && tab === "timeline" && (isWorkCase||!isClosureState) && <CaseNextStep key={caseId} details={details} actorId={isWorkCase?workAccess?.user._id:undefined} sw={locale === "sw"}/>}
       {isWorkCase && !workToolsOpen && tab === "timeline" && <CaseStatusActions key={`next-${caseId}`} details={details} sw={locale === "sw"} onOutcome={() => setTab("feedback")} onArea={area => { setTab(area === "overview" ? "timeline" : area === "outcome" ? "feedback" : area); setWorkToolsOpen(false); }} />}
       {isWorkCase && !workToolsOpen && tab === "feedback" && !details.closureReadiness?.requirements.reviewRequestsResolved && <Button variant="secondary" label={locale === "sw" ? "Omba LSF ijibu ombi la ukaguzi" : "Ask LSF to answer the review request"} onPress={() => router.push(workAccess?.roles.some(role => ["admin", "staff", "supervisor"].includes(role)) ? "/supervision" : "/paralegal-support")} />}
       {isWorkCase && !workToolsOpen && tab === "feedback" && <CaseStatusActions key={`finish-${caseId}`} finishing details={details} sw={locale === "sw"} onOutcome={() => setTab("feedback")} onArea={area => { setTab(area === "overview" ? "timeline" : area === "outcome" ? "feedback" : area); setWorkToolsOpen(false); }} />}
 
-      {(!isWorkCase || !workToolsOpen) && tab === "timeline" ? (
+      {!isWorkCase && tab === "timeline" && <View style={styles.beneficiaryMenu}>
+        {([
+          ["documents", "document-text-outline", sw ? "Nyaraka" : "Documents"],
+          ["appointments", "calendar-outline", sw ? "Miadi" : "Appointments"],
+          ["referrals", "swap-horizontal-outline", sw ? "Rufaa" : "Referrals"],
+          ["feedback", "checkmark-done-outline", sw ? "Matokeo na maoni" : "Outcome and feedback"],
+        ] as const).map(([value, icon, label]) => <Pressable key={value} accessibilityRole="button" style={styles.beneficiaryMenuRow} onPress={() => setTab(value)}>
+          <Ionicons name={icon} size={20} color={colors.teal}/><Text style={styles.beneficiaryMenuLabel}>{label}</Text><Ionicons name="chevron-forward" size={17} color={colors.inkMuted}/>
+        </Pressable>)}
+      </View>}
+      {tab === "timeline" && details.originDirectChatId && <Button variant="quiet"
+        label={sw ? "Ujumbe wa awali na msaidizi" : "Earlier direct messages"}
+        onPress={() => router.push({ pathname: "/paralegal-chat/[id]", params: { id: details.originDirectChatId! } })} />}
+      {tab === "timeline" && !details.originDirectChatId && !isWorkCase && <Button variant="quiet"
+        label={sw ? "Ujumbe wa awali wa ombi" : "Earlier request messages"}
+        onPress={() => router.push({ pathname: "/request/[id]", params: { id: details.case.sourceRequestId, section: "messages" } })} />}
+      {!isWorkCase&&tab==='timeline'?<Pressable accessibilityRole="button" accessibilityState={{expanded:showCaseHistory}} style={styles.beneficiaryMenuRow} onPress={()=>setShowCaseHistory(value=>!value)}><Ionicons name="time-outline" size={19} color={colors.inkMuted}/><Text style={styles.beneficiaryMenuLabel}>{locale==='sw'?'Taarifa na historia':'Updates and history'}</Text><Ionicons name={showCaseHistory?'chevron-up':'chevron-down'} size={17} color={colors.inkMuted}/></Pressable>:null}
+      {(!isWorkCase || !workToolsOpen) && tab === "timeline" && (isWorkCase||showCaseHistory) ? (
         <View style={styles.timeline}>
           {isWorkCase && <Button variant="quiet" label={showWorkHistory ? (locale === "sw" ? "Ficha historia" : "Hide case history") : (locale === "sw" ? "Soma historia ya kesi" : "Read case history")} onPress={() => setShowWorkHistory(!showWorkHistory)} />}
           {(!isWorkCase || showWorkHistory) && details.events.map((event, index) => (
@@ -734,26 +871,7 @@ function ScopedCaseDetailScreen() {
         </View>
       ) : null}
 
-      {(!isWorkCase || !workToolsOpen) && tab === "messages" ? (
-        <View style={styles.messageArea}>
-          <CasePresence caseId={caseId} />
-          {messages?.length ? messages.map((item) => (
-            <View key={item._id} style={styles.messageBubble}>
-              {item.type === "voice" && item.audioUrl ? <VoiceNote url={item.audioUrl} durationMs={item.durationMs ?? 0} sw={locale === "sw"} /> : <Text style={styles.messageText}>{item.body}</Text>}
-              <Text style={styles.messageTime}>{new Date(item.createdAt).toLocaleTimeString(locale === "sw" ? "sw-TZ" : "en-TZ", { hour: "2-digit", minute: "2-digit" })}</Text>
-            </View>
-          )) : <Text style={styles.emptyText}>{locale === "sw" ? "Bado hakuna ujumbe. Mazungumzo haya yanahusiana na kesi hii tu." : "No messages yet. This conversation is limited to this case."}</Text>}
-          {voiceDraft && !voiceState.isRecording && <View style={styles.documentCard}><View style={styles.documentCopy}><Text style={styles.documentName}>{locale === "sw" ? "Sikiliza kabla ya kutuma" : "Listen before sending"}</Text><VoiceNote url={voiceDraft.uri} durationMs={voiceDraft.durationMs} sw={locale === "sw"} /><Button label={locale === "sw" ? "Tuma sauti" : "Send voice note"} loading={sendingVoice} disabled={sendingVoice} onPress={() => void sendRecordedVoice()} /><Button variant="quiet" label={locale === "sw" ? "Ondoa" : "Discard"} disabled={sendingVoice} onPress={() => setVoiceDraft(null)} /></View></View>}
-          <View style={styles.composer}>
-            <Pressable accessibilityRole="button" accessibilityLabel={voiceState.isRecording ? (locale === "sw" ? "Simamisha na sikiliza sauti" : "Stop and preview voice note") : (locale === "sw" ? "Rekodi ujumbe wa sauti" : "Record voice note")} disabled={sendingVoice || recordingBusy} onPress={() => void toggleVoiceRecording()} style={[styles.voiceButton, voiceState.isRecording && styles.voiceRecording]}><Ionicons name={voiceState.isRecording ? "stop" : "mic-outline"} size={21} color={voiceState.isRecording ? colors.surface : colors.burgundy} /></Pressable>
-            <TextInput accessibilityLabel={locale === "sw" ? "Ujumbe kwa timu ya kesi" : "Message to your case team"} value={message} onChangeText={setMessage} multiline placeholder={locale === "sw" ? "Andika ujumbe..." : "Write a message..."} placeholderTextColor={colors.inkMuted} style={styles.messageInput} />
-            <Pressable accessibilityRole="button" accessibilityLabel={locale === "sw" ? "Tuma ujumbe" : "Send message"} disabled={sending || !message.trim()} onPress={() => void send()} style={[styles.send, (sending || !message.trim()) && styles.disabledSend]}>
-              <Ionicons name="arrow-up" size={21} color={colors.surface} />
-            </Pressable>
-          </View>
-        </View>
-      ) : null}
-
+      {(!isWorkCase || !workToolsOpen) && tab === "documents" && <CaseDocumentRequests key={`${caseId}:${workAccess?.user._id??'owner'}`} details={details} documents={documents} worker={isWorkCase} sw={locale==='sw'}/>}
       {(!isWorkCase || !workToolsOpen) && tab === "documents" ? (
         <View style={styles.documents}>
           {details.case.status !== "closed" && <View style={styles.uploadPanel}>
@@ -791,6 +909,7 @@ function ScopedCaseDetailScreen() {
                 <Text style={styles.documentName}>{document.name}</Text>
                 <Text style={styles.documentMeta}>{document.category.replaceAll("_", " ")} · {document.textContent ? (locale === "sw" ? "rasimu ya maandishi" : "text draft") : `${(document.size / 1024 / 1024).toFixed(2)} MB`}</Text>
                 <Text style={[styles.documentStatus, document.status === "rejected" && styles.rejectedText]}>{document.status.replaceAll("_", " ")}</Text>
+                <PrivateFileOpen download={document.download} url={document.url}/>
                 {document.textContent ? <Text style={styles.documentTextPreview} numberOfLines={4}>{document.textContent}</Text> : null}
                 {details.closureReadiness && document.status === "pending_review" ? <View style={styles.documents}><TextInput accessibilityLabel={locale === "sw" ? "Maelezo ya ukaguzi wa hati" : "Document review note"} value={documentReviewNotes[document._id] ?? ""} onChangeText={value => setDocumentReviewNotes(current => ({ ...current, [document._id]: value }))} multiline maxLength={1000} placeholder={locale === "sw" ? "Eleza marekebisho. Inahitajika ukikataa." : "Explain changes needed. Required when rejecting."} style={styles.feedbackInput} /><Button label={locale === "sw" ? "Kubali" : "Accept"} variant="secondary" loading={reviewingDocumentId === document._id} disabled={Boolean(reviewingDocumentId)} onPress={() => void reviewDocument(document._id, "accepted")} /><Button label={locale === "sw" ? "Kataa" : "Reject"} variant="quiet" disabled={Boolean(reviewingDocumentId)} onPress={() => void reviewDocument(document._id, "rejected")} /></View> : null}
               </View>
@@ -982,7 +1101,7 @@ function ScopedCaseDetailScreen() {
           {!isWorkCase && (["closed", "closed_unresolved"].includes(details.case.status)
             ? <Button label={locale === "sw" ? "Pata msaada zaidi" : "Find more help"} variant="quiet" onPress={() => router.push("/support")} />
             : <Button label={locale === "sw" ? "Nahitaji msaada zaidi au mapitio" : "I need more help or a review"} variant="quiet" onPress={() => router.push({ pathname: "/case-review/[id]", params: { id: caseId } })} />)}
-          {details.closureReadiness && !details.outcome && details.case.status !== "closed" ? <View style={styles.feedbackForm}><Text style={styles.sectionKicker}>{locale === "sw" ? "Rekodi matokeo ya kesi" : "Record case outcome"}</Text><View style={styles.categoryRow}>{Object.keys(outcomeLabels).map((code) => <Pressable key={code} onPress={() => { setOutcomeCode(code); setReviewingOutcome(false); }} style={[styles.categoryChip, outcomeCode === code && styles.categoryChipActive]}><Text style={[styles.categoryText, outcomeCode === code && styles.categoryTextActive]}>{outcomeLabels[code][locale]}</Text></Pressable>)}</View><View style={styles.categoryRow}>{(["resolved", "closed_unresolved"] as const).map(value => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: (details.case.status === "resolved" ? "resolved" : details.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved") === value }} disabled={value === "resolved" && !["resolved", "assistance_underway"].includes(details.case.status) || value === "closed_unresolved" && details.case.status === "resolved"} onPress={() => { setOutcomeResolution(value); setReviewingOutcome(false); }} style={[styles.categoryChip, (details.case.status === "resolved" ? "resolved" : details.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved") === value && styles.categoryChipActive]}><Text style={[styles.categoryText, (details.case.status === "resolved" ? "resolved" : details.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved") === value && styles.categoryTextActive]}>{value === "resolved" ? (locale === "sw" ? "Tatizo limepata suluhisho" : "Issue resolved") : (locale === "sw" ? "Tatizo halijapata suluhisho" : "Issue remains unresolved")}</Text></Pressable>)}</View><TextInput value={outcomeSummary} onChangeText={value => { setOutcomeSummary(value); setReviewingOutcome(false); }} multiline maxLength={3000} placeholder={locale === "sw" ? "Eleza msaada uliotolewa na hatua inayofuata..." : "Describe the support provided and next step..."} placeholderTextColor={colors.inkMuted} style={styles.feedbackInput} />{reviewingOutcome && <Text style={styles.emptyText}>{locale === "sw" ? "Kagua muhtasari na hali ya tatizo. Mnufaika ataona matokeo haya. Kazi mpya haziwezi kuongezwa baada ya kuhifadhi." : "Review the summary and whether the issue is resolved. The beneficiary will see this outcome. New work cannot be added after saving."}</Text>}<Button label={recordingOutcome ? (locale === "sw" ? "Inahifadhi..." : "Saving...") : (reviewingOutcome ? (locale === "sw" ? "Thibitisha na hifadhi matokeo" : "Confirm and save outcome") : (locale === "sw" ? "Kagua matokeo" : "Review outcome"))} loading={recordingOutcome} disabled={recordingOutcome} onPress={() => void recordOutcome()} /></View> : null}
+          {details.closureReadiness && !details.outcome && details.case.status !== "closed" ? <View style={styles.feedbackForm}><Text style={styles.sectionKicker}>{locale === "sw" ? "Rekodi matokeo ya kesi" : "Record case outcome"}</Text><View style={styles.categoryRow}>{Object.keys(outcomeLabels).map((code) => <Pressable key={code} disabled={recordingOutcome} onPress={() => { setOutcomeCode(code); setReviewingOutcome(false); }} style={[styles.categoryChip, outcomeCode === code && styles.categoryChipActive]}><Text style={[styles.categoryText, outcomeCode === code && styles.categoryTextActive]}>{outcomeLabels[code][locale]}</Text></Pressable>)}</View><View style={styles.categoryRow}>{(["resolved", "closed_unresolved"] as const).map(value => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: (details.case.status === "resolved" ? "resolved" : details.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved") === value }} disabled={recordingOutcome || value === "resolved" && !["resolved", "assistance_underway"].includes(details.case.status) || value === "closed_unresolved" && details.case.status === "resolved"} onPress={() => { setOutcomeResolution(value); setReviewingOutcome(false); }} style={[styles.categoryChip, (details.case.status === "resolved" ? "resolved" : details.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved") === value && styles.categoryChipActive]}><Text style={[styles.categoryText, (details.case.status === "resolved" ? "resolved" : details.case.status === "assistance_underway" ? outcomeResolution : "closed_unresolved") === value && styles.categoryTextActive]}>{value === "resolved" ? (locale === "sw" ? "Tatizo limepata suluhisho" : "Issue resolved") : (locale === "sw" ? "Tatizo halijapata suluhisho" : "Issue remains unresolved")}</Text></Pressable>)}</View><TextInput value={outcomeSummary} editable={!recordingOutcome} onChangeText={value => { setOutcomeSummary(value); setReviewingOutcome(false); }} multiline maxLength={3000} placeholder={locale === "sw" ? "Eleza msaada uliotolewa na hatua inayofuata..." : "Describe the support provided and next step..."} placeholderTextColor={colors.inkMuted} style={styles.feedbackInput} />{reviewingOutcome && <Text style={styles.emptyText}>{locale === "sw" ? "Kagua muhtasari na hali ya tatizo. Mnufaika ataona matokeo haya. Kazi mpya haziwezi kuongezwa baada ya kuhifadhi." : "Review the summary and whether the issue is resolved. The beneficiary will see this outcome. New work cannot be added after saving."}</Text>}<Button label={recordingOutcome ? (locale === "sw" ? "Inahifadhi..." : "Saving...") : (reviewingOutcome ? (locale === "sw" ? "Thibitisha na hifadhi matokeo" : "Confirm and save outcome") : (locale === "sw" ? "Kagua matokeo" : "Review outcome"))} loading={recordingOutcome} disabled={recordingOutcome} onPress={() => void recordOutcome()} /></View> : null}
           {details.outcome ? (
             <View style={styles.outcomeCard}>
               <Text style={styles.sectionKicker}>{locale === "sw" ? "Matokeo ya kesi" : "Case outcome"}</Text>
@@ -1031,13 +1150,14 @@ function ScopedCaseDetailScreen() {
             </View>
           ) : null}
 
-          {!isWorkCase && !["closed", "closed_unresolved"].includes(details.case.status) && <View style={styles.reviewPanel}>
+          {!isWorkCase && <View style={styles.reviewPanel}>
             <Text style={styles.sectionKicker}>{locale === "sw" ? "Unahitaji mtu wa LSF apitie?" : "Need LSF to review this case?"}</Text>
             <Text style={styles.uploadHelp}>
               {locale === "sw"
-                ? "Omba ukaguzi wa huduma, msaidizi mwingine au ripoti wasiwasi. Maelezo yataenda kwa timu ya LSF, si moja kwa moja kwa msaidizi wako."
-                : "Ask for a service review, request another helper or report a concern. Details go to LSF, not directly to your assigned helper."}
+                ? "Unaweza kuomba LSF ipitie huduma au matokeo yaliyorekodiwa, hata kesi ikiwa imefungwa. Maelezo huenda kwa LSF, si moja kwa moja kwa msaidizi wako. Ombi halifungui kesi moja kwa moja."
+                : "Ask LSF to review the support or recorded outcome, even after closure. Details go to LSF, not directly to your assigned helper. This does not automatically reopen your case."}
             </Text>
+            {details.reviewRequests.filter(request => ["resolved", "declined"].includes(request.status)).map(request => <View key={request._id} style={styles.reviewStatusCard}><View style={styles.reviewStatusCopy}><Text style={styles.reviewStatusTitle}>{locale === "sw" ? "Jibu la LSF" : "LSF response"} · {displayLabel(request.status, locale)}</Text>{request.resolutionNote && <Text style={styles.reviewStatusText}>{request.resolutionNote}</Text>}</View></View>)}
             {openReviewRequest ? (
               <View style={styles.reviewStatusCard}>
                 <Ionicons name="shield-checkmark-outline" size={24} color={colors.burgundy} />
@@ -1045,8 +1165,8 @@ function ScopedCaseDetailScreen() {
                   <Text style={styles.reviewStatusTitle}>{locale === "sw" ? "Ombi lako limepokelewa" : "Your request has been received"}</Text>
                   <Text style={styles.reviewStatusText}>
                     {locale === "sw"
-                      ? `Hali: ${openReviewRequest.status.replaceAll("_", " ")}`
-                      : `Status: ${openReviewRequest.status.replaceAll("_", " ")}`}
+                      ? `Hali: ${displayLabel(openReviewRequest.status, locale)}`
+                      : `Status: ${displayLabel(openReviewRequest.status, locale)}`}
                   </Text>
                 </View>
               </View>
@@ -1113,6 +1233,12 @@ function CaseTabButton({ label, icon, active, onPress, work = false }: { work?: 
 }
 
 const styles = StyleSheet.create({
+
+  beneficiaryTabs:{flexDirection:'row',gap:4,marginBottom:16},beneficiaryMenu:{marginBottom:16},
+  beneficiaryMenuRow:{minHeight:54,flexDirection:'row',alignItems:'center',gap:10,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:colors.line},
+  beneficiaryMenuLabel:{flex:1,fontFamily:type.medium,fontSize:14,lineHeight:21,color:colors.ink},
+  beneficiarySectionTitle:{fontFamily:type.semibold,fontSize:18,lineHeight:26,color:colors.ink,marginVertical:12},
+
   loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingTop: spacing.md },
   headerTitle: { fontFamily: type.bold, fontWeight: "700", color: colors.charcoal, fontSize: 17 },
@@ -1154,7 +1280,11 @@ const styles = StyleSheet.create({
   eventBody: { flex: 1, paddingLeft: 12, paddingBottom: 18 },
   eventTitle: { ...typography.body, fontFamily: type.medium },
   eventDate: { ...typography.metadata, marginTop: 4 },
-  messageArea: { marginTop: spacing.xl, gap: spacing.md },
+  chatScreen: { flex: 1, backgroundColor: colors.background },
+  chatHeader: { paddingHorizontal: spacing.xl, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  chatHistory: { flexGrow: 1, justifyContent: "flex-end", padding: spacing.xl, gap: 10 },
+  chatFooter: { paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+
   messageBubble: { alignSelf: "flex-start", maxWidth: "92%", backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.line },
   messageText: { fontFamily: type.regular, color: colors.charcoal, fontSize: 14, lineHeight: 20 },
   messageTime: { fontFamily: type.regular, color: colors.inkMuted, fontSize: 13, marginTop: spacing.xs, textAlign: "right" },
@@ -1178,7 +1308,9 @@ const styles = StyleSheet.create({
   documentStatus: { fontFamily: type.medium, fontWeight: "500", color: colors.success, fontSize: 13, textTransform: "capitalize" },
   documentTextPreview: { marginTop: spacing.xs, borderRadius: radius.sm, backgroundColor: "#FBF7F8", padding: spacing.sm, fontFamily: type.regular, color: colors.charcoal, fontSize: 13, lineHeight: 18 },
   rejectedText: { color: colors.danger },
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, marginTop: spacing.lg },
+  myMessageBubble: { alignSelf: "flex-end", backgroundColor: "#F5EAF0" },
+  senderName: { fontFamily: type.semibold, fontSize: 12, color: colors.inkMuted },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm },
   voiceButton: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: colors.burgundy, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
   voiceRecording: { backgroundColor: colors.burgundy },
   voiceNote: { minHeight: 48, borderRadius: radius.pill, backgroundColor: colors.burgundy, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },

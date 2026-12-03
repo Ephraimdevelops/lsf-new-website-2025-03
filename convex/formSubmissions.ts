@@ -1,3 +1,4 @@
+import { applicationFileProjection } from "./lib/privateFileDelivery";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { mutation, query } from "./_generated/server";
@@ -430,11 +431,7 @@ export const listParalegalApplications = query({
             results = results.filter((app) => app.region === args.region);
         }
 
-        return await Promise.all(results.map(async (application) => ({ ...application,
-            resumeDocumentUrl: application.resumeStorageId ? await ctx.storage.getUrl(application.resumeStorageId) : application.resumeUrl,
-            identityDocumentUrl: application.idDocumentStorageId ? await ctx.storage.getUrl(application.idDocumentStorageId) : application.idDocumentUrl,
-            certificateDocumentUrl: application.certificateStorageId ? await ctx.storage.getUrl(application.certificateStorageId) : undefined,
-        })));
+        return await Promise.all(results.map(application => applicationFileProjection(ctx, application)));
     },
 });
 
@@ -487,12 +484,7 @@ export const paralegalApplicationForReview = query({
         await requireAnyRole(ctx, ["admin", "staff"]);
         const application = await ctx.db.get(args.id);
         if (!application) return null;
-        return {
-            ...application,
-            resumeDocumentUrl: application.resumeStorageId ? await ctx.storage.getUrl(application.resumeStorageId) : application.resumeUrl,
-            identityDocumentUrl: application.idDocumentStorageId ? await ctx.storage.getUrl(application.idDocumentStorageId) : application.idDocumentUrl,
-            certificateDocumentUrl: application.certificateStorageId ? await ctx.storage.getUrl(application.certificateStorageId) : undefined,
-        };
+        return applicationFileProjection(ctx, application);
     },
 });
 

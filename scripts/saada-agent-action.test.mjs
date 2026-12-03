@@ -42,8 +42,8 @@ const tools = (...names) => ({
     },
   ],
 });
-const answer = (content) => ({
-  choices: [{ delta: { content }, finish_reason: "stop" }],
+const answer = (reply, kind="information", sourceIds=[]) => ({
+  choices: [{ delta: { content:JSON.stringify({reply,kind,sourceIds,escalate:false}) }, finish_reason: "stop" }],
   usage: { total_tokens: 12 },
 });
 function fixture(overrides = {}) {
@@ -52,6 +52,8 @@ function fixture(overrides = {}) {
   const data = {
     "sara:getAllChats": [],
     "sara:getApprovedChunkIds": [],
+    "sara:searchApprovedPassages": [],
+    "sara:getChunks": [],
     "sara_chat:getRecentHistoryInternal": [],
     ...overrides,
   };
@@ -158,6 +160,8 @@ test("real action chains personal tools, minimizes returned fields and saves all
     {},
   );
   assert.doesNotMatch(JSON.stringify(saved), /SECRET/);
+  assert.equal(f.reads.some(row=>/searchPublicLegalGuides|searchApprovedPassages|getApprovedChunkIds/.test(row.name)),false);
+  assert.equal(f.writes.some(row=>row.name==='aiUsage:reserve'&&row.args.feature==='knowledge_search'),false);
 });
 
 test("requested district has no silent alternative; forged model cards are not persisted", async () => {
@@ -255,8 +259,8 @@ test('district-only Kinondoni lookup returns publisher contact when no eligible 
 });
 
 test('approved current guide is searched before generation even when PDF RAG is empty', async () => {
- globalThis.__saadaActionRounds = [[answer('Use the reviewed guide and its source.')]];
- const f=fixture({'publications:searchPublicLegalGuides':[{titleEn:'Reviewed guide',titleSw:'Mwongozo',summaryEn:'Reviewed content',summarySw:'Taarifa',stepsEn:['Read'],stepsSw:['Soma'],jurisdiction:'tanzania_mainland',sourceTitle:'Approved publisher',sourceUrl:'https://example.test/reviewed'}]});
+ globalThis.__saadaActionRounds = [[answer('Use the reviewed guide and its source.','legal',['guide:reviewed-guide'])]];
+ const f=fixture({'publications:searchPublicLegalGuides':[{_id:'reviewed-guide',titleEn:'Reviewed guide',titleSw:'Mwongozo',summaryEn:'Reviewed content',summarySw:'Taarifa',stepsEn:['Read'],stepsSw:['Soma'],jurisdiction:'tanzania_mainland',sourceTitle:'Approved publisher',sourceUrl:'https://example.test/reviewed'}]});
  const content=await actions.ask._handler(f.ctx,{message:'Help with rent',locale:'en'});
  assert.match(content,/Use the reviewed guide/);assert.match(content,/https:\/\/example.test\/reviewed/);
  assert.equal(f.writes.some(row=>row.name==='sara:recordRiskEvent'&&row.args.eventType==='low_confidence'),false);
@@ -346,3 +350,68 @@ test('recalling an older fact is bound to the authenticated user and selected ch
  const recall=f.reads.find(x=>x.name==='sara_chat:recallHistoryInternal');assert.equal(recall.args.userId,'alice');assert.equal(recall.args.conversationId,'owned-chat');assert.match(content,/Asha\.\n\nYou were in Kinondoni/);assert.doesNotMatch(content,/cannot verify a legal/);
 });
 test('an explicit organisation phone request returns its checked reference without substituting the verified office directory',async()=>{globalThis.__saadaActionRounds=[];const f=fixture({'directoryResearch:searchPublicReferences':[{id:'research:wildaf-fixture',scope:'published_contact',titleEn:'WiLDAF legal aid clinic — published contact',titleSw:'WiLDAF — mawasiliano ya umma',bodyEn:'Published contact only; confirm current availability.',bodySw:'Haya ni mawasiliano yaliyochapishwa tu; thibitisha upatikanaji.',phone:'0800780070',sourceUrls:['https://example.org/wildaf'],region:'Dar es Salaam'}]});const content=await actions.ask._handler(f.ctx,{message:'Naomba namba ya WiLDAF Dar es Salaam.',locale:'sw'});assert.match(content,/0800780070/);assert.doesNotMatch(content,/LHRC/);assert.equal(f.reads.some(x=>x.name==='justiceServices:listPublicServices'),false);assert.equal(f.writes.some(x=>x.name==='aiUsage:reserve'),false);const saved=f.writes.find(x=>x.name==='sara_chat:updateMessage'&&x.args.isDone);assert.equal(saved.args.references[0].id,'research:wildaf-fixture');});
+
+test('the app returns the publication transaction’s replacement when evidence changed during generation',async()=>{
+ globalThis.__saadaActionRounds=[[answer('OLD GENERATED ANSWER')]];
+ const f=fixture({'publications:searchPublicLegalGuides':[{_id:'test-guide',titleEn:'TEST ONLY rent',titleSw:'TEST ONLY',summaryEn:'TEST ONLY',summarySw:'TEST ONLY',stepsEn:[],stepsSw:[],jurisdiction:'tanzania_mainland',sourceTitle:'TEST ONLY',sourceUrl:'https://example.invalid/guide'}]});
+ const mutation=f.ctx.runMutation;
+ f.ctx.runMutation=async(ref,args)=>{const result=await mutation(ref,args);return getFunctionName(ref)==='sara_chat:updateMessage'&&args.isDone?{content:'TEST ONLY final source recheck',evidenceRejected:true}:result;};
+ const content=await actions.ask._handler(f.ctx,{message:'Help with rent',locale:'en'});
+ assert.equal(content,'TEST ONLY final source recheck');assert.doesNotMatch(content,/OLD GENERATED ANSWER/);
+ const activity=f.writes.find(row=>row.name==='sara:recordActivityEvent'&&row.args.type==='completed');assert.equal(activity.args.metadata.approvedSourceCount,0);assert.deepEqual(activity.args.metadata.sourceIds,[]);
+});
+
+test('institutional and named-contact fast paths return the guarded publication rather than stale generated contact details',async()=>{
+ for(const scenario of [{message:'LSF inafanya nini?',data:{}},{message:'Naomba namba ya WiLDAF Dar es Salaam.',data:{'directoryResearch:searchPublicReferences':[{id:'research:fixture',scope:'published_contact',titleEn:'WiLDAF office',titleSw:'WiLDAF',bodyEn:'TEST ONLY',bodySw:'TEST ONLY',phone:'+255717000001',sourceUrls:['https://example.invalid'],region:'Dar es Salaam'}]}}]){
+  globalThis.__saadaActionRounds=[];const f=fixture(scenario.data),mutation=f.ctx.runMutation;
+  f.ctx.runMutation=async(ref,args)=>{const result=await mutation(ref,args);return getFunctionName(ref)==='sara_chat:updateMessage'&&args.isDone?{content:'TEST ONLY publication replacement',evidenceRejected:true}:result;};
+  assert.equal(await actions.ask._handler(f.ctx,{message:scenario.message,locale:'sw'}),'TEST ONLY publication replacement');assert.equal(f.writes.some(row=>row.name==='aiUsage:reserve'),false);
+ }
+});
+
+test('the app explains a returned public paralegal naturally instead of replacing it with a directory template',async()=>{
+ const lookup={choices:[{delta:{tool_calls:[{index:0,id:'local',function:{name:'find_paralegals',arguments:'{"district":"Kinondoni"}'}}]},finish_reason:'tool_calls'}]};
+ globalThis.__saadaActionRounds=[[lookup],[answer('Asha is listed in Kinondoni. Call 0712345678 to confirm whether she can help; no request has been sent.','directory',['paralegal:public-person'])]];
+ const f=fixture({'paralegals:listApprovedParalegals':[{_id:'public-person',fullName:'Asha TEST ONLY',phone:'0712345678',region:'Dar es Salaam',district:'Kinondoni',isVerified:true}]});
+ const result=await actions.ask._handler(f.ctx,{message:'Niko Kinondoni. Naomba msaidizi wa kisheria.',locale:'en'});
+ assert.match(result,/Call 0712345678/);assert.match(result,/PARALEGAL_CARD/);assert.doesNotMatch(result,/Open Find Help|cannot verify/);
+});
+test('an unconfirmed-intake office remains a useful contact rather than disappearing from app search',async()=>{
+ const lookup={choices:[{delta:{tool_calls:[{index:0,id:'office',function:{name:'find_services',arguments:'{"district":"Kinondoni"}'}}]},finish_reason:'tool_calls'}]};
+ globalThis.__saadaActionRounds=[[lookup],[answer('This office is listed in Kinondoni. Call to confirm whether it can assist before visiting.','directory',['service:public-office'])]];
+ const f=fixture({'justiceServices:listPublicServices':[{_id:'public-office',name:'TEST ONLY office',region:'Dar es Salaam',district:'Kinondoni',currentIntakeState:'unknown',phone:'0712345678'}]});
+ const result=await actions.ask._handler(f.ctx,{message:'Find a legal help office in Kinondoni.',locale:'en'});
+ assert.match(result,/Call to confirm/);assert.match(result,/SERVICE_CARD/);assert.doesNotMatch(result,/could not find|accepting your case/);
+});
+test('a general violence question reaches conversation while genuine danger retains the safety gate',async()=>{
+ globalThis.__saadaActionRounds=[[answer('We can talk about harmful or controlling behaviour at home. Are you asking about something happening to you?','preparation')]];
+ const f=fixture();const result=await actions.ask._handler(f.ctx,{message:'What is domestic violence?',locale:'en'});
+ assert.match(result,/controlling behaviour/);assert.equal(f.writes.some(x=>x.name==='sara_chat:updateMessage'&&x.args.toolCalls?.includes('EMERGENCY_SAFETY_TRIGGER')),false);
+ const urgent=fixture();globalThis.__saadaActionRounds=[];await actions.ask._handler(urgent.ctx,{message:'I am in immediate danger, being beaten',locale:'en'});assert.ok(urgent.writes.some(x=>x.name==='sara_chat:updateMessage'&&x.args.toolCalls?.includes('EMERGENCY_SAFETY_TRIGGER')));
+});
+test('a short contextual yes continues the actual issue rather than restarting the conversation',async()=>{
+ globalThis.__saadaActionRounds=[[answer('Start with the unpaid months and the amount you are owed. I can help you draft a factual message.','preparation')]];
+ const f=fixture({'sara_chat:getRecentHistoryInternal':[{role:'user',content:'I have not been paid for two months.'},{role:'assistant',content:'Would you like help drafting a factual message?'},{role:'user',content:'Yes'}]});
+ const result=await actions.ask._handler(f.ctx,{message:'Yes',locale:'en'});assert.match(result,/unpaid months/);assert.doesNotMatch(result,/How can I help you today/);
+});
+
+test('app paid calls retain shared metering without scanning every user chat for a second token quota',async()=>{
+ globalThis.__saadaActionRounds=[[answer('Write down the dates and what happened. What would you like help preparing?','preparation')]];
+ const f=fixture({'sara:getAllChats':[{role:'assistant',tokens:9000000,timestamp:Date.now()}]});
+ const result=await actions.ask._handler(f.ctx,{message:'Help me organise my notes.',locale:'en'});
+ assert.match(result,/Write down the dates/);assert.equal(f.reads.some(x=>x.name==='sara:getAllChats'),false);assert.ok(f.writes.some(x=>x.name==='aiUsage:reserve'));assert.ok(f.writes.some(x=>x.name==='aiUsage:settle'));
+});
+
+test('a contact follow-up rechecks current references once and answers instead of switching to a template',async()=>{
+ const lookup={choices:[{delta:{tool_calls:[{index:0,id:'refresh',function:{name:'find_paralegals',arguments:'{"district":"Kinondoni"}'}}]},finish_reason:'tool_calls'}]};
+ globalThis.__saadaActionRounds=[[answer('0712345678','directory',['paralegal:old-reference'])],[lookup],[answer('Namba yake ni 0712345678.','directory',['paralegal:public-person'])]];
+ const f=fixture({'paralegals:listApprovedParalegals':[{_id:'public-person',fullName:'Asha TEST ONLY',phone:'0712345678',region:'Dar es Salaam',district:'Kinondoni',isVerified:true}],'sara_chat:getRecentHistoryInternal':[{role:'user',content:'Niko Kinondoni. Naomba msaidizi wa kisheria.'},{role:'assistant',content:'Asha TEST ONLY ameorodheshwa Kinondoni.'}]});
+ const result=await actions.ask._handler(f.ctx,{message:'Kwa kifupi, namba yake tu.',locale:'sw'});
+ assert.match(result,/Namba yake ni 0712345678/);assert.doesNotMatch(result,/Kinondoni Legal Aid Clinic|could not find|Angalia maelezo yake/);
+ assert.equal(f.reads.filter(x=>x.name==='paralegals:listApprovedParalegals').length,1);
+});
+test('a rejected final answer receives at most one repair and never publishes its forged reference',async()=>{
+ globalThis.__saadaActionRounds=[[answer('First invented contact.','directory',['forged'])],[answer('Second invented contact.','directory',['forged-again'])]];
+ const f=fixture();const result=await actions.ask._handler(f.ctx,{message:'Help me find someone in Kinondoni.',locale:'en'});
+ assert.doesNotMatch(result,/First invented|Second invented|forged/);assert.equal(f.writes.filter(x=>x.name==='aiUsage:reserve').length,2);assert.equal(globalThis.__saadaActionRounds.length,0);
+});

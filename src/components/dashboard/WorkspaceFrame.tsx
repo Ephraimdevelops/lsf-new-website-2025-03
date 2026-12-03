@@ -26,20 +26,20 @@ function navigation(roles: readonly string[], simplify = false): Group[] {
   if (has('admin')) groups.push({ label: 'Legal assistance', items: [item('Requests & cases', '/dashboard/staff', BriefcaseBusiness), item('Reporting', '/dashboard/reporting', ChartNoAxesCombined), ...(has('admin', 'staff') ? [item('Paralegal reviews', '/dashboard/paralegal-reviews', FileCheck2), item('Training management', '/dashboard/training-management', BookOpen), item('Haki Yangu AI evaluations', '/dashboard/saada-evaluations', MessageSquare)] : [])] });
   if (has('staff') && !has('admin')) groups.push({label:'Team development',collapsible:true,items:[item('Paralegal applications','/dashboard/paralegal-reviews',FileCheck2),item('Team learning','/dashboard/training-management',BookOpen),item('Haki Yangu AI quality checks','/dashboard/saada-evaluations',MessageSquare)]});
   if (has('admin', 'staff', 'supervisor', 'safeguarding_officer')) groups.push({ label: 'Safeguarding', items: [item('Safety concerns', '/dashboard/safeguarding', ShieldCheck), item('Service matches', '/dashboard/safeguarding?view=matches', HeartHandshake), item('Safety history', '/dashboard/safeguarding?view=history', FileCheck2)] });
-  if (has('provider_staff')) groups.push({ label: 'Our service', items: [item('Today', '/dashboard/provider', Home), item('Cases', '/dashboard/provider?tab=cases', BriefcaseBusiness), item('Referrals received', '/dashboard/provider?tab=referrals', HeartHandshake), item('Appointments', '/dashboard/provider?tab=appointments', CalendarDays), item('Documents', '/dashboard/provider?tab=documents', FileText), item('Work tools', '/dashboard/provider?tab=tools', ClipboardList), item('Our organisation', '/dashboard/provider/organisation', Building2)] });
-  else if (has('paralegal')) groups.push({ label: 'My work', items: [item('New case offers', '/dashboard/paralegal?tab=inbox', Inbox), item('My cases', '/dashboard/paralegal?tab=cases', BriefcaseBusiness), item('Referrals received', '/dashboard/paralegal?tab=referrals', HeartHandshake), item('Work tools', '/dashboard/paralegal?tab=tools', Layers), item('My organisation', '/dashboard/provider/organisation', Building2), item('Learning', '/dashboard/paralegal/learning', BookOpen)] });
+  if (has('provider_staff')) groups.push({ label: 'Our service', items: [item('Today', '/dashboard/provider', Home), item('Cases & referrals', '/dashboard/provider?tab=cases', BriefcaseBusiness), item('Schedule & documents', '/dashboard/provider?tab=appointments', CalendarDays), item('Our organisation', '/dashboard/provider/organisation', Building2)] });
+  else if (has('paralegal')) groups.push({ label: 'My work', items: [item('Today & offers', '/dashboard/paralegal?tab=inbox', Inbox), item('My cases', '/dashboard/paralegal?tab=cases', BriefcaseBusiness), item('Referrals', '/dashboard/paralegal?tab=referrals', HeartHandshake), item('Work tools', '/dashboard/paralegal?tab=tools', Layers), item('Training & guides', '/dashboard/paralegal/learning', BookOpen), item('My organisation', '/dashboard/provider/organisation', Building2)] });
   if (has('stakeholder', 'donor')) groups.push({ label: 'Partner workspace', items: [item('Overview', '/dashboard/stakeholder', ChartNoAxesCombined), item('Reports', '/dashboard/stakeholder?view=reports', FileText), item('What the figures mean', '/dashboard/stakeholder?view=meaning', BookOpen)] });
-  if (has('user', 'paralegal', 'provider_staff')) groups.push({ label: 'My legal help', items: [item('My overview', '/dashboard/user', Home), item('Saved help', '/dashboard/user/saved-help', HeartHandshake), item('My documents', '/dashboard/user/documents', FileText)] });
+  if (has('user') && !has('paralegal', 'provider_staff')) groups.push({ label: 'My legal help', items: [item('My overview', '/dashboard/user', Home), item('Saved help', '/dashboard/user/saved-help', HeartHandshake), item('My documents', '/dashboard/user/documents', FileText)] });
   if (has('admin', 'content_editor')) groups.push({ label: 'Knowledge', items: [item('Guides', '/dashboard/editorial', BookOpen), item('Write guide', '/dashboard/editorial?view=author', FileText), item('Guide history', '/dashboard/editorial?view=history', FileCheck2), item('Import guide pack', '/dashboard/editorial?view=import', Layers)] });
-  if (has('admin')) groups.push({ label: 'Website & content', collapsible: true, items: [adminTab('Website overview', 'website', Layers), adminTab('Hero slides', 'hero-slides', Layers), adminTab('News', 'news', Newspaper), adminTab('Success stories', 'stories', HeartHandshake), adminTab('Testimonials', 'testimonials', MessageSquare), adminTab('Publications', 'publications', BookOpen), adminTab('Opportunities', 'opportunities', BriefcaseBusiness), adminTab('Newsletter', 'newsletter', Inbox), adminTab('Submissions', 'submissions', FileText), adminTab('Paralegals', 'paralegals', Users), adminTab('Team', 'team', Users), item('Quick links', '/admin/quick-links', Layers)] }, { label: 'Insights & AI', collapsible: true, items: [adminTab('Website analytics', 'analytics', ChartNoAxesCombined), adminTab('Haki Yangu AI statistics', 'sara-analytics', ChartNoAxesCombined), item('AI resources', '/sara/train', BookOpen), item('Human support inbox', '/admin/social-inbox', Inbox)] });
-  groups.push({ label: 'Account', items: [item('Notifications', '/notifications', Bell), item('My profile', '/profile', Settings), item('Account pathways', '/join', Users)] });
+  if (has('admin')) groups.push({ label: 'Website & content', collapsible: true, items: [adminTab('Website & content', 'website', Layers), item('Quick links', '/admin/quick-links', Layers)] });
+  groups.push({ label: 'Account', items: [item('Notifications', '/notifications', Bell), item('My profile', '/profile', Settings), ...(!has('admin', 'staff', 'supervisor', 'paralegal', 'provider_staff') ? [item('Account pathways', '/join', Users)] : [])] });
   if (!simplify && has('paralegal') && !has('provider_staff')) { const work = groups.find(group => group.label === 'My work'); if (work) work.items = [item('Assignments & cases', '/dashboard/paralegal', BriefcaseBusiness), item('My organisation', '/dashboard/provider/organisation', Building2), item('Learning', '/dashboard/paralegal/learning', BookOpen)]; }
   if (has('admin')) return [
-    { label: 'Your work', items: [adminTab('Today', 'home', Home), item('Requests & cases', '/dashboard/staff', Inbox), adminTab('People & access', 'access', Users), adminTab('Team support', 'support', HeartHandshake), item('Reports', '/dashboard/reporting', ChartNoAxesCombined)] },
-    { label: 'Guides & learning', collapsible: true, items: [item('Guides', '/dashboard/editorial', BookOpen), item('Write guide', '/dashboard/editorial?view=author', FileText), item('Guide history', '/dashboard/editorial?view=history', FileCheck2), item('Import guide pack', '/dashboard/editorial?view=import', Layers), item('Training management', '/dashboard/training-management', BookOpen), item('Paralegal reviews', '/dashboard/paralegal-reviews', Users)] },
-    ...groups.filter(group => ['Website & content', 'Insights & AI'].includes(group.label)),
-    { label: 'Safety & decisions', collapsible: true, items: [item('Safety concerns', '/dashboard/safeguarding', ShieldCheck), item('Service matches', '/dashboard/safeguarding?view=matches', HeartHandshake), item('Safety history', '/dashboard/safeguarding?view=history', FileCheck2), adminTab('Decision history', 'audit', FileCheck2), item('Haki Yangu AI evaluations', '/dashboard/saada-evaluations', MessageSquare)] },
-    { label: 'Account', collapsible: true, items: [adminTab('Settings', 'settings', Settings), item('Notifications', '/notifications', Bell), item('My profile', '/profile', Users), item('Account pathways', '/join', Users)] },
+    { label: 'Today', items: [adminTab('Today', 'home', Home), item('Requests & cases', '/dashboard/staff', Inbox), adminTab('Team support', 'support', HeartHandshake), item('Social inbox', '/admin/social-inbox', MessageSquare)] },
+    { label: 'People & partners', collapsible: true, items: [adminTab('People & access', 'access', Users), item('Paralegal reviews', '/dashboard/paralegal-reviews', FileCheck2), item('Training management', '/dashboard/training-management', BookOpen), item('Helper service scopes', '/dashboard/provider-routing-reviews', Building2)] },
+    { label: 'Safety & quality', collapsible: true, items: [item('Safety concerns', '/dashboard/safeguarding', ShieldCheck), item('Help exceptions', '/dashboard/help-exceptions', HeartHandshake), adminTab('Decision history', 'audit', FileCheck2), item('Haki Yangu AI checks', '/dashboard/saada-evaluations', MessageSquare)] },
+    { label: 'Website & AI', collapsible: true, items: [item('Guides', '/dashboard/editorial', BookOpen), item('AI resources', '/sara/train', BookOpen), adminTab('Website & content', 'website', Layers), item('Quick links', '/admin/quick-links', Layers)] },
+    { label: 'Reports & account', collapsible: true, items: [item('Reports', '/dashboard/reporting', ChartNoAxesCombined), adminTab('Analytics', 'analytics', ChartNoAxesCombined), adminTab('Settings', 'settings', Settings), item('Notifications', '/notifications', Bell), item('My profile', '/profile', Users)] },
   ];
   if (simplify) return groups.map(group => ({ ...group, collapsible: group.collapsible || ['Account', 'My legal help'].includes(group.label) || has('admin') && ['Legal assistance', 'Safeguarding', 'Knowledge'].includes(group.label) || !has('safeguarding_officer', 'admin') && group.label === 'Safeguarding' }));
   return groups;
@@ -70,6 +70,7 @@ export function WorkspaceShell({ children, roles, name, imageUrl, onSignOut }: {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [navSearch, setNavSearch] = useState('');
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const sidebarRef = useRef<HTMLElement>(null);
   const personalHelp = location.pathname.startsWith('/dashboard/user');
   const worker = roles.some(role => ['admin', 'staff', 'supervisor', 'paralegal', 'provider_staff', 'safeguarding_officer', 'content_editor', 'stakeholder', 'donor'].includes(role));
@@ -83,7 +84,7 @@ export function WorkspaceShell({ children, roles, name, imageUrl, onSignOut }: {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const controls = () => Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('a, button, summary') ?? []).filter(element => element.getClientRects().length > 0);
+    const controls = () => Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('a, button') ?? []).filter(element => element.getClientRects().length > 0);
     controls()[0]?.focus();
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
@@ -109,7 +110,24 @@ export function WorkspaceShell({ children, roles, name, imageUrl, onSignOut }: {
       <div className="workspace-brand"><Link to="/" aria-label={c("LSF public website")}><img src="/lsf-logo.png" alt="Legal Services Facility" /></Link><button className="workspace-icon workspace-close" aria-label={c("Close navigation")} onClick={() => setMenuOpen(false)}><X size={20} /></button></div>
       <div className="workspace-identity"><span className="workspace-mark"><HeartHandshake size={20} /></span><div><strong>Haki Yangu</strong><span>{c("Your secure workspace")}</span></div></div>
       <label className="workspace-nav-search"><Search size={16} aria-hidden="true" /><span className="sr-only">{c("Find a page")}</span><input type="search" value={navSearch} onChange={event=>setNavSearch(event.target.value)} placeholder={c("Find a page")} /></label>
-      <nav aria-label={c("Workspace navigation")}>{visibleGroups.length === 0 && <p className="workspace-search-empty" role="status">{c("No matching page. Try another word.")}</p>}{visibleGroups.map(group => group.collapsible && !navSearch.trim() ? <details key={c(group.label)} className="workspace-group" open={group.items.some(entry => matches(entry, location.pathname, location.search)) || undefined}><summary>{c(group.label)}<ChevronDown size={15} /></summary>{links(group.items)}</details> : <div key={c(group.label)} className="workspace-group"><p>{c(group.label)}</p>{links(group.items)}</div>)}</nav>
+      <nav aria-label={c("Workspace navigation")}>{visibleGroups.length === 0 && <p className="workspace-search-empty" role="status">{c("No matching page. Try another word.")}</p>}{visibleGroups.map(group => {
+        const hasActive = group.items.some(entry => matches(entry, location.pathname, location.search));
+        const isOpen = openGroups[group.label] ?? hasActive;
+        const toggleGroup = () => setOpenGroups(prev => ({ ...prev, [group.label]: !(prev[group.label] ?? hasActive) }));
+        return group.collapsible && !navSearch.trim() ? (
+          <div key={group.label} className={`workspace-group${hasActive ? ' has-active' : ''}${isOpen ? ' is-open' : ''}`}>
+            <button type="button" className="workspace-group-trigger" aria-expanded={isOpen} onClick={toggleGroup}>
+              <span>{c(group.label)}</span>
+              <ChevronDown size={15} aria-hidden="true" />
+            </button>
+            <div className="workspace-group-panel" aria-hidden={!isOpen}>
+              <div className="workspace-group-items">{links(group.items)}</div>
+            </div>
+          </div>
+        ) : (
+          <div key={group.label} className="workspace-group"><p>{c(group.label)}</p><div className="workspace-group-items">{links(group.items)}</div></div>
+        );
+      })}</nav>
       <div className="workspace-sidebar-help"><HeartHandshake size={22} /><strong>{c("Need a hand?")}</strong><p>{c("Find help with your next step.")}</p><Link to="/contact">{c("Contact & support")}<ArrowUpRight size={15} /></Link></div>
       <div className="workspace-sidebar-footer"><Link to="/" className="workspace-link"><ArrowUpRight size={18} />{c("Public website")}</Link><button className="workspace-link" onClick={onSignOut}><LogOut size={18} />{c("Log out")}</button></div>
     </aside>

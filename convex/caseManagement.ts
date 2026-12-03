@@ -1,3 +1,8 @@
+import { documentRequestAuthorCurrent, documentRequestWorkOpen } from "./lib/caseDocumentRequests";
+import { privateFileDelivery } from "./lib/privateFileDelivery";
+import { readableRoutineOffer } from "./lib/routineRouting";
+import { createCaseFromRequest } from "./lib/caseCreation";
+import { endRoutineOffer, respondToRoutineOffer } from "./lib/routingLifecycle";
 import { declaredCapacity, workerMatchingPoint, workerCapacity } from "./lib/workerMatching";
 import { distanceKm, requireNearbyInput } from "./lib/geography";
 import { ConvexError, v } from "convex/values";
@@ -90,11 +95,6 @@ async function canNotifyCaseParticipant(ctx: MutationCtx, participant: Doc<"case
   return await canAccessCaseParticipant(ctx, participant, roles);
 }
 
-function publicReference(prefix: string, id: string, now: number) {
-  const date = new Date(now).toISOString().slice(0, 10).replaceAll("-", "");
-  return `${prefix}-${date}-${id.slice(-6).toUpperCase()}`;
-}
-
 async function addEvent(
   ctx: Parameters<typeof writeAudit>[0],
   args: {
@@ -114,102 +114,12 @@ async function addEvent(
 }
 
 export const createFromRequest = mutation({
-  args: {
-    requestId: v.id("legal_help_requests"),
-    summary: v.string(),
-    priority: priorityValidator,
-  },
-  handler: async (ctx, args) => {
-    const { user } = await requireAnyRole(ctx, ["admin", "staff", "supervisor"]);
-    const request = await ctx.db.get(args.requestId);
-    if (!request) throw new ConvexError({ code: "NOT_FOUND", message: "Request not found" });
-
-    const existing = await ctx.db
-      .query("cases")
-      .withIndex("by_source_request", (q) => q.eq("sourceRequestId", request._id))
-      .unique();
-    if (existing) return { caseId: existing._id, publicId: existing.publicId, created: false };
-    if (!["submitted", "under_review", "waiting_for_information"].includes(request.status)) {
-      throw new ConvexError({ code: "CONFLICT", message: "This request cannot be converted to a case" });
-    }
-
-    const now = Date.now();
-    const caseId = await ctx.db.insert("cases", {
-      publicId: "pending",
-      sourceRequestId: request._id,
-      beneficiaryId: request.ownerId,
-      status: "under_review",
-      priority: args.priority,
-      summary: normalizeText(args.summary, "Case summary", 3000),
-      createdBy: user._id,
-      version: 1,
-      createdAt: now,
-      updatedAt: now,
-    });
-    const publicId = publicReference("HYC", caseId, now);
-    await ctx.db.patch(caseId, { publicId });
-    await ctx.db.insert("case_participants", {
-      caseId,
-      userId: request.ownerId,
-      role: "beneficiary",
-      status: "active",
-      addedBy: user._id,
-      addedAt: now,
-    });
-    await ctx.db.insert("case_participants", {
-      caseId,
-      userId: user._id,
-      role: "case_officer",
-      status: "active",
-      addedBy: user._id,
-      addedAt: now,
-    });
-    await ctx.db.insert("case_conversations", { caseId, status: "active", createdAt: now });
-    const requestAttachments = await ctx.db
-      .query("request_attachments")
-      .withIndex("by_request", (q) => q.eq("requestId", request._id))
-      .collect();
-    for (const attachment of requestAttachments) {
-      await ctx.db.insert("case_documents", {
-        caseId,
-        uploaderId: request.ownerId,
-        storageId: attachment.storageId,
-        clientDocumentId: `request-${attachment._id}`,
-        name: attachment.name,
-        type: attachment.type,
-        size: attachment.size,
-        category: "evidence",
-        source: "upload",
-        note: attachment.note,
-        status: "pending_review",
-        createdAt: now,
-      });
-    }
-    await addEvent(ctx, {
-      caseId,
-      actorId: user._id,
-      type: "case_created",
-      audience: "all",
-      publicLabelKey: "case.timeline.underReview",
-    });
-    await ctx.db.patch(request._id, {
-      status: "converted_to_case",
-      version: request.version + 1,
-      updatedAt: now,
-    });
-    await createNotification(ctx, {
-      userId: request.ownerId,
-      type: "case.created",
-      titleKey: "notifications.update.title",
-      bodyKey: "notifications.caseCreated.body",
-      resourceType: "case",
-      resourceId: caseId,
-    });
-    await writeAudit(ctx, user._id, "case.created", "case", caseId, {
-      sourceRequestId: request._id,
-      changedFieldNames: ["status"],
-    });
-    return { caseId, publicId, created: true };
+  args: { requestId:v.id("legal_help_requests"), summary:v.string(), priority:priorityValidator },
+  handler:async(ctx,args)=>{
+    const {user}=await requireAnyRole(ctx,["admin","staff","supervisor"]);
+    const request=await ctx.db.get(args.requestId);
+    if(!request) throw new ConvexError({code:"NOT_FOUND",message:"Request not found"});
+    return await createCaseFromRequest(ctx,{request,actorId:user._id,summary:args.summary,priority:args.priority});
   },
 });
 
@@ -235,6 +145,34 @@ export const myCases = query({
   },
 });
 
+function caseChatState(record: Doc<"cases">, conversation: Doc<"case_conversations"> | null) {
+  if (record.status === "closed" || conversation?.status === "closed") return "closed" as const;
+  if (!conversation || (record.creationSource === "automatic" && record.status === "assignment_pending")) return "waiting" as const;
+  return "open" as const;
+}
+
+function caseConversation(ctx: QueryCtx, caseId: Id<"cases">) {
+  return ctx.db.query("case_conversations").withIndex("by_case", q => q.eq("caseId", caseId)).unique();
+}
+
+async function caseChatContact(ctx: QueryCtx, record: Doc<"cases">, viewer: Id<"users">) {
+  if (record.beneficiaryId !== viewer) {
+    const person = await ctx.db.get(record.beneficiaryId);
+    return person && !person.isDeleted ? person.name : undefined;
+  }
+  const people = await ctx.db.query("case_participants").withIndex("by_case", q => q.eq("caseId", record._id))
+    .filter(q => q.eq(q.field("status"), "active")).collect();
+  const helpers = people.filter(person => ["paralegal", "provider_staff"].includes(person.role));
+  for (const link of helpers) {
+    const person = await ctx.db.get(link.userId);
+    if (person && !person.isDeleted && await canAccessCaseParticipant(ctx, link, await getActorRoleSet(ctx, person._id), record)) {
+      return person.name;
+    }
+  }
+  // Staff-led cases can be labelled as the LSF team without exposing a worker's personal name.
+  return undefined;
+}
+
 export const myConversations = query({
   args: {},
   handler: async (ctx) => {
@@ -254,10 +192,7 @@ export const myConversations = query({
     for (const record of participantCases) if (record) records.set(record._id, record);
 
     const conversations = await Promise.all([...records.values()].map(async (record) => {
-      const conversation = await ctx.db
-        .query("case_conversations")
-        .withIndex("by_case", (q) => q.eq("caseId", record._id))
-        .unique();
+      const conversation = await caseConversation(ctx, record._id);
       const lastMessage = conversation
         ? await ctx.db
             .query("case_messages")
@@ -265,9 +200,15 @@ export const myConversations = query({
             .order("desc")
             .first()
         : null;
-      const sender = lastMessage ? await ctx.db.get(lastMessage.senderId) : null;
+      const [sender, contactName] = await Promise.all([
+        lastMessage ? ctx.db.get(lastMessage.senderId) : null,
+        caseChatContact(ctx, record, user._id),
+      ]);
       return {
         caseId: record._id,
+        contactName,
+        sourceRequestId: record.beneficiaryId === user._id ? record.sourceRequestId : undefined,
+        chatState: caseChatState(record, conversation),
         context: record.beneficiaryId === user._id ? "personal" as const : "work" as const,
         publicId: record.publicId,
         summary: record.summary,
@@ -275,7 +216,7 @@ export const myConversations = query({
         updatedAt: lastMessage?.createdAt ?? record.updatedAt,
         lastMessage: lastMessage
           ? {
-              body: lastMessage.type === "voice" ? "Voice note" : lastMessage.body,
+              body: lastMessage.type === "voice" ? "Voice note" : lastMessage.body.slice(0,180),
               type: lastMessage.type,
               createdAt: lastMessage.createdAt,
               sentByCurrentUser: lastMessage.senderId === user._id,
@@ -463,6 +404,11 @@ async function expireAssignmentOffer(
   if (!assignment || assignment.status !== "offered") return null;
   const expiresAt = assignment.expiresAt ?? assignmentOfferExpiresAt(assignment.offeredAt);
   if (expiresAt > args.now) return null;
+  if(assignment.routingConsentId){
+    const consent=await ctx.db.get(assignment.routingConsentId);
+    if(consent)await endRoutineOffer(ctx,consent,"expired",args.actorId);
+    return {assignmentId:assignment._id,caseId:assignment.caseId,assigneeId:assignment.assigneeId};
+  }
 
   const caseRecord = await ctx.db.get(assignment.caseId);
   await ctx.db.patch(assignment._id, {
@@ -509,7 +455,7 @@ async function expireAssignmentOffer(
 }
 
 async function getClosureReadiness(ctx: MutationCtx | QueryCtx, caseId: Id<"cases">) {
-  const [outcome, documents, feedbackRequestedEvent, appointments, reviewRequests] = await Promise.all([
+  const [outcome, documents, feedbackRequestedEvent, appointments, reviewRequests, documentRequests] = await Promise.all([
     ctx.db.query("case_outcomes").withIndex("by_case", (q) => q.eq("caseId", caseId)).unique(),
     ctx.db.query("case_documents").withIndex("by_case", (q) => q.eq("caseId", caseId)).collect(),
     ctx.db
@@ -519,13 +465,14 @@ async function getClosureReadiness(ctx: MutationCtx | QueryCtx, caseId: Id<"case
       .first(),
     ctx.db.query("case_appointments").withIndex("by_case", q => q.eq("caseId", caseId)).collect(),
     ctx.db.query("case_review_requests").withIndex("by_case", q => q.eq("caseId", caseId)).collect(),
+    ctx.db.query("case_document_requests").withIndex("by_case_status", q => q.eq("caseId", caseId).eq("status", "open")).collect(),
   ]);
   const pendingDocuments = documents.filter((document) => document.status === "pending_review");
   const outcomeSummary = outcome?.summary.trim() ?? "";
   const requirements = {
     outcomeRecorded: outcome !== null,
     beneficiarySafeSummary: outcomeSummary.length >= 20,
-    documentsReviewed: pendingDocuments.length === 0,
+    documentsReviewed: pendingDocuments.length === 0 && documentRequests.length === 0,
     appointmentsRecorded: appointments.every(item => item.status !== "scheduled"),
     reviewRequestsResolved: reviewRequests.every(item => !["submitted", "under_review"].includes(item.status)),
     feedbackRequested: feedbackRequestedEvent !== null || outcome !== null,
@@ -533,7 +480,7 @@ async function getClosureReadiness(ctx: MutationCtx | QueryCtx, caseId: Id<"case
   const missing = [
     requirements.outcomeRecorded ? null : "Record the case outcome.",
     requirements.beneficiarySafeSummary ? null : "Add a beneficiary-safe outcome summary of at least 20 characters.",
-    requirements.documentsReviewed ? null : "Accept or reject every pending case document.",
+    requirements.documentsReviewed ? null : "Review pending documents and cancel any outstanding document request before closure.",
     requirements.appointmentsRecorded ? null : "Record a result or cancel every scheduled appointment.",
     requirements.feedbackRequested ? null : "Request beneficiary feedback before closure.",
     requirements.reviewRequestsResolved ? null : "Ask LSF to respond to every open beneficiary review request.",
@@ -848,7 +795,25 @@ export const getCase = query({
       }));
     const closureReadiness = isBeneficiary ? null : await getClosureReadiness(ctx, args.caseId);
     const tasks = isBeneficiary ? [] : await ctx.db.query("case_tasks").withIndex("by_case", (q) => q.eq("caseId", args.caseId)).order("desc").collect();
-    return { case: access.caseRecord, events: visibleEvents, appointments, outcome, feedback, reviewRequests, assignmentHistory, closureReadiness, tasks };
+    let nextStepCurrent=Boolean(access.caseRecord.nextStep)&&!["resolved","closed_unresolved","closed","assignment_pending"].includes(access.caseRecord.status);
+    if(nextStepCurrent&&access.caseRecord.creationSource==="automatic"){
+      const author=access.caseRecord.nextStep!.updatedBy;
+      const participant=await ctx.db.query("case_participants").withIndex("by_case_user",q=>q.eq("caseId",args.caseId).eq("userId",author)).unique();
+      const authorRecord=await ctx.db.get(author);
+      nextStepCurrent=Boolean(authorRecord&&!authorRecord.isDeleted&&participant&&await canAccessCaseParticipant(ctx,participant,await getActorRoleSet(ctx,author)));
+    }
+    const requestRows=await ctx.db.query("case_document_requests").withIndex("by_case",q=>q.eq("caseId",args.caseId)).order("desc").collect();
+    const documentRequests=await Promise.all(requestRows.map(async request=>({...request,current:request.status==='open'&&documentRequestWorkOpen(access.caseRecord)&&!outcome&&await documentRequestAuthorCurrent(ctx,access.caseRecord,request.requestedBy)})));
+    // Professional supervision stays private to the requesting worker and LSF support roles.
+    const workerSupportRequests=isBeneficiary?[]:await ctx.db.query("paralegal_support_requests").withIndex("by_case_user",q=>q.eq("caseId",args.caseId).eq("userId",access.user._id)).order("desc").take(20);
+    const chatState = caseChatState(access.caseRecord, await caseConversation(ctx, args.caseId));
+    const openingMessage = await ctx.db.query("paralegal_chat_messages")
+      .withIndex("by_opened_case", q => q.eq("openedCaseId", args.caseId)).first();
+    const directChat = openingMessage ? await ctx.db.get(openingMessage.chatId) : null;
+    const originDirectChatId = directChat &&
+      (directChat.beneficiaryId === access.user._id || directChat.paralegalId === access.user._id) ? directChat._id : undefined;
+    const contactName = await caseChatContact(ctx, access.caseRecord, access.user._id);
+    return { case: access.caseRecord, chatState, originDirectChatId, contactName, outcomeVersionCheck: true, nextStepCurrent, documentRequests, workerSupportRequests, events: visibleEvents, appointments, outcome, feedback, reviewRequests, assignmentHistory, closureReadiness, tasks };
   },
 });
 
@@ -861,6 +826,7 @@ export const offerAssignment = mutation({
   },
   handler: async (ctx, args) => {
     const { user, caseRecord } = await requireCaseWorker(ctx, args.caseId);
+    if(caseRecord.creationSource==="automatic")throw new ConvexError("This request requires the beneficiary's current destination-sharing permission. Use the routine routing flow.");
     const assigneeRoles = await getActorRoleSet(ctx, args.assigneeId);
     if (!assigneeRoles.has("paralegal") && !assigneeRoles.has("provider_staff")) {
       throw new ConvexError({ code: "VALIDATION", message: "Assignee is not an active verified service provider" });
@@ -939,6 +905,7 @@ export const reassignCase = mutation({
   },
   handler: async (ctx, args) => {
     const { user, caseRecord } = await requireCaseWorker(ctx, args.caseId);
+    if(caseRecord.creationSource==="automatic")throw new ConvexError("Obtain the beneficiary's permission for a new destination through routine routing before reassignment.");
     const assigneeRoles = await getActorRoleSet(ctx, args.newAssigneeId);
     if (!assigneeRoles.has("paralegal") && !assigneeRoles.has("provider_staff")) {
       throw new ConvexError({ code: "VALIDATION", message: "New assignee is not an active verified service provider" });
@@ -1077,10 +1044,15 @@ export const assignmentInbox = query({
       .collect();
     const affiliations = await getAssignableAffiliations(ctx, user._id);
     const activeOffers = assignments.filter((assignment) => (assignment.expiresAt ?? assignmentOfferExpiresAt(assignment.offeredAt)) > now && (assignment.organizationId ? affiliations.some((item) => item.organizationId === assignment.organizationId && item.role === assignment.assigneeRole) : assignment.assigneeRole === "paralegal" && user.role === "paralegal"));
-    return await Promise.all(activeOffers.map(async (assignment) => ({
-      assignment,
-      case: await ctx.db.get(assignment.caseId),
-    })));
+    const visible=await Promise.all(activeOffers.map(async assignment=>{
+      if(assignment.routingConsentId){
+        const record=await readableRoutineOffer(ctx,assignment,user._id);if(!record)return null;
+        return {assignment:{_id:assignment._id,_creationTime:assignment._creationTime,caseId:assignment.caseId,assigneeId:assignment.assigneeId,organizationId:assignment.organizationId,assigneeRole:assignment.assigneeRole,status:assignment.status,offeredAt:assignment.offeredAt,expiresAt:assignment.expiresAt,routingConsentId:assignment.routingConsentId,availabilityStatus:assignment.availabilityStatus},case:{_id:record._id,_creationTime:record._creationTime,publicId:record.publicId,status:record.status,priority:record.priority,summary:record.summary.slice(0,3000),version:record.version,createdAt:record.createdAt,updatedAt:record.updatedAt}};
+      }
+      const record=await ctx.db.get(assignment.caseId);
+      return record?.creationSource==='automatic'?null:{assignment,case:record};
+    }));
+    return visible.filter((item):item is NonNullable<typeof item>=>item!==null);
   },
 });
 
@@ -1145,6 +1117,7 @@ export const respondToAssignment = mutation({
     const assignment = await ctx.db.get(args.assignmentId);
     if (!assignment) throw new ConvexError({ code: "NOT_FOUND", message: "Assignment not found" });
     if (assignment.assigneeId !== user._id) throw new ConvexError({ code: "FORBIDDEN", message: "Assignment access denied" });
+    if(assignment.routingConsentId)return await respondToRoutineOffer(ctx,{assignment,user,response:args.response,reason:args.reason});
     if (assignment.status !== "offered") {
       if (assignment.status === args.response) return { status: assignment.status };
       throw new ConvexError({ code: "CONFLICT", message: "Assignment has already been answered" });
@@ -1297,7 +1270,14 @@ export const updateStatus = mutation({
     if (caseRecord.version !== args.expectedVersion) {
       throw new ConvexError({ code: "CONFLICT", message: "Case was updated by another user" });
     }
+    if(caseRecord.creationSource==="automatic"&&args.status==="assigned"){
+      const assignments=await ctx.db.query("case_assignments").withIndex("by_case",q=>q.eq("caseId",caseRecord._id)).collect();
+      if(!assignments.some(a=>a.status==="accepted"&&a.routingConsentId))throw new ConvexError("An eligible provider must accept before this request is marked assigned.");
+    }
     assertCaseTransition(caseRecord.status, args.status);
+    if (["resolved", "closed_unresolved"].includes(args.status) && await ctx.db.query("case_document_requests").withIndex("by_case_status",q=>q.eq("caseId",args.caseId).eq("status","open")).first()) {
+      throw new ConvexError("Answer or cancel outstanding document requests before recording the outcome.");
+    }
     if (args.status === "closed") {
       const closureReadiness = await getClosureReadiness(ctx, args.caseId);
       if (!closureReadiness.canClose) {
@@ -1353,17 +1333,24 @@ export const listMessages = query({
       .withIndex("by_conversation_time", (q) => q.eq("conversationId", conversation._id))
       .order("desc")
       .take(200);
-    return await Promise.all(messages.reverse().map(async (message) => ({
-      ...message,
-      audioUrl: message.type === "voice" && message.storageId ? await ctx.storage.getUrl(message.storageId) : null,
+    const senders = new Map(await Promise.all([...new Set(messages.map(message => message.senderId))].map(async id => {
+      const sender = await ctx.db.get(id);
+      return [id, sender && !sender.isDeleted ? sender.name : undefined] as const;
     })));
+    return await Promise.all(messages.reverse().map(async message=>{
+      const file=await privateFileDelivery(ctx,"case_voice",message._id,message.type==="voice"?message.storageId:undefined);
+      return {...message,senderName:senders.get(message.senderId),audioUrl:file.url,download:file.download};
+    }));
   },
 });
 
 export const generateVoiceMessageUploadUrl = mutation({
   args: { caseId: v.id("cases") },
   handler: async (ctx, args) => {
-    const { user } = await requireCaseAccess(ctx, args.caseId);
+    const { user, caseRecord } = await requireCaseAccess(ctx, args.caseId);
+    if (caseChatState(caseRecord, await caseConversation(ctx, args.caseId)) !== "open") {
+      throw new ConvexError({ code: "CONFLICT", message: "Case conversation is unavailable" });
+    }
     return await issueManagedUpload(ctx, user._id, "case_voice", args.caseId);
   },
 });
@@ -1454,7 +1441,7 @@ export const listDocuments = query({
       .collect();
     return await Promise.all(documents.map(async (document) => ({
       ...document,
-      url: document.storageId ? await ctx.storage.getUrl(document.storageId) : null,
+      ...await privateFileDelivery(ctx,"case_document",document._id,document.storageId),
     })));
   },
 });
@@ -1520,7 +1507,7 @@ export const getDocument = query({
     const { caseRecord } = await requireCaseAccess(ctx, document.caseId);
     return { ...document, casePublicId: caseRecord.publicId, caseSummary: caseRecord.summary,
       context: caseRecord.beneficiaryId === user._id ? "personal" as const : "work" as const,
-      url: document.storageId ? await ctx.storage.getUrl(document.storageId) : null };
+      ...await privateFileDelivery(ctx,"case_document",document._id,document.storageId) };
   },
 });
 
@@ -1552,7 +1539,7 @@ export const myDocuments = query({
         context: caseRecord.beneficiaryId === user._id ? "personal" as const : "work" as const,
         casePublicId: caseRecord.publicId,
         caseSummary: caseRecord.summary,
-        url: document.storageId ? await ctx.storage.getUrl(document.storageId) : null,
+        ...await privateFileDelivery(ctx,"case_document",document._id,document.storageId),
       })));
     }));
     return rows.flat().filter(item => !args.context || item.context === args.context).sort((a, b) => b.createdAt - a.createdAt).slice(0, 100);
@@ -1569,12 +1556,12 @@ export const staffDocumentQueue = query({
       .filter((q) => q.eq(q.field("status"), status))
       .order("desc")
       .take(100);
-    return await Promise.all(documents.map(async (document) => ({
-      document,
-      case: await ctx.db.get(document.caseId),
-      uploader: await ctx.db.get(document.uploaderId),
-      url: document.storageId ? await ctx.storage.getUrl(document.storageId) : null,
-    })));
+    const accessible=await Promise.all(documents.map(async document=>{
+      try{await requireCaseAccess(ctx,document.caseId);}catch(error){if(error instanceof ConvexError)return null;throw error;}
+      const uploader=await ctx.db.get(document.uploaderId);
+      return {document,case:await ctx.db.get(document.caseId),uploader:uploader?{_id:uploader._id,name:uploader.name}:null,...await privateFileDelivery(ctx,"case_document",document._id,document.storageId)};
+    }));
+    return accessible.filter((item):item is NonNullable<typeof item>=>item!==null);
   },
 });
 
@@ -1637,14 +1624,14 @@ export const sendMessage = mutation({
       return existing._id;
     }
 
-    await enforceRateLimit(ctx, `case-message:${user._id}`, 20, 60 * 1000);
     const conversation = await ctx.db
       .query("case_conversations")
       .withIndex("by_case", (q) => q.eq("caseId", args.caseId))
       .unique();
-    if (!conversation || conversation.status !== "active") {
+    if (!conversation || caseChatState(caseRecord, conversation) !== "open") {
       throw new ConvexError({ code: "CONFLICT", message: "Case conversation is unavailable" });
     }
+    await enforceRateLimit(ctx, `case-message:${user._id}`, 20, 60 * 1000);
     const now = Date.now();
     const messageId = await ctx.db.insert("case_messages", {
       conversationId: conversation._id,
@@ -1693,6 +1680,10 @@ export const sendVoiceMessage = mutation({
       if (!isSameCaseRetry({ caseId: existing.caseId, kind: existing.type }, { caseId: args.caseId, kind: "voice" })) throw new ConvexError({ code: "CONFLICT", message: "Message retry key belongs to another case or message type" });
       return existing._id;
     }
+    const conversation = await caseConversation(ctx, args.caseId);
+    if (!conversation || caseChatState(caseRecord, conversation) !== "open") {
+      throw new ConvexError({ code: "CONFLICT", message: "Case conversation is unavailable" });
+    }
     if (!Number.isFinite(args.durationMs) || args.durationMs < 500 || args.durationMs > 120_000) throw new ConvexError({ code: "VALIDATION", message: "Voice notes must be between 1 second and 2 minutes" });
     await enforceRateLimit(ctx, `case-message:${user._id}`, 20, 60 * 1000);
     await requireCleanOwnedUpload(ctx, args.storageId, user._id, "case_voice", args.caseId);
@@ -1700,8 +1691,6 @@ export const sendVoiceMessage = mutation({
     if (!metadata) throw new ConvexError({ code: "NOT_FOUND", message: "Uploaded voice note not found" });
     const mimeType = (metadata.contentType || args.mimeType).toLowerCase();
     if (!mimeType.startsWith("audio/") || metadata.size > 8 * 1024 * 1024) throw new ConvexError({ code: "VALIDATION", message: "Voice note must be audio and no larger than 8MB" });
-    const conversation = await ctx.db.query("case_conversations").withIndex("by_case", (q) => q.eq("caseId", args.caseId)).unique();
-    if (!conversation || conversation.status !== "active") throw new ConvexError({ code: "CONFLICT", message: "Case conversation is unavailable" });
     const now = Date.now();
     const messageId = await ctx.db.insert("case_messages", { conversationId: conversation._id, caseId: args.caseId, senderId: user._id, clientMessageId, type: "voice", body: "Voice note", storageId: args.storageId, mimeType, durationMs: Math.trunc(args.durationMs), createdAt: now });
     const participants = await ctx.db.query("case_participants").withIndex("by_case", (q) => q.eq("caseId", args.caseId)).filter((q) => q.eq(q.field("status"), "active")).collect();
@@ -1882,13 +1871,16 @@ export const updateAppointmentStatus = mutation({
       statusUpdatedAt: now,
       updatedAt: now,
     });
-    if (args.status === "completed" && caseRecord.status === "appointment_scheduled") {
-      assertCaseTransition(caseRecord.status, "assistance_underway");
-      await ctx.db.patch(caseRecord._id, {
-        status: "assistance_underway",
-        version: caseRecord.version + 1,
-        updatedAt: now,
-      });
+    if (caseRecord.status === "appointment_scheduled") {
+      const remaining = await ctx.db.query("case_appointments").withIndex("by_case", q => q.eq("caseId", appointment.caseId)).filter(q => q.eq(q.field("status"), "scheduled")).first();
+      if (!remaining) {
+        assertCaseTransition(caseRecord.status, "assistance_underway");
+        await ctx.db.patch(caseRecord._id, {
+          status: "assistance_underway",
+          version: caseRecord.version + 1,
+          updatedAt: now,
+        });
+      }
     }
     await addEvent(ctx, {
       caseId: appointment.caseId,
@@ -2075,25 +2067,37 @@ export const recordOutcome = mutation({
   args: {
     caseId: v.id("cases"),
     outcomeCode: v.string(),
+    expectedVersion: v.optional(v.number()),
     summary: v.string(),
     resolution: v.optional(v.union(v.literal("resolved"), v.literal("closed_unresolved"))),
   },
   handler: async (ctx, args) => {
     const { user, caseRecord } = await requireCaseWorker(ctx, args.caseId);
-    const existing = await ctx.db.query("case_outcomes").withIndex("by_case", (q) => q.eq("caseId", args.caseId)).unique();
-    if (existing) return existing._id;
+    const outcomeCode = normalizeText(args.outcomeCode, "Outcome", 100);
+    const summary = normalizeText(args.summary, "Outcome summary", 3000);
+    if (summary.length < 20) throw new ConvexError("Describe the help provided and next step in at least 20 characters.");
     const resolution = args.resolution ?? "resolved";
+    const existing = await ctx.db.query("case_outcomes").withIndex("by_case", (q) => q.eq("caseId", args.caseId)).unique();
+    if (existing) {
+      const recordedResolution = existing.resolution ?? (["resolved", "closed_unresolved"].includes(caseRecord.status) ? caseRecord.status : undefined);
+      if (existing.recordedBy === user._id && existing.outcomeCode === outcomeCode && existing.summary === summary && recordedResolution === resolution) return existing._id;
+      throw new ConvexError({ code: "CONFLICT", message: "An outcome is already recorded. Read it before requesting a review; a different result was not saved." });
+    }
+    if (args.expectedVersion !== undefined && (!Number.isSafeInteger(args.expectedVersion) || args.expectedVersion !== caseRecord.version)) {
+      throw new ConvexError({ code: "CONFLICT", message: "The case changed after you reviewed it. Review the latest case before recording the outcome." });
+    }
+    const openDocumentRequest=await ctx.db.query("case_document_requests").withIndex("by_case_status",q=>q.eq("caseId",args.caseId).eq("status","open")).first();
+    if(openDocumentRequest)throw new ConvexError("Answer or cancel outstanding document requests before recording the outcome.");
     if (["resolved", "closed_unresolved"].includes(caseRecord.status)) {
       if (resolution !== caseRecord.status) throw new ConvexError("Keep the case’s recorded disposition when adding a missing outcome.");
     } else assertCaseTransition(caseRecord.status, resolution);
-    if (args.summary.trim().length < 20) throw new ConvexError("Describe the help provided and next step in at least 20 characters.");
     const now = Date.now();
     const outcomeId = await ctx.db.insert("case_outcomes", {
       caseId: args.caseId,
       recordedBy: user._id,
       resolution,
-      outcomeCode: normalizeText(args.outcomeCode, "Outcome", 100),
-      summary: normalizeText(args.summary, "Outcome summary", 3000),
+      outcomeCode,
+      summary,
       recordedAt: now,
     });
     await ctx.db.patch(caseRecord._id, {
@@ -2185,9 +2189,8 @@ export const requestCaseReview = mutation({
         return prior._id;
       }
     }
-    if (["closed", "closed_unresolved"].includes(caseRecord.status)) {
-      throw new ConvexError({ code: "CONFLICT", message: "Closed cases cannot receive new review requests" });
-    }
+    // A person may question support or its recorded outcome after closure.
+    // This voluntary review does not reopen work, change sharing or amend the outcome.
 
     const openRequests = await ctx.db
       .query("case_review_requests")
@@ -2325,4 +2328,33 @@ export const resolveCaseReviewRequest = mutation({
     });
     return { status: args.status };
   },
+});
+
+// A human case worker writes this plan; no AI tool can confirm or publish it.
+export const setNextStep=mutation({
+ args:{caseId:v.id("cases"),expectedVersion:v.number(),clientActionId:v.string(),step:v.union(v.null(),v.object({text:v.string(),responsible:v.union(v.literal("beneficiary"),v.literal("helper"),v.literal("together"))}))},
+ handler:async(ctx,args)=>{
+  const {user,caseRecord}=await requireCaseWorker(ctx,args.caseId);
+  const actionId=normalizeText(args.clientActionId,"Action identity",100);
+  const step=args.step===null?null:{text:normalizeText(args.step.text,"Next step",600),responsible:args.step.responsible};
+  if(step&&(!["beneficiary","helper","together"].includes(step.responsible)||step.text.length<5))throw new ConvexError("Write a clear next step and choose who will act.");
+  const previous=await ctx.db.query("case_events").withIndex("by_actor_client",q=>q.eq("actorId",user._id).eq("clientActionId",actionId)).unique();
+  if(previous){
+   const prior=previous.metadata?.step;
+   const same=step===null?prior===null:prior?.text===step.text&&prior?.responsible===step.responsible;
+   const version=previous.metadata?.version;
+   if(previous.caseId!==args.caseId||previous.type!=="next_step_updated"||!same||typeof version!=="number"||!Number.isSafeInteger(version)||version<1)throw new ConvexError("This action identity belongs to a different case update.");
+   return {version};
+  }
+  if(caseRecord.version!==args.expectedVersion)throw new ConvexError({code:"CONFLICT",message:"The case changed. Review the latest next step before saving."});
+  if(["resolved","closed_unresolved","closed","assignment_pending"].includes(caseRecord.status))throw new ConvexError("Next steps can only be changed during active assistance.");
+  if(await ctx.db.query("case_outcomes").withIndex("by_case",q=>q.eq("caseId",args.caseId)).unique())throw new ConvexError("An outcome has already been recorded. Review the case before adding work.");
+  await enforceRateLimit(ctx,`case-next-step:${user._id}`,20,3600000);
+  const now=Date.now(),version=caseRecord.version+1;
+  await ctx.db.patch(args.caseId,{nextStep:step?{...step,updatedBy:user._id,updatedAt:now}:undefined,version,updatedAt:now});
+  await addEvent(ctx,{caseId:args.caseId,actorId:user._id,clientActionId:actionId,type:"next_step_updated",audience:"all",metadata:{step,version}});
+  await writeAudit(ctx,user._id,"case.next_step_updated","case",args.caseId,{changedFieldNames:["nextStep"]});
+  await createNotification(ctx,{userId:caseRecord.beneficiaryId,type:"case.next_step_updated",titleKey:"notifications.update.title",bodyKey:"notifications.update.body",resourceType:"case",resourceId:caseRecord._id});
+  return {version};
+ }
 });

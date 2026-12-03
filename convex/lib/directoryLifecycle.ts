@@ -56,3 +56,13 @@ export function hasCurrentServiceReview(nextReviewAt: number | undefined, now: n
 export function isServiceReviewOverdue(verificationStatus: string, nextReviewAt: number | undefined, now: number) {
   return verificationStatus === "verified" && !hasCurrentServiceReview(nextReviewAt, now);
 }
+
+/** Public contact eligibility only; this never establishes referral acceptance. */
+export function isCurrentPublicService(service: {
+  syntheticDevelopmentFixture?: boolean; active: boolean; visibility: string;
+  verificationStatus: string; servicePointType: string; nextReviewAt?: number;
+}, now = Date.now()) {
+  return !service.syntheticDevelopmentFixture && service.active && service.visibility === "public"
+    && service.verificationStatus === "verified" && service.servicePointType !== "safe_house"
+    && hasCurrentServiceReview(service.nextReviewAt, now);
+}

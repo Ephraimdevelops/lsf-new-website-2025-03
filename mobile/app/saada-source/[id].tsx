@@ -1,10 +1,11 @@
+import { PrivateFileOpen } from "../../src/privateFiles/PrivateFileOpen";
 import { plainError } from "../../../shared/plainLanguage";
 import { AdminIntro } from "../../src/admin/AdminIntro";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { api } from "../../src/backend/api";
 import { AppHeader } from "../../src/components/AppHeader";
@@ -37,11 +38,7 @@ export default function SaadaSourceReviewScreen() {
   const ownSource = Boolean(doc?.uploadedByClerkId && doc.uploadedByClerkId === access?.user?.clerkId);
   const sourceReady = Boolean(doc?.processedAt && doc.indexingStatus === "ready" && doc.publisher && doc.jurisdiction && doc.language && doc.contentCategory && doc.versionLabel && doc.reviewDueAt && doc.reviewDueAt > Date.now() && (!doc.replacesDocumentId || previous?.approvalStatus === "approved"));
 
-  async function openPdf(url?: string | null) {
-    if (!url) return;
-    try { await Linking.openURL(url); }
-    catch { setError(sw ? "PDF haijafunguka. Jaribu tena." : "The PDF could not be opened. Please try again."); }
-  }
+
   async function save() {
     if (!doc || !decision || note.trim().length < 10 || busy) return;
     setBusy(true); setError("");
@@ -72,8 +69,8 @@ export default function SaadaSourceReviewScreen() {
       {doc.approvalStatus === "approved" && (!doc.reviewDueAt || doc.reviewDueAt <= Date.now()) ? <Surface tone="orange" style={styles.card}><Text style={styles.title}>{sw ? "Ukaguzi wa chanzo umechelewa" : "Source review overdue"}</Text><Text style={styles.body}>{sw ? "Haki Yangu AI hakitumii chanzo hiki kwenye majibu. Tayarisha PDF na toleo jipya kutoka maktaba; litahitaji idhini huru kabla ya kutumika." : "Haki Yangu AI excludes this source from answers. Prepare a new PDF and version from the library; it needs independent approval before use."}</Text><Button label={sw ? "Rudi kwenye maktaba" : "Back to knowledge library"} variant="secondary" onPress={() => router.push("/saada-governance")} /></Surface> : null}
       <Text style={styles.section}>{sw ? "Maelezo ya chanzo" : "Source provenance"}</Text>
       <Surface style={styles.details}><Info label={sw ? "Mchapishaji" : "Publisher"} value={doc.publisher} /><Info label={sw ? "Mamlaka ya kisheria" : "Jurisdiction"} value={doc.jurisdiction} /><Info label={sw ? "Lugha" : "Language"} value={doc.language} /><Info label={sw ? "Aina" : "Category"} value={doc.contentCategory ?? doc.type} /><Info label={sw ? "Toleo" : "Edition / version"} value={doc.versionLabel} /><Info label={sw ? "Tarehe ya kuanza" : "Effective date"} value={doc.effectiveDate} /><Info label={sw ? "Ukaguzi unaofuata" : "Review due"} value={doc.reviewDueAt ? new Date(doc.reviewDueAt).toLocaleDateString(sw ? "sw-TZ" : "en-TZ") : undefined} /><Info label={sw ? "Kiungo cha asili" : "Original source URL"} value={doc.sourceUrl} /></Surface>
-      <Button variant="secondary" label={sw ? "Fungua PDF ya chanzo" : "Open source PDF"} disabled={!doc.sourcePdfUrl} onPress={() => void openPdf(doc.sourcePdfUrl)} />
-      {doc.replacesDocumentId ? <Surface tone="pink" style={styles.card}><Text style={styles.title}>{sw ? "Chanzo kinachobadilishwa" : "Source being replaced"}</Text>{previous ? <><Text style={styles.body}>{previous.title} · {previous.versionLabel ?? "—"}</Text><Text style={styles.muted}>{previous.publisher ?? "—"} · {previous.jurisdiction ?? "—"} · {previous.language ?? "—"}</Text><Text style={styles.muted}>{sw ? "Hali" : "Status"}: {previous.approvalStatus ?? "—"}</Text><Button label={sw ? "Fungua PDF ya awali" : "Open previous PDF"} variant="secondary" disabled={!previous.sourcePdfUrl} onPress={() => void openPdf(previous.sourcePdfUrl)} /></> : <Text style={styles.warning}>{sw ? "Rekodi ya awali haipatikani. Usikubali toleo hili bila kuithibitisha." : "Previous record unavailable. Do not approve this replacement without checking it."}</Text>}</Surface> : null}
+      <PrivateFileOpen url={doc.sourcePdfUrl} download={doc.sourcePdfDownload} />
+      {doc.replacesDocumentId ? <Surface tone="pink" style={styles.card}><Text style={styles.title}>{sw ? "Chanzo kinachobadilishwa" : "Source being replaced"}</Text>{previous ? <><Text style={styles.body}>{previous.title} · {previous.versionLabel ?? "—"}</Text><Text style={styles.muted}>{previous.publisher ?? "—"} · {previous.jurisdiction ?? "—"} · {previous.language ?? "—"}</Text><Text style={styles.muted}>{sw ? "Hali" : "Status"}: {previous.approvalStatus ?? "—"}</Text><PrivateFileOpen url={previous.sourcePdfUrl} download={previous.sourcePdfDownload} /></> : <Text style={styles.warning}>{sw ? "Rekodi ya awali haipatikani. Usikubali toleo hili bila kuithibitisha." : "Previous record unavailable. Do not approve this replacement without checking it."}</Text>}</Surface> : null}
       {doc.reviewNote ? <Surface tone="pink" style={styles.card}><Text style={styles.title}>{sw ? "Sababu ya ukaguzi uliopita" : "Previous review reason"}</Text><Text style={styles.body}>{doc.reviewNote}</Text></Surface> : null}
       {isAdmin && doc.approvalStatus === "approved" && !saved ? <Surface tone="orange" style={styles.card}><Text style={styles.title}>{sw ? "Ondoa chanzo kwenye majibu" : "Withdraw source from answers"}</Text><Text style={styles.body}>{sw ? "Kuondoa huzuia Haki Yangu AI kukitumia mara moja na huhifadhi nyaraka na historia yake kwa ukaguzi." : "Withdrawal stops Haki Yangu AI retrieving this source immediately and preserves its document and audit record."}</Text><TextInput multiline value={withdrawReason} onChangeText={setWithdrawReason} placeholder={sw ? "Sababu ya kuondoa (herufi 10 au zaidi)" : "Withdrawal reason (at least 10 characters)"} placeholderTextColor={colors.inkMuted} style={styles.input} /><Button variant="secondary" label={sw ? "Ondoa kwenye majibu" : "Withdraw from answers"} disabled={withdrawReason.trim().length < 10 || busy} loading={busy} onPress={() => void withdrawSource()} /></Surface> : null}
       {saved ? <Surface tone="teal" style={styles.card}><Ionicons name="checkmark-circle" size={32} color={colors.teal} /><Text style={styles.title}>{sw ? "Uamuzi umehifadhiwa" : "Decision recorded"}</Text><Button label={sw ? "Rudi kwenye maktaba" : "Back to library"} onPress={() => router.replace("/saada-governance")} /></Surface> : !isAdmin || (ownSource && doc.approvalStatus === "pending") ? <Surface tone="orange" style={styles.card}><Text style={styles.muted}>{ownSource ? (sw ? "Ulipakia chanzo hiki. Msimamizi mwingine lazima akague na aamue." : "You uploaded this source. Another administrator must review and decide.") : (sw ? "Msimamizi tofauti lazima athibitishe chanzo." : "A different administrator must approve the source.")}</Text></Surface> : ["approved", "rejected", "withdrawn"].includes(doc.approvalStatus ?? "") ? <Surface tone="teal" style={styles.card}><Text style={styles.muted}>{sw ? "Chanzo hiki tayari kina uamuzi uliorekodiwa." : "A decision has already been recorded for this source."}</Text></Surface> : <>

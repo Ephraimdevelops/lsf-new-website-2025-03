@@ -3,8 +3,21 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from "
 import type { Locale } from "../i18n";
 import { useAuth } from "../auth";
 import { decodeDraft, draftStorageKey, transferGuestDraft } from "./draftStorage";
+import { initialNativeContext, updateNativeDraft, type DraftUpdateOptions } from "./confirmedDraft";
+import type { ConfirmedHelpContext } from "../../../shared/confirmedHelpContext";
+import { createEncryptedDraftStore } from "./encryptedDraftStore";
+
+const encryptedDrafts = createEncryptedDraftStore({
+  read: key => SecureStore.getItemAsync(key),
+  write: (key, value) => SecureStore.setItemAsync(key, value, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }),
+  remove: key => SecureStore.deleteItemAsync(key),
+});
 
 export type IntakeDraft = {
+  intakeVersion?: 2;
+  intakeContext?: ConfirmedHelpContext;
+  safeContactValue?: string;
+  serverVersion?: number;
   issueDetail?: string;
   evidence?: { uri: string; name: string; mimeType: string; size: number; storageId?: string; attachmentId?: string; requestId?: string }[];
   clientRequestId: string;
@@ -26,7 +39,8 @@ export type IntakeDraft = {
 };
 
 function newDraft(locale: Locale): IntakeDraft {
-  return {
+  const draft:IntakeDraft = {
+    intakeVersion:2,
     clientRequestId: `mobile-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     locale,
     description: "",
@@ -43,13 +57,14 @@ function newDraft(locale: Locale): IntakeDraft {
     urgency: "standard",
     hasDocuments: false,
   };
+  return {...draft,intakeContext:initialNativeContext(draft)};
 }
 
 type IntakeContextValue = {
   draft: IntakeDraft;
   hasSavedDraft: boolean;
   hasGuestDraft: boolean;
-  updateDraft: (updates: Partial<IntakeDraft>) => void;
+  updateDraft: (updates: Partial<IntakeDraft>, options?:DraftUpdateOptions) => void;
   resetDraft: (locale: Locale) => void;
   saveDraftForLater: () => Promise<void>;
   restoreSavedDraft: () => Promise<boolean>;
@@ -75,10 +90,10 @@ function ScopedIntakeDraftProvider({ children, initialLocale, owner }: { childre
   useEffect(() => {
     let active = true;
     if (!storageKey) return;
-    SecureStore.getItemAsync(storageKey)
+    encryptedDrafts.read(storageKey)
       .then(value => { if (active) setHasSavedDraft(Boolean(value)); })
       .catch(() => { if (active) setHasSavedDraft(false); });
-    if (owner) SecureStore.getItemAsync(guestKey)
+    if (owner) encryptedDrafts.read(guestKey)
       .then(value => { if (active) setHasGuestDraft(Boolean(value)); })
       .catch(() => { if (active) setHasGuestDraft(false); });
     return () => { active = false; };
@@ -90,15 +105,15 @@ function ScopedIntakeDraftProvider({ children, initialLocale, owner }: { childre
   }
 
   async function clearSavedDraft() {
-    await SecureStore.deleteItemAsync(requireKey());
+    await encryptedDrafts.remove(requireKey());
     setHasSavedDraft(false);
   }
 
   async function restore(key: string) {
-    const value = await SecureStore.getItemAsync(key);
+    const value = await encryptedDrafts.read(key);
     if (!value) return false;
     const parsed = decodeDraft(value);
-    setDraft({ ...newDraft(initialLocale), ...parsed });
+    setDraft(parsed);
     return true;
   }
 
@@ -108,12 +123,10 @@ function ScopedIntakeDraftProvider({ children, initialLocale, owner }: { childre
         draft,
         hasSavedDraft,
         hasGuestDraft,
-        updateDraft: (updates) => setDraft((current) => ({ ...current, ...updates })),
+        updateDraft: (updates,options) => setDraft((current) => updateNativeDraft(current,updates,options)),
         resetDraft: (locale) => setDraft(newDraft(locale)),
         saveDraftForLater: async () => {
-          await SecureStore.setItemAsync(requireKey(), JSON.stringify(draft), {
-            keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-          });
+          await encryptedDrafts.write(requireKey(), JSON.stringify(draft));
           setHasSavedDraft(true);
         },
         restoreSavedDraft: async () => {
@@ -124,12 +137,12 @@ function ScopedIntakeDraftProvider({ children, initialLocale, owner }: { childre
         restoreGuestDraft: async () => {
           if (!owner) return false;
           const transferred = await transferGuestDraft(owner, newDraft(initialLocale).clientRequestId, {
-            read: key => SecureStore.getItemAsync(key),
+            read: key => encryptedDrafts.read(key),
             write: async (key, value) => {
-              await SecureStore.setItemAsync(key, value, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+              await encryptedDrafts.write(key, value);
               setHasSavedDraft(true);
             },
-            remove: key => SecureStore.deleteItemAsync(key),
+            remove: key => encryptedDrafts.remove(key),
           });
           if (!transferred) { setHasGuestDraft(false); return false; }
           setHasSavedDraft(true);

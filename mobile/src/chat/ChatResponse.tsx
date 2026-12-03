@@ -9,7 +9,7 @@ import { directoryLabel } from "../directoryLabels";
 import { ProviderThumbnail } from "../components/ProviderThumbnail";
 
 export type ChatSource = { title: string; publisher?: string; sourceUrl?: string };
-type ResultCard = { id?: string; name: string; district?: string; region?: string; intake?: string; phone?: string; verified?: boolean };
+type ResultCard = { id?: string; sourceId?: string; name: string; district?: string; region?: string; intake?: string; phone?: string; verified?: boolean };
 type Part = { type: "action"; id:string } | { type: "text"; text: string } | { type: "service" | "paralegal"; card: ResultCard };
 
 export function parseChatContent(content: string): Part[] {
@@ -84,7 +84,7 @@ function Result({ card, service, sw, preview }: { card: ResultCard; service: boo
   const location = [card.district, card.region].filter(Boolean).join(", ");
   return <Pressable disabled={preview} style={({ pressed }) => [styles.result, pressed && { opacity: 0.75 }]} accessibilityRole="button" onPress={() => service
     ? router.push({ pathname: "/service/[id]", params: { id: card.id! } })
-    : router.push({ pathname: "/paralegal-profile", params: { name: card.name, district: card.district || "", region: card.region || "", phone: card.phone || "", verified: String(Boolean(card.verified)) } })}>
+    : card.sourceId ? router.push({ pathname: "/paralegal-profile", params: {sourceId:card.sourceId} }) : card.id ? router.push({pathname:"/paralegal-profile",params:{id:card.id}}) : router.push({pathname:"/find-services",params:{search:card.name,region:card.region??""}})}>
     <View style={styles.resultTop}><ProviderThumbnail kind={service ? "legal_aid_provider" : "paralegal"} name={card.name} size={64} /><View style={styles.flex}>
       <Text style={styles.kind}>{service ? (sw ? "Huduma ya kisheria" : "Legal service") : "Paralegal"}</Text>
       <Text style={styles.name}>{card.name}</Text>

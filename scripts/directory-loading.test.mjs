@@ -31,11 +31,12 @@ test('public recovery excludes private queries, cancels stale work and is used o
   assert.match(hook, /recovery\?\.key === key/);
   assert.match(hook, /makeFunctionReference\(name\)/);
   assert.doesNotMatch(hook, /setAuth|localStorage|AsyncStorage/);
-  for (const screen of ['nearby-help', 'paralegals', 'find-services']) {
+  for (const screen of ['paralegals', 'find-services']) {
     const source = readFileSync(new URL(`../mobile/app/${screen}.tsx`, import.meta.url), 'utf8');
     assert.match(source, /usePublicDirectoryQuery/);
     assert.match(source, /DirectoryConnectionError/);
   }
+  assert.match(readFileSync(new URL("../mobile/app/nearby-help.tsx", import.meta.url), "utf8"), /export \{ default \} from "\.\/find-services"/);
   const matching = readFileSync(new URL('../mobile/app/find-services.tsx', import.meta.url), 'utf8');
-  assert.match(matching, /withRequestDeadline\(matchServices/);
+  assert.match(matching, /withRequestDeadline\(Location\.getCurrentPositionAsync/);
 });

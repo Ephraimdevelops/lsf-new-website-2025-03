@@ -1,3 +1,4 @@
+import {requireWebsiteTurn,websiteSessionConfig} from "./lib/websiteSession";
 import type {MutationCtx} from "./_generated/server";
 import type {Id} from "./_generated/dataModel";
 import { internalMutation, query } from "./_generated/server";
@@ -169,3 +170,21 @@ async function socialOwner(ctx:MutationCtx,messageId:Id<"social_messages">,requi
 }
 export const reserveSocial=internalMutation({args:{messageId:v.id('social_messages'),feature:v.string(),model:v.string(),estimateMicroUsd:v.number(),priced:v.boolean()},handler:async(ctx,args)=>reserveForOwner(ctx,args,await socialOwner(ctx,args.messageId,true))});
 export const settleSocial=internalMutation({args:{messageId:v.id('social_messages'),id:v.id('ai_usage_calls'),actualMicroUsd:v.optional(v.number()),inputTokens:v.optional(v.number()),outputTokens:v.optional(v.number())},handler:async(ctx,args)=>settleForOwner(ctx,args,await socialOwner(ctx,args.messageId,false))});
+
+export const reserveWebsite=internalMutation({args:{turnId:v.id('website_ai_turns'),feature:v.string(),model:v.string(),estimateMicroUsd:v.number(),priced:v.boolean()},handler:async(ctx,args)=>{
+ await requireWebsiteTurn(ctx,args.turnId);
+ const {guestLimitMicroUsd}=websiteSessionConfig(),month=new Date().toISOString().slice(0,7);
+ if(!args.priced||!Number.isSafeInteger(args.estimateMicroUsd)||args.estimateMicroUsd<0)throw new Error('Website AI cost cannot be bounded.');
+ const row=await ctx.db.query('website_ai_spend').withIndex('by_month',q=>q.eq('month',month)).unique();
+ if((row?.reservedMicroUsd??0)+(row?.committedMicroUsd??0)+args.estimateMicroUsd>guestLimitMicroUsd)throw new Error('Website AI allowance reached.');
+ const id=await reserveForOwner(ctx,args,'website-turn:'+String(args.turnId));
+ if(row)await ctx.db.patch(row._id,{reservedMicroUsd:row.reservedMicroUsd+args.estimateMicroUsd});
+ else await ctx.db.insert('website_ai_spend',{month,reservedMicroUsd:args.estimateMicroUsd,committedMicroUsd:0});
+ return id;
+}});
+export const settleWebsite=internalMutation({args:{turnId:v.id('website_ai_turns'),id:v.id('ai_usage_calls'),actualMicroUsd:v.optional(v.number()),inputTokens:v.optional(v.number()),outputTokens:v.optional(v.number())},handler:async(ctx,args)=>{
+ const call=await ctx.db.get(args.id);await settleForOwner(ctx,args,'website-turn:'+String(args.turnId));
+ if(!call||call.status!=='reserved')return;
+ const row=await ctx.db.query('website_ai_spend').withIndex('by_month',q=>q.eq('month',call.month)).unique();if(!row)throw new Error('Website AI reservation ledger is unavailable.');
+ await ctx.db.patch(row._id,{reservedMicroUsd:Math.max(0,row.reservedMicroUsd-call.reservationMicroUsd),committedMicroUsd:row.committedMicroUsd+(args.actualMicroUsd??call.reservationMicroUsd)});
+}});

@@ -1,3 +1,4 @@
+import { normalizeTanzanianMobile } from "../shared/tanzaniaPhone";
 import { v } from "convex/values";
 import { internalQuery, mutation, query } from "./_generated/server";
 import { getActiveRoles, requireAnyRole, requireAuthenticatedUser } from "./lib/auth";
@@ -232,6 +233,37 @@ export const updateProfile = mutation({
     },
 });
 
+export const contactPreference = query({
+    args: {},
+    handler: async (ctx) => {
+        const { user } = await requireAuthenticatedUser(ctx);
+        const record = await ctx.db.query("user_contact_preferences")
+            .withIndex("by_user", (q) => q.eq("userId", user._id)).unique();
+        return record?.preference ?? null;
+    },
+});
+
+export const saveContactPreference = mutation({
+    args: {
+        preference: v.union(
+            v.object({ method: v.literal("in_app") }),
+            v.object({ method: v.literal("phone"), phoneNumber: v.string() }),
+        ),
+    },
+    handler: async (ctx, { preference }) => {
+        const { user } = await requireAuthenticatedUser(ctx);
+        if (preference.method === "phone") {
+            const number = normalizeTanzanianMobile(preference.phoneNumber);
+            if (!number) throw new Error("Enter a valid Tanzania mobile number.");
+            preference = { method: "phone", phoneNumber: number };
+        }
+        const existing = await ctx.db.query("user_contact_preferences")
+            .withIndex("by_user", (q) => q.eq("userId", user._id)).unique();
+        if (existing) await ctx.db.patch(existing._id, { preference });
+        else await ctx.db.insert("user_contact_preferences", { userId: user._id, preference });
+    },
+});
+
 export const deactivateMyProfile = mutation({
     args: {},
     handler: async (ctx) => {
@@ -249,6 +281,9 @@ export const deactivateMyProfile = mutation({
         await Promise.all(activeAssignments.map((assignment) =>
             ctx.db.patch(assignment._id, { status: "revoked", revokedAt: now }),
         ));
+        const preference = await ctx.db.query("user_contact_preferences")
+            .withIndex("by_user", (q) => q.eq("userId", user._id)).unique();
+        if (preference) await ctx.db.delete(preference._id);
         await ctx.db.patch(user._id, {
             isDeleted: true,
             deletedAt: now,

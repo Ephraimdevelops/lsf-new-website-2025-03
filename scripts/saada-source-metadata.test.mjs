@@ -4,7 +4,7 @@ import { harness, loadHandlerModule } from './test-support/convex-handler-harnes
 import { sourceMetadataSnapshot } from '../convex/lib/saadaSourceMetadata.ts';
 import { requireReadySourceForApproval } from '../convex/lib/saadaSourceLifecycle.ts';
 const handlers = loadHandlerModule('convex/sara.ts');
-const metadata = () => ({ title:'Test source',publisher:'Published authority',jurisdiction:'tanzania_mainland',language:'en',contentCategory:'procedure',versionLabel:'R.E. 2023',reviewDueAt:Date.now()+86400000 });
+const metadata = () => ({ sourceType:'legal_reference',title:'Test source',publisher:'Published authority',jurisdiction:'tanzania_mainland',language:'en',contentCategory:'procedure',versionLabel:'R.E. 2023',reviewDueAt:Date.now()+86400000 });
 async function setup() {
  const h=harness(),admin=await h.user('admin'),original=metadata();
  const id=await h.db.insert('documents',{...original,storageId:'original-pdf',text:'Unchanged source text',indexingStatus:'ready',processedAt:Date.now(),approvalStatus:'pending',uploadedByClerkId:'original-uploader'});
@@ -52,4 +52,11 @@ test('read-only approval guidance explains uploader, curation and provenance blo
  const source={...metadata(),approvalStatus:'pending',indexingStatus:'ready',processedAt:Date.now(),uploadedByClerkId:'uploader',curationFlags:['Check original'],publisher:'Repository: source; publisher review pending',jurisdiction:'other'};
  const reasons=sourceApprovalBlockers(source,'uploader');assert.ok(reasons.some(r=>/different administrator/.test(r)));assert.ok(reasons.some(r=>/highlighted/.test(r)));assert.ok(reasons.some(r=>/publisher/.test(r)));assert.ok(reasons.some(r=>/Mainland/.test(r)));
  assert.deepEqual(sourceApprovalBlockers({...source,publisher:'Government',jurisdiction:'national',curationFlags:[]},'independent-reviewer'),[]);
+});
+test('new source approval cannot recreate missing type or unresolved legal-jurisdiction records',async()=>{
+ const {h,admin,id}=await setup();await h.db.insert('embeddings',{documentId:id,text:'TEST ONLY searchable source'});
+ const args={id,decision:'approved',note:'TEST ONLY independent source review evidence recorded.'};
+ await h.db.patch(id,{sourceType:undefined});await assert.rejects(h.invoke(handlers.reviewDocument,args,admin),/Choose whether this source/);
+ await h.db.patch(id,{sourceType:'legal_reference',jurisdiction:'other'});await assert.rejects(h.invoke(handlers.reviewDocument,args,admin),/legal jurisdiction/);
+ assert.equal((await h.db.get(id)).approvalStatus,'pending');
 });

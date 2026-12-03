@@ -7,7 +7,7 @@ import { useWorkMode } from '../work/WorkMode';
 const links = [
   { key: 'home', route: '/workspace', icon: 'home-outline', en: 'Today', sw: 'Leo' },
   { key: 'cases', route: '/paralegal-assignments?view=active', icon: 'folder-open-outline', en: 'Cases', sw: 'Kesi' },
-  { key: 'referrals', route: '/provider-referrals', icon: 'paper-plane-outline', en: 'Referrals', sw: 'Rufaa' },
+  { key: 'messages', route: '/(tabs)/help?scope=work', icon: 'chatbubble-outline', en: 'Messages', sw: 'Ujumbe' },
   { key: 'tools', route: '/provider-tools', icon: 'grid-outline', en: 'Tools', sw: 'Zana' },
   { key: 'profile', route: '/my-organisation', icon: 'business-outline', en: 'Our service', sw: 'Huduma yetu' },
 ] as const;

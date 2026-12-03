@@ -21,6 +21,26 @@ import AdminAccess from './AdminAccess';
 import AdminPlatform from './AdminPlatform';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
+const TAB_META: Record<string, { label: string; group: string }> = {
+  access: { label: 'People & access', group: 'People & access' },
+  support: { label: 'Team support', group: 'Operations' },
+  audit: { label: 'Decision history', group: 'Safeguarding & governance' },
+  website: { label: 'Website overview', group: 'Haki Yangu AI & analytics' },
+  settings: { label: 'Site settings', group: 'System & account' },
+  news: { label: 'News', group: 'Website & publishing' },
+  stories: { label: 'Success stories', group: 'Website & publishing' },
+  testimonials: { label: 'Testimonials', group: 'Website & publishing' },
+  publications: { label: 'Publications', group: 'Website & publishing' },
+  opportunities: { label: 'Opportunities', group: 'Website & publishing' },
+  newsletter: { label: 'Newsletter', group: 'Website & publishing' },
+  submissions: { label: 'Submissions', group: 'Website & publishing' },
+  paralegals: { label: 'Paralegals', group: 'People & access' },
+  team: { label: 'Team', group: 'People & access' },
+  analytics: { label: 'Website analytics', group: 'Haki Yangu AI & analytics' },
+  'sara-analytics': { label: 'Haki Yangu AI statistics', group: 'Haki Yangu AI & analytics' },
+  'hero-slides': { label: 'Hero slides', group: 'Website & publishing' },
+};
+
 const AdminDashboard = () => {
   const c = useCopy();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -78,7 +98,59 @@ const AdminDashboard = () => {
     }
   };
 
-  return <div className="workspace-admin-content work-page"><Link to="/admin/social-inbox" className="mb-4 inline-flex rounded-lg border px-4 py-2 text-sm font-semibold">Haki Yangu social inbox</Link>{activeTab!=='home'&&<nav className="work-admin-context" aria-label={c("Administration")}><Link to="/admin">{c("Today")}</Link><span aria-hidden="true">/</span><span>{c(({access:'People & access',support:'Team support',audit:'Decision history',website:'Website overview',settings:'Settings',news:'News',stories:'Success stories',testimonials:'Testimonials',publications:'Publications',opportunities:'Opportunities',newsletter:'Newsletter',submissions:'Submissions',paralegals:'Paralegals',team:'Team',analytics:'Website analytics','sara-analytics':'Haki Yangu AI statistics','hero-slides':'Hero slides'} as Record<string,string>)[activeTab]??activeTab)}</span></nav>}<div className={activeTab==='home'?'':'work-admin-detail'}>{renderContent()}</div></div>;
+  const meta = TAB_META[activeTab];
+  const cmsTabs = [
+    ['website', 'Overview'],
+    ['hero-slides', 'Hero slides'],
+    ['news', 'News'],
+    ['stories', 'Stories'],
+    ['testimonials', 'Testimonials'],
+    ['publications', 'Publications'],
+    ['opportunities', 'Opportunities'],
+    ['newsletter', 'Newsletter'],
+    ['submissions', 'Submissions'],
+    ['paralegals', 'Paralegals'],
+    ['team', 'Team'],
+  ] as const;
+  const isCmsTab = cmsTabs.some(([tabKey]) => tabKey === activeTab);
+  const isAnalyticsTab = activeTab === 'analytics' || activeTab === 'sara-analytics';
+
+  return (
+    <div className="workspace-admin-content work-page">
+      {activeTab !== 'home' && (
+        <nav className="work-admin-context" aria-label={c("Administration")}>
+          <Link to="/admin">{c("Today")}</Link>
+          {meta && (
+            <>
+              <span aria-hidden="true">/</span>
+              <span>{c(meta.group)}</span>
+            </>
+          )}
+          <span aria-hidden="true">/</span>
+          <span className="font-medium text-[#352c3f]">{c(meta?.label ?? activeTab)}</span>
+        </nav>
+      )}
+      {isCmsTab && (
+        <nav className="work-tabs" aria-label={c("Website & content")}>
+          {cmsTabs.map(([tabKey, label]) => (
+            <button key={tabKey} type="button" aria-current={activeTab === tabKey ? 'page' : undefined} onClick={() => setActiveTab(tabKey)}>
+              {c(label)}
+            </button>
+          ))}
+        </nav>
+      )}
+      {isAnalyticsTab && (
+        <nav className="work-tabs" aria-label={c("Analytics")}>
+          {[['analytics', 'Website analytics'], ['sara-analytics', 'Haki Yangu AI statistics']].map(([tabKey, label]) => (
+            <button key={tabKey} type="button" aria-current={activeTab === tabKey ? 'page' : undefined} onClick={() => setActiveTab(tabKey)}>
+              {c(label)}
+            </button>
+          ))}
+        </nav>
+      )}
+      <div className={activeTab === 'home' ? '' : 'work-admin-detail'}>{renderContent()}</div>
+    </div>
+  );
 };
 
 export default AdminDashboard;

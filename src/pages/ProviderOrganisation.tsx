@@ -11,13 +11,14 @@ import { Link } from 'react-router-dom';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
 import Layout from '@/components/layout/Layout';
-import Container from '@/components/shared/Container';
+import { WorkHeader, WorkPanel } from '@/components/dashboard/WorkArea';
 import { Button } from '@/components/ui/button';
 import { Building2, ShieldCheck, Users, MapPin } from 'lucide-react';
-
+import ProviderRoutingSetup from '@/components/provider/ProviderRoutingSetup';
 import { ProviderInviteManager } from '@/components/auth/ProviderInvitations';
 
 type IntakeState = 'open' | 'limited' | 'closed' | 'emergency_only';
+type OrgTab = 'services' | 'team' | 'trust';
 export default function ProviderOrganisation() {
   const { locale } = useLanguage();
   const statusLabel = useStatusLabel();
@@ -29,9 +30,54 @@ export default function ProviderOrganisation() {
   const canManage = selected?.roles.includes('provider_staff') ?? false;
   const members = useQuery(api.justiceServices.myOrganizationMembers, canManage && selected ? { organizationId: selected._id } : 'skip');
   const [notice, setNotice] = useState('');
-  const [search,setSearch] = useState('');
-  return <Layout><section className="bg-white py-6"><Container><Link className="text-sm font-semibold text-primary underline" to="/dashboard/provider">{c("← Back to service work")}</Link><div className="mt-5 flex items-center gap-5"><ParalegalIllustration pose="location" size={96} /><div><h1 className="mb-2 text-3xl font-bold">{c("Our organisation")}</h1><p className="mb-0 max-w-xl text-neutral-600">{c("Keep your services ready. Update available places and ask LSF to correct public details.")}</p></div></div>{memberships && memberships.length > 1 && <label className="mt-6 block max-w-md text-sm font-semibold">{c("Choose organisation")}<select className="mt-2 w-full rounded-xl border bg-white p-3" value={selected?._id ?? ''} onChange={(e) => { setSelectedId(e.target.value as Id<'justice_service_organizations'>); setNotice(''); }}>{memberships.map((item) => <option key={item._id} value={item._id}>{item.name}</option>)}</select></label>}</Container></section>
-    <section className="py-10"><Container>{memberships === undefined || record === undefined ? <BrandLoading compact text={c("Loading your organisation…")}/> : !record ? <div className="rounded-3xl border border-dashed p-8"><h2 className="text-xl font-bold">{c("No approved organisation linked yet")}</h2><p className="mt-2 text-sm text-[#665963]">{c("Your LSF-approved professional affiliation will appear here when it is connected to your account.")}</p></div> : <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]"><div className="space-y-6"><div className="rounded-2xl bg-[#e8f4f0] p-6 text-[#145d50]"><Building2 className="h-9 w-9" /><h2 className="mt-4 text-2xl font-bold">{record.organization.name}</h2><p className="mt-2 capitalize text-[#46685f]">{statusLabel(record.organization.organizationType)}</p><div className="mt-5 flex flex-wrap gap-2"><span className="rounded-full bg-white px-3 py-1 text-sm capitalize">{statusLabel(record.organization.verificationStatus)}</span><span className="rounded-full bg-white px-3 py-1 text-sm capitalize">{c("Referral agreement: ")}{statusLabel(record.organization.referralAgreementStatus)}</span></div></div>{notice && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">{notice}</p>}<div><h2 className="mb-4 text-xl font-bold">{c("Our services")}</h2><SearchFilterBar value={search} onChange={setSearch} placeholder={c("Find a service or place")} />{record.services.length === 0 ? <div className="rounded-3xl border border-dashed p-7">{c("No service points are linked to this organisation yet.")}</div> : <div className="space-y-4">{record.services.filter(service => [service.name,service.region,service.district].join(" ").toLowerCase().includes(search.trim().toLowerCase())).map((service) => <ServiceCard key={service._id} service={service} canManage={canManage} organisationVerified={record.organization.verificationStatus === 'verified'} onNotice={setNotice} />)}</div>}</div>{record.services.length > 0 && !record.services.some(service => [service.name,service.region,service.district].join(" ").toLowerCase().includes(search.trim().toLowerCase())) && <p>{c("No matching services.")}</p>}<section className="rounded-2xl border bg-white p-5"><h2 className="text-xl">{c("My correction requests")}</h2><p className="text-sm text-neutral-600">{c("Your latest 50 requests. LSF reviews changes before they appear in public.")}</p>{record.corrections.length ? record.corrections.map(item => <article key={item._id} className="border-t py-3"><strong>{record.services.find(service => service._id === item.serviceId)?.name ?? c("Service record")}</strong><p className="mb-1 text-sm">{item.status === "pending" ? c("Waiting for LSF review") : item.status === "applied" ? c("Correction applied") : c("Not approved")} · {new Date(item.submittedAt).toLocaleDateString(locale === "sw" ? "sw-TZ" : "en-TZ", {timeZone:"Africa/Dar_es_Salaam"})}</p><p className="mb-0 whitespace-pre-wrap text-sm text-neutral-600">{item.proposedDetails}</p></article>) : <p className="mb-0 text-sm text-neutral-600">{c("No correction requests yet.")}</p>}</section></div><aside className="space-y-5">{canManage && selected && record.organization.verificationStatus === 'verified' && record.organization.referralAgreementStatus === 'active' && <ProviderInviteManager key={selected._id} organizationId={selected._id} />}<div className="rounded-3xl border border-[#EFDFE3] bg-white p-6"><ShieldCheck className="h-7 w-7 text-primary" /><h2 className="mt-3 text-xl font-bold">{c("Trust and safeguarding")}</h2><dl className="mt-4 space-y-3 text-sm"><div><dt className="text-[#665963]">{c("Verification")}</dt><dd className="font-semibold capitalize">{statusLabel(record.organization.verificationStatus)}</dd></div><div><dt className="text-[#665963]">{c("Referral agreement")}</dt><dd className="font-semibold capitalize">{statusLabel(record.organization.referralAgreementStatus)}</dd></div><div><dt className="text-[#665963]">{c("Safeguarding")}</dt><dd className="font-semibold">{record.organization.safeguardingReady ? c("Ready") : c("Needs LSF review")}</dd></div>{record.organization.slaHours && <div><dt className="text-[#665963]">{c("Response target")}</dt><dd className="font-semibold">{record.organization.slaHours}{c(" hours")}</dd></div>}</dl></div>{canManage && <div className="rounded-3xl border border-[#EFDFE3] bg-white p-6"><Users className="h-7 w-7 text-primary" /><h2 className="mt-3 text-xl font-bold">{c("People with access")}</h2>{members === undefined ? <BrandLoading compact text={c("Loading members…")}/> : members.length === 0 ? <p className="mt-3 text-sm">{c("No linked professional roles.")}</p> : <ul className="mt-4 space-y-3">{members.map((member) => <li key={member.id} className="rounded-xl bg-[#FFF9F8] p-3"><p className="font-semibold">{member.name}</p><p className="text-xs capitalize text-[#665963]">{statusLabel(member.role)} · {statusLabel(member.status)}</p></li>)}</ul>}<p className="mt-4 text-xs text-[#665963]">{c("LSF approves new memberships and handles access revocation.")}</p></div>}</aside></div>}</Container></section></Layout>;
+  const [search, setSearch] = useState('');
+  const [tab, setTab] = useState<OrgTab>('services');
+  return <Layout><main className="work-page">
+    <Link className="mb-4 inline-flex items-center text-sm font-semibold text-primary underline" to={canManage ? "/dashboard/provider" : "/dashboard/paralegal"}>{c("← Back to service work")}</Link>
+    <WorkHeader
+      eyebrow={record ? statusLabel(record.organization.organizationType) : c("Organisation")}
+      title={record ? record.organization.name : c("Our organisation")}
+      description={c("Keep your services ready. Update available places, team access, and directory details.")}
+      aside={<ParalegalIllustration pose="location" size={84} />}
+    />
+    {memberships && memberships.length > 1 && <label className="mb-6 block max-w-md text-sm font-semibold">{c("Choose organisation")}<select className="mt-2 w-full rounded-xl border bg-white p-3" value={selected?._id ?? ''} onChange={(e) => { setSelectedId(e.target.value as Id<'justice_service_organizations'>); setNotice(''); }}>{memberships.map((item) => <option key={item._id} value={item._id}>{item.name}</option>)}</select></label>}
+    {memberships === undefined || record === undefined ? <BrandLoading compact text={c("Loading your organisation…")}/> : !record ? <WorkPanel title={c("No approved organisation linked yet")}><p className="text-sm text-[#6e6879]">{c("Your LSF-approved professional affiliation will appear here when it is connected to your account.")}</p></WorkPanel> : <>
+      <nav className="work-tabs" aria-label={c("Organisation sections")}>
+        {([['services', 'Services & capacity'], ['team', 'Team & access'], ['trust', 'Trust & corrections']] as const).map(([value, label]) => (
+          <button key={value} type="button" aria-current={tab === value ? 'page' : undefined} onClick={() => setTab(value)}>{c(label)}</button>
+        ))}
+      </nav>
+      {notice && <p role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
+      {tab === 'services' && <div className="space-y-6">
+        <WorkPanel title={c("Our services")} description={c("Update intake availability and available places for each service point.")}>
+          <SearchFilterBar value={search} onChange={setSearch} placeholder={c("Find a service or place")} />
+          {record.services.length === 0 ? <p className="text-sm text-[#6e6879]">{c("No service points are linked to this organisation yet.")}</p> : <div className="space-y-4">{record.services.filter(service => [service.name,service.region,service.district].join(" ").toLowerCase().includes(search.trim().toLowerCase())).map((service) => <ServiceCard key={service._id} service={service} canManage={canManage} organisationVerified={record.organization.verificationStatus === 'verified'} onNotice={setNotice} />)}</div>}
+          {record.services.length > 0 && !record.services.some(service => [service.name,service.region,service.district].join(" ").toLowerCase().includes(search.trim().toLowerCase())) && <p className="mt-3 text-sm">{c("No matching services.")}</p>}
+        </WorkPanel>
+        <ProviderRoutingSetup />
+      </div>}
+      {tab === 'team' && <div className="grid gap-6 lg:grid-cols-2">
+        {canManage && selected && record.organization.verificationStatus === 'verified' && record.organization.referralAgreementStatus === 'active' && <ProviderInviteManager key={selected._id} organizationId={selected._id} />}
+        <WorkPanel title={c("People with access")} description={c("LSF approves new memberships and handles access revocation.")}>
+          {!canManage ? <p className="text-sm text-[#6e6879]">{c("Only organisation coordinators can manage team members.")}</p> : members === undefined ? <BrandLoading compact text={c("Loading members…")}/> : members.length === 0 ? <p className="text-sm">{c("No linked professional roles.")}</p> : <ul className="space-y-3">{members.map((member) => <li key={member.id} className="rounded-xl border border-[#e8e5ed] bg-[#faf8fc] p-3"><p className="font-semibold text-[#292735]">{member.name}</p><p className="text-xs capitalize text-[#6e6879]">{statusLabel(member.role)} · {statusLabel(member.status)}</p></li>)}</ul>}
+        </WorkPanel>
+      </div>}
+      {tab === 'trust' && <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <WorkPanel title={c("Trust and safeguarding")}>
+          <dl className="space-y-3 text-sm">
+            <div className="flex items-center gap-2 text-primary"><ShieldCheck className="h-5 w-5" /><span className="font-semibold">{c("Verification status")}</span></div>
+            <div><dt className="text-[#6e6879]">{c("Verification")}</dt><dd className="font-semibold capitalize">{statusLabel(record.organization.verificationStatus)}</dd></div>
+            <div><dt className="text-[#6e6879]">{c("Referral agreement")}</dt><dd className="font-semibold capitalize">{statusLabel(record.organization.referralAgreementStatus)}</dd></div>
+            <div><dt className="text-[#6e6879]">{c("Safeguarding")}</dt><dd className="font-semibold">{record.organization.safeguardingReady ? c("Ready") : c("Needs LSF review")}</dd></div>
+            {record.organization.slaHours && <div><dt className="text-[#6e6879]">{c("Response target")}</dt><dd className="font-semibold">{record.organization.slaHours}{c(" hours")}</dd></div>}
+          </dl>
+        </WorkPanel>
+        <WorkPanel title={c("My correction requests")} description={c("Your latest 50 requests. LSF reviews changes before they appear in public.")}>
+          {record.corrections.length ? record.corrections.map(item => <article key={item._id} className="border-t border-[#e8e5ed] py-3 first:border-t-0 first:pt-0"><strong>{record.services.find(service => service._id === item.serviceId)?.name ?? c("Service record")}</strong><p className="mb-1 text-sm">{item.status === "pending" ? c("Waiting for LSF review") : item.status === "applied" ? c("Correction applied") : c("Not approved")} · {new Date(item.submittedAt).toLocaleDateString(locale === "sw" ? "sw-TZ" : "en-TZ", {timeZone:"Africa/Dar_es_Salaam"})}</p><p className="mb-0 whitespace-pre-wrap text-sm text-[#6e6879]">{item.proposedDetails}</p></article>) : <p className="mb-0 text-sm text-[#6e6879]">{c("No correction requests yet.")}</p>}
+        </WorkPanel>
+      </div>}
+    </>}
+  </main></Layout>;
 }
 
 function ServiceCard({ service, canManage, organisationVerified, onNotice }: { service: { _id: Id<'justice_services'>; name: string; district: string; region: string; verificationStatus: string; active: boolean; currentIntakeState: IntakeState; capacity?: number; servicePointType: string; phone?: string; openingHours?: string }; canManage: boolean; organisationVerified: boolean; onNotice: (notice: string) => void }) {

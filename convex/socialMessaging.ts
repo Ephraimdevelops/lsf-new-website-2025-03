@@ -1,10 +1,11 @@
+import {answerEvidenceDelivery,answerEvidenceChangedReply} from "./lib/answerEvidenceDelivery";
 import {formatHakiReply,selectConversationRecall,briefReplyPreference} from "./lib/saadaVoice";
 import {v} from 'convex/values';
 import {paginationOptsValidator} from 'convex/server';
 import {query,mutation,internalMutation,internalQuery} from './_generated/server';
 import {internal} from './_generated/api';
 import {requireAnyRole} from './lib/auth';
-import {socialTriage,socialLocale,handoffReply,consentReply,aiContinuationReply,acceptsSocialConsent} from './lib/socialTriage';
+import {socialTriage,socialLocale,handoffReply,consentReply,aiContinuationReply,acceptsSocialConsent,isDataDeletionRequest,deletionConfirmationReply,isSafeHouseOrSensitiveGbv,sensitiveSafeHouseReply} from './lib/socialTriage';
 import {recordShownReferences} from './lib/aiCorrections';
 import {responseLocale} from './lib/saadaLanguage';
 import {humanHandoffState,humanHandoffPatch,resumedAIReply} from './lib/socialHandoff';
@@ -31,6 +32,18 @@ export const receive=internalMutation({args:{channel,account:v.string(),sender:v
     const patch={humanMode:false,humanModeUntil:undefined,humanModeReason:undefined,updatedAt:Date.now()};
     await ctx.db.patch(conversation._id,patch);conversation={...conversation,...patch};
   }
+  const locale=responseLocale(args.text,conversation.replyLocale,recent.filter(x=>!x.staffReply).reverse().map(x=>x.text));
+  if(isDataDeletionRequest(args.text)){
+    await ctx.db.patch(conversation._id,{consent:false,voiceConsent:false,humanMode:true,humanModeReason:'ai_opt_out',humanModeUntil:undefined,replyLocale:locale,updatedAt:Date.now()});
+    const senderMsgs=await ctx.db.query('social_messages').withIndex('by_sender',q=>q.eq('channel',args.channel).eq('account',args.account).eq('sender',args.sender)).collect();
+    for(const m of senderMsgs){
+      await ctx.db.patch(m._id,{text:'[Redacted by user request]',transcribedText:undefined,draft:undefined,approvedText:m.approvedText?'[Redacted by user request]':undefined});
+    }
+    const confirmText=deletionConfirmationReply(locale);
+    const id=await ctx.db.insert('social_messages',{...args,text:'[Opt-out / deletion request]',replyLocale:locale,status:'approved',approvedText:confirmText,automatic:true,escalationReason:'ai_opt_out'});
+    await ctx.scheduler.runAfter(0,internal.socialMessagingActions.send,{id});
+    return;
+  }
   const signal=socialTriage(args.text);
   const reason=signal==='human_request'?signal:null;
   const accepted=acceptsSocialConsent(args.text,recent.find(x=>!x.staffReply));
@@ -43,7 +56,6 @@ export const receive=internalMutation({args:{channel,account:v.string(),sender:v
     const patch=humanHandoffPatch(previousHandoff.active&&['urgent_safety','sensitive_case','ai_opt_out'].includes(previousHandoff.reason)?previousHandoff.reason:reason,Date.now(),args.text);
     await ctx.db.patch(conversation._id,{...patch,...(patch.humanModeReason==='ai_opt_out'?{consent:false,voiceConsent:false}:{})});
   }
-  const locale=responseLocale(args.text,conversation.replyLocale,recent.filter(x=>!x.staffReply).reverse().map(x=>x.text));
   const briefReply=briefReplyPreference(args.text,[],conversation.briefReply);
   await ctx.db.patch(conversation._id,{replyLocale:locale,briefReply});
   const pendingVoice=accepted?recent.find(x=>!x.staffReply):undefined;
@@ -52,9 +64,11 @@ export const receive=internalMutation({args:{channel,account:v.string(),sender:v
   const voiceMedia=args.mediaId??inheritedVoice?.mediaId;
   const canTranscribe=args.channel==='whatsapp'&&!!voiceMedia&&/^\d{5,40}$/.test(voiceMedia)&&conversation.consent&&!!conversation.voiceConsent&&!escalate;
   const isVoice=args.inputType==='audio'||!!inheritedVoice;
+  const isSensitiveSafeHouse=isSafeHouseOrSensitiveGbv(args.text);
   const voiceNotice='I received your voice note, but voice transcription is not available here yet. Please type your question, or reply HUMAN for the LSF team.\n\nNimepokea ujumbe wako wa sauti, lakini bado siwezi kuusikiliza hapa. Tafadhali andika swali lako, au jibu MTU kwa msaada wa timu ya LSF.';
-  const automaticReply=isVoice&&!escalate&&!canTranscribe?(args.channel==='whatsapp'&&voiceMedia&&(!conversation.consent||!conversation.voiceConsent)?(locale==='sw'?'Nimepokea ujumbe wako wa sauti. Ukiidhinisha, huduma ya AI itausoma kuwa maandishi ili nikujibu.':'I received your voice note. With your agreement, an AI service will transcribe it so I can answer.')+'\n\n'+consentReply(locale):voiceNotice+(!conversation.consent?'\n\n'+consentReply(locale):'')):reason&&!conversation.humanMode?handoffReply(locale):!escalate&&!conversation.consent&&!accepted?consentReply(locale):undefined;
-  const id=await ctx.db.insert('social_messages',{...args,replyLocale:locale,briefReply,...(inheritedVoice?{voiceSourceMessageId:inheritedVoice._id}:{}),...(isVoice&&voiceMedia?{inputType:'audio' as const,mediaId:voiceMedia,transcriptionStatus:canTranscribe?'pending':'awaiting_consent'}:{}),status:automaticReply?'approved':escalate?'escalated':'drafting',...(resumeForNewMessage&&!escalate?{resumedAfterHandoff:true}:{}),...(escalate?{escalationReason:reason||'human_takeover'}:{}),...(automaticReply?{approvedText:formatHakiReply(automaticReply),automatic:true}:{})});
+  const automaticReply=isSensitiveSafeHouse&&!reason?sensitiveSafeHouseReply(locale):isVoice&&!escalate&&!canTranscribe?(args.channel==='whatsapp'&&voiceMedia&&(!conversation.consent||!conversation.voiceConsent)?(locale==='sw'?'Nimepokea ujumbe wako wa sauti. Ukiidhinisha, huduma ya AI itausoma kuwa maandishi ili nikujibu.':'I received your voice note. With your agreement, an AI service will transcribe it so I can answer.')+'\n\n'+consentReply(locale):voiceNotice+(!conversation.consent?'\n\n'+consentReply(locale):'')):reason&&!conversation.humanMode?handoffReply(locale):!escalate&&!conversation.consent&&!accepted?consentReply(locale):undefined;
+  const escalationReason=reason||(isSensitiveSafeHouse?'sensitive_gbv_safehouse':undefined)||(escalate?'human_takeover':undefined);
+  const id=await ctx.db.insert('social_messages',{...args,replyLocale:locale,briefReply,...(inheritedVoice?{voiceSourceMessageId:inheritedVoice._id}:{}),...(isVoice&&voiceMedia?{inputType:'audio' as const,mediaId:voiceMedia,transcriptionStatus:canTranscribe?'pending':'awaiting_consent'}:{}),status:automaticReply?'approved':escalate?'escalated':'drafting',...(resumeForNewMessage&&!escalate?{resumedAfterHandoff:true}:{}),...(escalationReason?{escalationReason}:{}),...(automaticReply?{approvedText:formatHakiReply(automaticReply),automatic:true}:{})});
   if(inheritedVoice)await ctx.db.patch(inheritedVoice._id,{transcriptionStatus:'linked'});
   if(automaticReply)await ctx.scheduler.runAfter(0,internal.socialMessagingActions.send,{id});
   else if(!escalate)await ctx.scheduler.runAfter(0,canTranscribe?internal.socialVoice.transcribe:internal.socialMessagingActions.draft,{id});
@@ -76,13 +90,15 @@ export const approve=mutation({args:{id:v.id('social_messages'),text:v.string()}
   await ctx.db.patch(id,{status:'approved',automatic:false,approvedText:text.trim(),approvedBy:user._id,approvedAt:Date.now()});await ctx.scheduler.runAfter(0,internal.socialMessagingActions.send,{id});
 }});
 export const get=internalQuery({args:{id:v.id('social_messages')},handler:async(ctx,{id})=>ctx.db.get(id)});
-export const finishDraft=internalMutation({args:{id:v.id('social_messages'),text:v.optional(v.string()),kind:v.optional(v.string()),escalate:v.optional(v.string()),tools:v.optional(v.array(v.string())),sources:v.optional(v.array(v.string())),promptVersion:v.optional(v.string()),references:v.optional(v.array(v.object({id:v.string(),title:v.string(),kind:v.string(),url:v.optional(v.string()),phone:v.optional(v.string())})))},handler:async(ctx,{id,text,kind,escalate,tools,sources,promptVersion,references})=>{
+export const finishDraft=internalMutation({args:{id:v.id('social_messages'),text:v.optional(v.string()),kind:v.optional(v.string()),escalate:v.optional(v.string()),tools:v.optional(v.array(v.string())),sources:v.optional(v.array(v.string())),promptVersion:v.optional(v.string()),legalEvidenceIds:v.optional(v.array(v.string())),evidenceReferences:v.optional(v.array(v.object({id:v.string(),kind:v.string(),phone:v.optional(v.string()),revision:v.optional(v.string())}))),references:v.optional(v.array(v.object({id:v.string(),title:v.string(),kind:v.string(),url:v.optional(v.string()),phone:v.optional(v.string()),revision:v.optional(v.string())})))},handler:async(ctx,{id,text,kind,escalate,tools,sources,promptVersion,legalEvidenceIds,evidenceReferences,references})=>{
   const row=await ctx.db.get(id);if(row?.status!=='drafting')return;
   if(tools||sources||promptVersion)await ctx.db.patch(id,{...(tools?{aiTools:tools.slice(0,6)}:{}),...(sources?{aiSourceUrls:sources.slice(0,3)}:{}),...(promptVersion?{aiPromptVersion:promptVersion}:{})});
   const conversation=await ctx.db.query('social_conversations').withIndex('by_identity',q=>q.eq('channel',row.channel).eq('account',row.account).eq('sender',row.sender)).unique();
   const latest=await ctx.db.query('social_messages').withIndex('by_sender',q=>q.eq('channel',row.channel).eq('account',row.account).eq('sender',row.sender)).order('desc').first();
   if(latest?._id!==id&&!row.consentConfirmedBy){await ctx.db.patch(id,{status:'superseded',...(text?{draft:text}:{})});return;}
-  const reason=escalate||(!text?'ai_unavailable':undefined);
+  let reason=escalate||(!text?'ai_unavailable':undefined);
+  const contextReferences=[...(references??[]),...(evidenceReferences??[]),...(legalEvidenceIds??[]).map(id=>({id,kind:'legal'}))];
+  if(!reason){const evidence=await answerEvidenceDelivery(ctx,{references:contextReferences,scope:conversation?'social:'+conversation._id:'',requireLegal:kind==='legal'});if(evidence.blocked)reason=evidence.reason;}
   if(conversation?.humanMode){
     await ctx.db.patch(id,{status:'escalated',escalationReason:conversation.humanModeReason||'human_takeover',...(text?{draft:text}:{})});
     return;
@@ -92,7 +108,7 @@ export const finishDraft=internalMutation({args:{id:v.id('social_messages'),text
   const recent=await ctx.db.query('social_messages').withIndex('by_sender',q=>q.eq('channel',row.channel).eq('account',row.account).eq('sender',row.sender)).order('desc').take(25);
   const locale=row.transcriptionLocale??row.replyLocale??responseLocale(row.transcribedText??row.text,conversation?.replyLocale,recent.filter(x=>!x.staffReply&&x._id!==id).reverse().map(x=>x.transcribedText??x.text));
   const reply=formatHakiReply(reason?aiContinuationReply(locale,reason):text!);
-  await ctx.db.patch(id,{status:'approved',automatic:true,aiKind:reason?'information':kind,...(!reason&&references?{aiReferences:references.slice(0,20)}:{}),escalationReason:undefined,...(reason?{error:'AI answer withheld: '+reason}:{}),approvedText:row.resumedAfterHandoff?resumedAIReply(reply,locale):reply});
+  await ctx.db.patch(id,{status:'approved',automatic:true,aiKind:reason?'information':kind,aiReferences:reason?[]:(references??[]).slice(0,20),aiLegalEvidenceIds:reason?[]:[...new Set(legalEvidenceIds??[])].slice(0,100),aiEvidenceReferences:reason?[]:(evidenceReferences??[]).slice(0,100),...(reason?{aiSourceUrls:[]}:{}),escalationReason:undefined,...(reason?{error:'AI answer withheld: '+reason}:{}),approvedText:row.resumedAfterHandoff?resumedAIReply(reply,locale):reply});
   await ctx.scheduler.runAfter(0,internal.socialMessagingActions.send,{id});
 }});
 export const claimSend=internalMutation({args:{id:v.id('social_messages')},handler:async(ctx,{id})=>{
@@ -101,7 +117,15 @@ export const claimSend=internalMutation({args:{id:v.id('social_messages')},handl
  const conversation=await ctx.db.query('social_conversations').withIndex('by_identity',q=>q.eq('channel',row.channel).eq('account',row.account).eq('sender',row.sender)).unique();
  const latest=await ctx.db.query('social_messages').withIndex('by_sender',q=>q.eq('channel',row.channel).eq('account',row.account).eq('sender',row.sender)).order('desc').first();
  const activeHandoff=conversation&&humanHandoffState(conversation,Date.now(),row.escalationReason).active;
- if(latest?._id!==id||(row.escalationReason?!activeHandoff:conversation?.humanMode)){await ctx.db.patch(id,{status:'superseded'});return null;}
+ const isEscalatedSafetyReply=row.escalationReason&&row.escalationReason!=='sensitive_gbv_safehouse';
+ if(latest?._id!==id||(isEscalatedSafetyReply?!activeHandoff:conversation?.humanMode)){await ctx.db.patch(id,{status:'superseded'});return null;}
+ const evidence=await answerEvidenceDelivery(ctx,{references:[...(row.aiReferences??[]),...(row.aiEvidenceReferences??[]),...(row.aiLegalEvidenceIds??[]).map(id=>({id,kind:'legal'}))],scope:conversation?'social:'+conversation._id:'',requireLegal:row.aiKind==='legal'});
+ if(evidence.blocked){
+  const locale=row.transcriptionLocale??row.replyLocale??conversation?.replyLocale??socialLocale(row.transcribedText??row.text);
+  const reply=formatHakiReply(answerEvidenceChangedReply(locale,evidence.reason));
+  const safe={approvedText:row.resumedAfterHandoff?resumedAIReply(reply,locale):reply,aiKind:'information',aiReferences:[],aiEvidenceReferences:[],aiLegalEvidenceIds:[],aiSourceUrls:[],error:'AI answer withheld: '+evidence.reason};
+  await ctx.db.patch(id,{status:'sending',...safe});return {...row,...safe,status:'sending'};
+ }
  await ctx.db.patch(id,{status:'sending'});return row;}
  const actor=row.approvedBy?await ctx.db.get(row.approvedBy):null;
  if(!actor||actor.isDeleted||!row.approvedText||Date.now()-row.sentAt>23*60*60*1000)return null;
@@ -184,4 +208,18 @@ export const claimTyping=internalMutation({args:{id:v.id('social_messages')},han
  const latest=await ctx.db.query('social_messages').withIndex('by_sender',q=>q.eq('channel',row.channel).eq('account',row.account).eq('sender',row.sender)).order('desc').first();
  if(!c?.consent||c.humanMode||latest?._id!==id)return null;
  await ctx.db.patch(id,{typingStartedAt:Date.now()});return row;
+}});
+
+export const purgeExpiredSocialData=internalMutation({args:{retentionDays:v.optional(v.number()),limit:v.optional(v.number())},handler:async(ctx,args)=>{
+ const days=Math.max(args.retentionDays??90,30);
+ const cutoff=Date.now()-days*24*60*60*1000;
+ const batch=await ctx.db.query('social_messages').order('asc').take(args.limit??200);
+ let redacted=0;
+ for(const row of batch){
+  if(row.sentAt<cutoff&&row.text!=='[Redacted after retention window]'){
+   await ctx.db.patch(row._id,{text:'[Redacted after retention window]',transcribedText:undefined,draft:undefined,approvedText:row.approvedText?'[Redacted after retention window]':undefined});
+   redacted++;
+  }
+ }
+ return {redacted};
 }});

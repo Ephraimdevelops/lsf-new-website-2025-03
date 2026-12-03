@@ -49,7 +49,7 @@ export function savedFactsReply(text:string,facts:Record<string,string|undefined
  return parts.join('\n\n');
 }
 
-export function wantsBriefReply(text:string){return /\b(?:fupish[a-z]*|nifupish[a-z]*|maelezo mengi|malezo mengi|sijakuelewa|sijaelewa|sielewi|sija kuelewa|simpler|shorter|brief|too (?:long|much)|don.t understand|didn.t understand)\b/i.test(text);}
+export function wantsBriefReply(text:string){return /\b(?:kwa (?:kifupi|ufupi)|jibu fupi|fupish[a-z]*|nifupish[a-z]*|maelezo mengi|malezo mengi|sijakuelewa|sijaelewa|sielewi|sija kuelewa|simpler|shorter|brief|too (?:long|much)|don.t understand|didn.t understand)\b/i.test(text);}
 export function plainVocabularyReply(text:string,locale:string){
  if(!/^(?:(?:samahani|naomba|tafadhali)\s+)?(?:(?:rasimu|rasimi|rasmu)\s+(?:ni nini|maana yake nini)|(?:what (?:is|does)|define)\s+(?:a\s+)?draft(?:\s+mean)?)[?.!\s]*$/i.test(text.trim()))return;
  return locale==='sw'?'Rasimu ni mfano wa kwanza wa barua au maandishi, ambao unaweza kuubadilisha kabla ya kuutumia.':'A draft is a first version of a letter or document that you can change before using it.';

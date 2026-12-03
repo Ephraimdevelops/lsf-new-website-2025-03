@@ -9,6 +9,8 @@ export function requireReadySourceForApproval(source: {
   versionLabel?: string;
   reviewDueAt?: number;
 }, hasIndexedChunk: boolean, now: number) {
+  if(!['legal_reference','lsf_knowledge'].includes(source.sourceType??''))throw new Error('Choose whether this source is legal guidance or LSF information before approval.');
+  if(source.sourceType==='legal_reference'&&!['national','tanzania_mainland','zanzibar'].includes(source.jurisdiction??''))throw new Error('Confirm the applicable legal jurisdiction before approval.');
   if(source.sourceType==='lsf_knowledge'&&source.publicationStatus!=='published')throw new Error('Confirm an authorised published version before approving LSF information for public AI answers. Drafts stay in review.');
   if (source.indexingStatus !== "ready" || !source.processedAt || !hasIndexedChunk) {
     throw new Error("Source indexing must finish with searchable content before approval.");

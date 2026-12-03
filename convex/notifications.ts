@@ -28,6 +28,7 @@ const defaultPreferences = {
 const pushCopy: Record<string, { title: string; body: string }> = {
   "request.message": { title: "Haki Yangu update", body: "There is a new message in Haki Yangu. Open the app to read it." },
   "request.submitted": { title: "Haki Yangu update", body: "Your request was received." },
+  "case.chat_opened": { title: "Haki Yangu update", body: "A case conversation is ready in the app." },
   "case.created": { title: "Haki Yangu update", body: "Your request is being reviewed." },
   "assignment.offered": { title: "Haki Yangu assignment", body: "You have a new assignment to review." },
   "assignment.accepted": { title: "Haki Yangu update", body: "There is an update on your support." },
@@ -104,6 +105,23 @@ export const markRead = mutation({
     }
     if (!notification.readAt) await ctx.db.patch(notification._id, { readAt: Date.now() });
     return { success: true };
+  },
+});
+
+export const markConversationRead = mutation({
+  args: {
+    resourceType: v.union(v.literal("case"), v.literal("legal_help_request"), v.literal("paralegal_chat")),
+    resourceId: v.string(),
+  },
+  handler: async (ctx, { resourceType, resourceId }) => {
+    const { user } = await requireAuthenticatedUser(ctx);
+    const events = await ctx.db.query("notifications")
+      .withIndex("by_user_resource", q => q.eq("userId", user._id).eq("resourceType", resourceType).eq("resourceId", resourceId))
+      .filter(q => q.and(q.eq(q.field("readAt"), undefined),
+        q.or(q.eq(q.field("type"), "message.received"), q.eq(q.field("type"), "request.message"), q.eq(q.field("type"), "case.chat_opened"))))
+      .take(100);
+    const now = Date.now();
+    await Promise.all(events.map(event => ctx.db.patch(event._id, { readAt: now })));
   },
 });
 

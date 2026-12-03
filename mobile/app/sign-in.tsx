@@ -1,3 +1,4 @@
+import { normalizeTanzanianMobile } from "../../shared/tanzaniaPhone";
 import { securityMethod } from "../../shared/plainLanguage";
 import { plainError } from "../../shared/plainLanguage";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -7,8 +8,9 @@ import * as WebBrowser from "expo-web-browser";
 import Constants from "expo-constants";
 import { useSSO } from "@clerk/clerk-expo";
 import { useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { BrandMark } from "../src/components/BrandMark";
+import { AuthField as Field } from "../src/components/AuthField";
 import { AuthVisual } from "../src/components/AuthVisual";
 import { CivicIllustration } from "../src/components/CivicIllustration";
 import { Button } from "../src/components/Button";
@@ -60,6 +62,7 @@ function ConfiguredSignInScreen() {
   const [code, setCode] = useState("");
   const [pendingVerification, setPendingVerification] = useState(false);
   const [pendingReset, setPendingReset] = useState(false);
+  const [pendingPhoneSignIn, setPendingPhoneSignIn] = useState(false);
   const [secondFactor, setSecondFactor] = useState<SecondFactor | null>(null);
   const [factorOptions, setFactorOptions] = useState<SecondFactor[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -97,14 +100,16 @@ function ConfiguredSignInScreen() {
     else router.replace("/(tabs)");
   }
 
-  async function submit() {
-    const identifier = identifierMethod === "phone" ? phone.trim() : email.trim();
+  const normalizedPhone = normalizeTanzanianMobile(phone) ?? phone.trim();
+
+  async function submit(usePhoneCode = pendingPhoneSignIn) {
+    const identifier = identifierMethod === "phone" ? normalizedPhone : email.trim();
     setErrorMessage("");
     if (!secondFactor && (!identifier || identifierMethod === "phone" && !/^\+[1-9]\d{7,14}$/.test(identifier) || identifierMethod === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier))) {
-      setErrorMessage(identifierMethod === "phone" ? (locale === "sw" ? "Weka namba kamili pamoja na msimbo wa nchi, kwa mfano +255..." : "Enter the full number with country code, for example +255...") : (locale === "sw" ? "Weka barua pepe sahihi." : "Enter a valid email address."));
+      setErrorMessage(identifierMethod === "phone" ? (locale === "sw" ? "Weka namba ya simu, kwa mfano 0712 345 678 au +255712345678." : "Enter a phone number, for example 0712 345 678 or +255712345678.") : (locale === "sw" ? "Weka barua pepe sahihi." : "Enter a valid email address."));
       return;
     }
-    if (!secondFactor && (mode === "signIn" || mode === "signUp" && !pendingVerification || mode === "reset" && pendingReset) && !password) {
+    if (!secondFactor && !usePhoneCode && (mode === "signIn" || mode === "signUp" && !pendingVerification || mode === "reset" && pendingReset) && !password) {
       setErrorMessage(locale === "sw" ? "Weka neno la siri." : "Enter your password.");
       return;
     }
@@ -129,7 +134,20 @@ function ConfiguredSignInScreen() {
       }
       if (mode === "signIn") {
         if (!signInLoaded) return;
-        const attempt = await signIn.create({ identifier, password });
+        if (usePhoneCode && !pendingPhoneSignIn) {
+          await signIn.create({ identifier, strategy: "phone_code" });
+          setPendingPhoneSignIn(true);
+          setCode("");
+          setResendSeconds(30);
+          return;
+        }
+        if (usePhoneCode && !/^\d{6}$/.test(code.trim())) {
+          setErrorMessage(locale === "sw" ? "Weka msimbo wa tarakimu sita." : "Enter the six-digit verification code.");
+          return;
+        }
+        const attempt = usePhoneCode
+          ? await signIn.attemptFirstFactor({ strategy: "phone_code", code: code.trim() })
+          : await signIn.create({ identifier, password });
         if (attempt.status === "complete") {
           await setSignInActive({ session: attempt.createdSessionId });
           returnAfterAuth();
@@ -226,9 +244,13 @@ function ConfiguredSignInScreen() {
         if (!signUp) throw new Error("Start sign-up again to request a new code.");
         if (identifierMethod === "phone") await signUp.preparePhoneNumberVerification({ strategy: "phone_code" });
         else await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
+      } else if (pendingPhoneSignIn && mode === "signIn") {
+        if (!signIn) throw new Error("Start sign-in again to request a new code.");
+        await signIn.create({ strategy: "phone_code", identifier: normalizedPhone });
+        setCode("");
       } else if (mode === "reset" && pendingReset) {
         if (!signIn) throw new Error("Start recovery again to request a new code.");
-        await signIn.create({ strategy: identifierMethod === "phone" ? "reset_password_phone_code" : "reset_password_email_code", identifier: identifierMethod === "phone" ? phone.trim() : email.trim() });
+        await signIn.create({ strategy: identifierMethod === "phone" ? "reset_password_phone_code" : "reset_password_email_code", identifier: identifierMethod === "phone" ? normalizedPhone : email.trim() });
       } else return;
       setResendSeconds(30);
       setErrorMessage("");
@@ -240,6 +262,7 @@ function ConfiguredSignInScreen() {
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
     setPendingVerification(false);
+    setPendingPhoneSignIn(false);
     setPendingReset(false);
     setSecondFactor(null);
     setFactorOptions([]);
@@ -251,6 +274,7 @@ function ConfiguredSignInScreen() {
   function switchIdentifierMethod(nextMethod: IdentifierMethod) {
     setIdentifierMethod(nextMethod);
     setPendingVerification(false);
+    setPendingPhoneSignIn(false);
     setSecondFactor(null);
     setCode("");
     setErrorMessage("");
@@ -263,10 +287,10 @@ function ConfiguredSignInScreen() {
     }
   }, [authLoaded, isSignedIn, mode, returnTo, serviceId]);
 
-  const isCodeStep = !!secondFactor || mode === "signUp" && pendingVerification || mode === "reset" && pendingReset;
+  const isCodeStep = !!secondFactor || pendingPhoneSignIn || mode === "signUp" && pendingVerification || mode === "reset" && pendingReset;
   const isRecovery = mode === "reset";
-  const contact = identifierMethod === "phone" ? phone.trim() : email.trim();
-  const title = secondFactor ? (locale === "sw" ? "Thibitisha kuingia" : "Verify sign in")
+  const contact = identifierMethod === "phone" ? normalizedPhone : email.trim();
+  const title = secondFactor || pendingPhoneSignIn ? (locale === "sw" ? "Thibitisha kuingia" : "Verify sign in")
     : mode === "signUp" && pendingVerification ? (locale === "sw" ? "Thibitisha akaunti yako" : "Verify your account")
     : mode === "reset" && pendingReset ? (locale === "sw" ? "Weka neno la siri jipya" : "Set a new password")
     : mode === "reset" ? (locale === "sw" ? "Rejesha akaunti" : "Recover your account")
@@ -276,7 +300,9 @@ function ConfiguredSignInScreen() {
     ? secondFactor === "totp" ? (locale === "sw" ? "Weka msimbo kutoka kwenye programu yako ya usalama." : "Enter the code from your authenticator app.")
     : secondFactor === "backup_code" ? (locale === "sw" ? "Weka msimbo wako wa akiba." : "Enter one of your backup codes.")
     : (locale === "sw" ? `Weka msimbo wa tarakimu sita uliotumwa kwa ${contact || "akaunti yako"}.` : `Enter the six-digit code sent to ${contact || "your account"}.`)
+    : isRecovery && identifierMethod === "phone" ? (locale === "sw" ? "Weka namba yako ya simu ili upokee msimbo wa kurejesha akaunti." : "Enter your phone number to receive a recovery code.")
     : isRecovery ? (locale === "sw" ? "Weka barua pepe yako tupate kukutumia msimbo wa kurejesha." : "Enter your email to receive a recovery code.")
+    : mode === "signUp" && identifierMethod === "phone" ? (locale === "sw" ? "Tumia namba ya simu na neno la siri. Tutakutumia msimbo kwa SMS." : "Use your phone number and a password. We’ll send you a code by SMS.")
     : mode === "signUp" ? (locale === "sw" ? "Tumia barua pepe na neno la siri. Tutakuuliza jina na jukumu baadaye." : "Start with email and a password. Name and role come next.")
     : (locale === "sw" ? "Tumia akaunti yako ya Haki Yangu." : "Use the same account you use on the website.");
 
@@ -312,7 +338,12 @@ function ConfiguredSignInScreen() {
           <Pressable accessibilityRole="tab" accessibilityState={{ selected: identifierMethod === "phone" }} style={[styles.methodButton, identifierMethod === "phone" && styles.methodButtonActive]} onPress={() => switchIdentifierMethod("phone")}><Ionicons name="call-outline" size={18} color={identifierMethod === "phone" ? colors.burgundy : colors.inkMuted} /><Text style={[styles.methodText, identifierMethod === "phone" && styles.methodTextActive]}>{locale === "sw" ? "Simu" : "Phone"}</Text></Pressable>
         </View> : null}
 
-        {!isCodeStep && (identifierMethod === "email" ? <Field label={locale === "sw" ? "Barua pepe" : "Email address"} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="asha@example.com" icon="mail-outline" /> : <Field label={locale === "sw" ? "Namba ya simu" : "Phone number"} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoCapitalize="none" placeholder="+255712345678" icon="call-outline" />)}
+        {!isCodeStep && (identifierMethod === "email" ? <Field label={locale === "sw" ? "Barua pepe" : "Email address"} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="asha@example.com" icon="mail-outline" /> : <Field label={locale === "sw" ? "Namba ya simu" : "Phone number"} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoCapitalize="none" placeholder="0712 345 678" icon="call-outline" />)}
+        {!isCodeStep && !isRecovery && identifierMethod === "phone" ? <Text style={styles.helper}>
+          {mode === "signUp"
+            ? (locale === "sw" ? "Tumia namba hii kuingia tena kwenye akaunti yako." : "Use this number to sign in next time.")
+            : (locale === "sw" ? "Tumia namba iliyothibitishwa kwenye akaunti yako." : "Use the verified number already linked to your account.")}
+        </Text> : null}
         {!isCodeStep && !isRecovery ? <Field label={locale === "sw" ? "Neno la siri" : "Password"} value={password} onChangeText={setPassword} secureTextEntry placeholder={locale === "sw" ? "Weka neno la siri" : "Enter your password"} icon="lock-closed-outline" /> : null}
         {isCodeStep ? <Field label={secondFactor === "backup_code" ? (locale === "sw" ? "Msimbo wa akiba" : "Backup code") : (locale === "sw" ? "Msimbo wa uthibitisho" : "Verification code")} value={code} onChangeText={setCode} keyboardType={secondFactor === "backup_code" ? "default" : "number-pad"} placeholder="••••••" icon="keypad-outline" maxLength={secondFactor === "backup_code" ? undefined : 6} oneTimeCode /> : null}
         {mode === "reset" && pendingReset && !secondFactor ? <Field label={locale === "sw" ? "Neno la siri jipya" : "New password"} value={password} onChangeText={setPassword} secureTextEntry placeholder={locale === "sw" ? "Weka neno la siri jipya" : "Enter a new password"} icon="lock-closed-outline" /> : null}
@@ -321,49 +352,19 @@ function ConfiguredSignInScreen() {
         {secondFactor && factorOptions.length > 1 ? <View style={styles.factorList}>{factorOptions.map((factor) => <Pressable key={factor} accessibilityRole="button" disabled={submitting} onPress={() => { if (signIn) void chooseSecondFactor(signIn, factor).catch((error) => setErrorMessage(plainError(error, locale))); }} style={[styles.factorButton, factor === secondFactor && styles.factorSelected]}><Text style={styles.factorText}>{securityMethod(factor, locale)}</Text></Pressable>)}</View> : null}
         {errorMessage ? <View style={styles.errorPanel} accessibilityRole="alert"><Ionicons name="information-circle-outline" size={20} color={colors.danger} /><Text style={styles.errorText}>{errorMessage}</Text></View> : null}
 
-        <Button label={secondFactor ? (locale === "sw" ? "Thibitisha" : "Verify") : mode === "signIn" ? (locale === "sw" ? "Ingia" : "Sign in") : mode === "reset" ? pendingReset ? (locale === "sw" ? "Weka neno la siri jipya" : "Set new password") : (locale === "sw" ? "Tuma msimbo" : "Send recovery code") : pendingVerification ? (locale === "sw" ? "Thibitisha" : "Verify account") : (locale === "sw" ? "Tengeneza akaunti" : "Create account")} loading={submitting} disabled={submitting || !signInLoaded || !signUpLoaded} onPress={() => void submit()} style={styles.primaryButton} />
+        <Button label={secondFactor || pendingPhoneSignIn ? (locale === "sw" ? "Thibitisha" : "Verify") : mode === "signIn" ? (locale === "sw" ? "Ingia" : "Sign in") : mode === "reset" ? pendingReset ? (locale === "sw" ? "Weka neno la siri jipya" : "Set new password") : (locale === "sw" ? "Tuma msimbo" : "Send recovery code") : pendingVerification ? (locale === "sw" ? "Thibitisha" : "Verify account") : (locale === "sw" ? "Tengeneza akaunti" : "Create account")} loading={submitting} disabled={submitting || !signInLoaded || !signUpLoaded} onPress={() => void submit()} style={styles.primaryButton} />
         {isCodeStep && (secondFactor === "email_code" || secondFactor === "phone_code" || !secondFactor) ? <View style={styles.codeActions}><Pressable accessibilityRole="button" disabled={resendSeconds > 0 || submitting} onPress={() => void resendCode()}><Text style={[styles.link, resendSeconds > 0 && styles.linkDisabled]}>{locale === "sw" ? "Tuma tena" : "Resend code"}</Text></Pressable><Text style={styles.actionDivider}>|</Text><Pressable accessibilityRole="button" onPress={() => secondFactor ? switchMode("signIn") : switchMode(mode)}><Text style={styles.link}>{locale === "sw" ? "Badili mawasiliano" : "Change address"}</Text></Pressable></View> : null}
+        {!isCodeStep && mode === "signIn" && identifierMethod === "phone" && appConfig.phoneAuthEnabled ? (
+          <Pressable accessibilityRole="button" disabled={submitting || !signInLoaded} onPress={() => void submit(true)}>
+            <Text style={styles.linkCenter}>{locale === "sw" ? "Ingia kwa msimbo wa SMS" : "Sign in with an SMS code"}</Text>
+          </Pressable>
+        ) : null}
         {!isCodeStep && mode === "signIn" ? <Pressable accessibilityRole="button" onPress={() => switchMode("reset")}><Text style={styles.linkCenter}>{locale === "sw" ? "Umesahau neno la siri?" : "Forgot password?"}</Text></Pressable> : null}
         {!isCodeStep && mode === "reset" ? <Pressable accessibilityRole="button" onPress={() => switchMode("signIn")}><Text style={styles.linkCenter}>{locale === "sw" ? "Rudi kuingia" : "Back to sign in"}</Text></Pressable> : null}
         {!isCodeStep && mode !== "reset" && (appConfig.googleSsoEnabled || Platform.OS === "ios" && appConfig.appleSsoEnabled) ? <View style={styles.socialGroup}><Text style={styles.socialDivider}>{locale === "sw" ? "AU" : "OR"}</Text>{appConfig.googleSsoEnabled ? <Pressable accessibilityRole="button" disabled={submitting} style={styles.socialButton} onPress={() => void socialSignIn("google")}><Ionicons name="logo-google" size={20} color={colors.burgundy} /><Text style={styles.socialText}>{locale === "sw" ? "Endelea kwa Google" : "Continue with Google"}</Text></Pressable> : null}{Platform.OS === "ios" && appConfig.appleSsoEnabled ? <Pressable accessibilityRole="button" disabled={submitting} style={styles.socialButton} onPress={() => void socialSignIn("apple")}><Ionicons name="logo-apple" size={20} color={colors.ink} /><Text style={styles.socialText}>{locale === "sw" ? "Endelea kwa Apple" : "Continue with Apple"}</Text></Pressable> : null}</View> : null}
         {!isCodeStep && mode !== "reset" ? <View style={styles.trustNote}><Ionicons name="shield-checkmark-outline" size={21} color={colors.teal} /><Text style={styles.trustText}>{locale === "sw" ? "Akaunti moja salama kwa tovuti na programu ya Haki Yangu." : "One secure account for the Haki Yangu website and app."}</Text></View> : null}
       </KeyboardAvoidingView>
     </Screen>
-  );
-}
-
-function Field(props: {
-  label: string;
-  value: string;
-  onChangeText: (value: string) => void;
-  placeholder: string;
-  secureTextEntry?: boolean;
-  keyboardType?: "default" | "email-address" | "number-pad" | "phone-pad";
-  autoCapitalize?: "none" | "sentences" | "words" | "characters";
-  icon?: React.ComponentProps<typeof Ionicons>["name"];
-  maxLength?: number;
-  oneTimeCode?: boolean;
-}) {
-  const [visible, setVisible] = useState(false);
-  const { locale } = useLanguage();
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{props.label}</Text>
-      <View style={styles.inputFrame}>{props.icon ? <Ionicons name={props.icon} size={21} color={colors.inkMuted} /> : null}<TextInput
-        value={props.value}
-        onChangeText={props.onChangeText}
-        placeholder={props.placeholder}
-        placeholderTextColor={colors.inkMuted}
-        secureTextEntry={props.secureTextEntry && !visible}
-        keyboardType={props.keyboardType}
-        autoCapitalize={props.autoCapitalize}
-        autoCorrect={false}
-        maxLength={props.maxLength}
-        textContentType={props.oneTimeCode ? "oneTimeCode" : undefined}
-        accessibilityLabel={props.label}
-        style={styles.input}
-      />{props.secureTextEntry ? <Pressable accessibilityRole="button" accessibilityLabel={locale === "sw" ? (visible ? "Ficha neno la siri" : "Onyesha neno la siri") : (visible ? "Hide password" : "Show password")} onPress={() => setVisible((value) => !value)} style={styles.eyeButton}><Ionicons name={visible ? "eye-off-outline" : "eye-outline"} size={22} color={colors.inkMuted} /></Pressable> : null}</View>
-    </View>
   );
 }
 
@@ -391,11 +392,6 @@ const styles = StyleSheet.create({
   methodButtonActive: { backgroundColor: colors.burgundySoft },
   methodText: { fontFamily: type.bold, color: colors.inkMuted, fontSize: 15 },
   methodTextActive: { color: colors.burgundy },
-  field: { gap: spacing.sm },
-  label: { fontFamily: type.bold, color: colors.ink, fontSize: 16 },
-  inputFrame: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, paddingHorizontal: spacing.md },
-  input: { flex: 1, minHeight: 56, fontFamily: type.regular, color: colors.ink, fontSize: 16 },
-  eyeButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   helper: { color: colors.inkMuted, fontFamily: type.regular, fontSize: 14, lineHeight: 20, marginTop: -spacing.sm },
   resendPanel: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.tealSoft },
   resendCopy: { flex: 1, fontFamily: type.medium, color: colors.ink, fontSize: 15, lineHeight: 21 },

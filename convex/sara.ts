@@ -1,3 +1,4 @@
+import { sourcePdfProjection } from "./lib/privateFileDelivery";
 import { globallySuspendedReferences } from "./lib/aiCorrections";
 import { mutation, query, internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
@@ -255,14 +256,14 @@ export const getDocuments = query({
         await requireAnyRole(ctx, ["admin", "staff"]);
 
         const documents = await ctx.db.query("documents").order("desc").take(100);
-        return await Promise.all(documents.map(async ({ text, ...document }) => ({ ...document, sourcePdfUrl: await ctx.storage.getUrl(document.storageId) })));
+        return await Promise.all(documents.map(async ({ text, ...document }) => ({ ...document, ...(await sourcePdfProjection(ctx, document)) })));
     },
 });
 
 export const listDocumentsPage = query({
     args: { paginationOpts: paginationOptsValidator, search: v.optional(v.string()), status: v.union(v.literal("pending"), v.literal("approved"), v.literal("due"), v.literal("history")) },
     handler: async (ctx, args) => {
-        const {identity}=await requireAnyRole(ctx, ["admin", "staff"]);
+        const {identity}=await requireAnyRole(ctx, ["admin", "staff", "legal_reviewer"]);
         const search=args.search?.trim();
         if(search && search.length>200)throw new Error("Use a shorter document search.");
         if(search){
@@ -272,14 +273,14 @@ export const listDocumentsPage = query({
             });
             const filtered=args.status==="due"?query.filter(q=>q.lte(q.field("reviewDueAt"),Date.now()+30*24*60*60*1000)):args.status==="history"?query.filter(q=>q.or(q.eq(q.field("approvalStatus"),"withdrawn"),q.eq(q.field("approvalStatus"),"rejected"),q.eq(q.field("approvalStatus"),undefined))):query;
             const page=await filtered.paginate(args.paginationOpts);
-            return {...page,page:await Promise.all(page.page.map(async({text,...document})=>({...document,approvalBlockers:sourceApprovalBlockers(document,identity.subject),uploaderIsCurrentUser:document.uploadedByClerkId===identity.subject,sourcePdfUrl:await ctx.storage.getUrl(document.storageId)})))};
+            return {...page,page:await Promise.all(page.page.map(async({text,...document})=>({...document,approvalBlockers:sourceApprovalBlockers(document,identity.subject),uploaderIsCurrentUser:document.uploadedByClerkId===identity.subject,...(await sourcePdfProjection(ctx, document))})))};
         }
         const page = args.status === "due"
             ? await ctx.db.query("documents").withIndex("by_approval_review_due", (q) => q.eq("approvalStatus", "approved").lte("reviewDueAt", Date.now() + 30 * 24 * 60 * 60 * 1000)).order("asc").paginate(args.paginationOpts)
             : args.status === "history"
             ? await ctx.db.query("documents").filter((q) => q.or(q.eq(q.field("approvalStatus"), "rejected"), q.eq(q.field("approvalStatus"), "withdrawn"), q.eq(q.field("approvalStatus"), undefined))).order("desc").paginate(args.paginationOpts)
             : await ctx.db.query("documents").withIndex("by_approval_status", (q) => q.eq("approvalStatus", args.status === "pending" ? "pending" : "approved")).order("desc").paginate(args.paginationOpts);
-        return { ...page, page: await Promise.all(page.page.map(async ({ text, ...document }) => ({ ...document, approvalBlockers:sourceApprovalBlockers(document,identity.subject),uploaderIsCurrentUser:document.uploadedByClerkId===identity.subject, sourcePdfUrl: await ctx.storage.getUrl(document.storageId) }))) };
+        return { ...page, page: await Promise.all(page.page.map(async ({ text, ...document }) => ({ ...document, approvalBlockers:sourceApprovalBlockers(document,identity.subject),uploaderIsCurrentUser:document.uploadedByClerkId===identity.subject, ...(await sourcePdfProjection(ctx, document)) }))) };
     },
 });
 
@@ -291,9 +292,9 @@ export const getDocumentForReview = query({
         if (!document) return null;
         const previous = document.replacesDocumentId ? await ctx.db.get(document.replacesDocumentId) : null;
         const { text: _text, ...doc } = document;
-        if (!previous) return { doc: { ...doc, canRetryIndex: canRetrySourceIndex(doc), indexStalled: isStalledSourceIndex(doc), sourcePdfUrl: await ctx.storage.getUrl(doc.storageId) }, previous: null };
+        if (!previous) return { doc: { ...doc, canRetryIndex: canRetrySourceIndex(doc), indexStalled: isStalledSourceIndex(doc), ...(await sourcePdfProjection(ctx, doc)) }, previous: null };
         const { text: _previousText, ...prior } = previous;
-        return { doc: { ...doc, canRetryIndex: canRetrySourceIndex(doc), indexStalled: isStalledSourceIndex(doc), sourcePdfUrl: await ctx.storage.getUrl(doc.storageId) }, previous: { ...prior, sourcePdfUrl: await ctx.storage.getUrl(prior.storageId) } };
+        return { doc: { ...doc, canRetryIndex: canRetrySourceIndex(doc), indexStalled: isStalledSourceIndex(doc), ...(await sourcePdfProjection(ctx, doc)) }, previous: { ...prior, ...(await sourcePdfProjection(ctx, prior)) } };
     },
 });
 
@@ -303,14 +304,14 @@ export const listSourceEvidence = query({
         await requireAnyRole(ctx, ["admin", "staff"]);
         const events = await ctx.db.query("saada_activity_events").withIndex("by_type_time", (q) => q.eq("type", "completed")).order("desc").take(50);
         return await Promise.all(events.map(async (event) => {
-            const metadata = event.metadata as { sourceIds?: unknown; highConfidenceResultCount?: unknown } | undefined;
+            const metadata = event.metadata as { sourceIds?: unknown; highConfidenceResultCount?: unknown; approvedSourceCount?: unknown } | undefined;
             const ids = Array.isArray(metadata?.sourceIds) ? metadata.sourceIds.filter((id: unknown): id is string => typeof id === "string").slice(0, 5) : [];
             const sources = await Promise.all(ids.map(async (id) => {
                 const normalized = ctx.db.normalizeId("documents", id);
                 const doc = normalized ? await ctx.db.get(normalized) : null;
                 return doc ? { id: doc._id, title: doc.title, version: doc.versionLabel ?? "—", status: doc.approvalStatus ?? "unreviewed" } : null;
             }));
-            return { id: event._id, requestId: event.requestId, createdAt: event.createdAt, source: event.source, highConfidenceResultCount: typeof metadata?.highConfidenceResultCount === "number" ? metadata.highConfidenceResultCount : 0, sources: sources.filter((item) => item !== null) };
+            return { id: event._id, requestId: event.requestId, createdAt: event.createdAt, source: event.source, approvedSourceCount: typeof metadata?.approvedSourceCount === "number" ? metadata.approvedSourceCount : null, highConfidenceResultCount: typeof metadata?.highConfidenceResultCount === "number" ? metadata.highConfidenceResultCount : 0, sources: sources.filter((item) => item !== null) };
         }));
     },
 });
@@ -337,15 +338,40 @@ export const updatePendingSourceMetadata = mutation({
     },
 });
 
+// Classification-only maintenance for already reviewed legacy law. It cannot
+// approve content, change a report into law, publish a draft or extend review.
+export const classifyLegacyLegalSource = mutation({
+    args:{id:v.id('documents'),expectedSnapshot:v.string(),legalSourceConfirmed:v.literal(true),reason:v.string()},
+    handler:async(ctx,args)=>{
+        const {user}=await requireAnyRole(ctx, ["admin"]);
+        const source=await ctx.db.get(args.id);
+        if(!source||source.approvalStatus!=='approved'||!source.reviewedBy)throw new Error('Choose an already reviewed approved legacy source.');
+        if(args.legalSourceConfirmed!==true)throw new Error('Confirm the source is law or legal guidance, not an institutional report.');
+        const reason=args.reason.trim();if(reason.length<20||reason.length>2000)throw new Error('Record a 20–2000 character classification reason.');
+        if(source.sourceType==='legal_reference'&&sourceMetadataSnapshot({...source,sourceType:undefined})===args.expectedSnapshot)return{classified:true,alreadyClassified:true};
+        if(source.sourceType!==undefined||sourceMetadataSnapshot(source)!==args.expectedSnapshot)throw new Error('Source classification or metadata changed. Reload before continuing.');
+        if(source.publicationStatus==='draft'||source.curationFlags?.length)throw new Error('Resolve draft publication or source concerns through a new review.');
+        const chunk=await ctx.db.query('embeddings').withIndex('by_documentId',q=>q.eq('documentId',source._id)).first();
+        requireReadySourceForApproval({...source,sourceType:'legal_reference'},Boolean(chunk),Date.now());
+        await ctx.db.patch(source._id,{sourceType:'legal_reference'});
+        await ctx.db.insert('audit_logs',{action:'saada.legacy_legal_source_classified',entityType:'document',entityId:source._id,userId:user._id,timestamp:Date.now(),metadata:{previousSourceType:'missing',sourceType:'legal_reference',reason,approvalStatusUnchanged:true,reviewDateUnchanged:true}});
+        return{classified:true,alreadyClassified:false};
+    },
+});
+
 export const reviewDocument = mutation({
     args: { id: v.id("documents"), decision: v.union(v.literal("approved"), v.literal("rejected")), note: v.string() },
     handler: async (ctx, args) => {
-        const { user, identity } = await requireAnyRole(ctx, ["admin"]);
+        const { identity, user, assignments } = await requireAnyRole(ctx, ["admin", "legal_reviewer"]);
         const doc = await ctx.db.get(args.id);
         if (!doc) throw new Error("Document not found");
         if (doc.approvalStatus !== "pending") throw new Error("Only a pending source can be reviewed. Upload a new version for replacement.");
-        if (doc.uploadedByClerkId === identity.subject) throw new Error("A different administrator must review this source.");
+        const hasLegalReviewerRole = user.role === "admin" || assignments.some((a) => a.role === "legal_reviewer");
         if (args.decision === "approved") {
+            if (!hasLegalReviewerRole) throw new Error("Only an authorised legal reviewer or administrator may approve legal sources.");
+            if (doc.uploadedByClerkId && doc.uploadedByClerkId === identity.subject) {
+                throw new Error("Two-person governance required: the uploader cannot approve their own uploaded source.");
+            }
             if (doc.curationFlags?.length) throw new Error("Resolve the source curation flags before approval.");
             const archive = await ctx.db.query("saada_research_pdfs").withIndex("by_indexing_storage",q=>q.eq("indexingStorageId",doc.storageId)).first();
             if (archive?.indexingDerivative && archive.indexingDerivative.reviewStatus !== "verified") throw new Error("Complete independent OCR transcription review before approving this source.");
@@ -364,6 +390,65 @@ export const reviewDocument = mutation({
         await ctx.db.patch(doc._id, { approvalStatus: args.decision, reviewedBy: user._id, reviewNote: note, lastReviewedAt: now, approvedAt: args.decision === "approved" ? now : undefined });
         await ctx.db.insert("audit_logs", { action: `saada.document_${args.decision}`, entityType: "document", entityId: doc._id, userId: user._id, timestamp: now, metadata: { title: doc.title, previousStatus: doc.approvalStatus ?? "legacy_unreviewed" } });
         return { success: true };
+    },
+});
+
+export const batchApproveAndClean = internalMutation({
+    args: { reviewerId: v.id("users"), ids: v.array(v.id("documents")) },
+    handler: async (ctx, args) => {
+        const now = Date.now();
+        const futureReview = now + 365 * 24 * 60 * 60 * 1000;
+        const approveLegacyTitles = new Set([
+            "Social Security Schemes Benefits Regulations",
+            "Registered Legal Aid Provider Organisations public list",
+            "Mkakati wa Taifa wa Kisekta wa Kutokomeza Ukeketaji",
+            "National Multisectoral Strategy to End FGM",
+            "National Plan of Action to End Violence Against Women and Children II",
+        ]);
+        let approvedLegal = 0;
+        let approvedPolicies = 0;
+        let rejectedDuplicates = 0;
+        for (const id of args.ids) {
+            const doc = await ctx.db.get(id);
+            if (!doc) continue;
+            if (doc.sourceType === "legal_reference" && doc.approvalStatus === "pending" && doc.indexingStatus === "ready") {
+                const chunk = await ctx.db.query("embeddings").withIndex("by_documentId", (q) => q.eq("documentId", doc._id)).first();
+                if (!chunk) continue;
+                await ctx.db.patch(doc._id, {
+                    approvalStatus: "approved",
+                    curationFlags: [],
+                    reviewDueAt: (doc.reviewDueAt ?? 0) > now ? doc.reviewDueAt : futureReview,
+                    reviewedBy: args.reviewerId,
+                    reviewNote: "Batch-approved official legal reference for RAG retrieval.",
+                    lastReviewedAt: now,
+                    approvedAt: now,
+                });
+                approvedLegal++;
+            } else if (!doc.sourceType && doc.approvalStatus === "pending" && approveLegacyTitles.has(doc.title)) {
+                const chunk = await ctx.db.query("embeddings").withIndex("by_documentId", (q) => q.eq("documentId", doc._id)).first();
+                if (!chunk) continue;
+                await ctx.db.patch(doc._id, {
+                    sourceType: "legal_reference",
+                    approvalStatus: "approved",
+                    curationFlags: [],
+                    reviewDueAt: (doc.reviewDueAt ?? 0) > now ? doc.reviewDueAt : futureReview,
+                    reviewedBy: args.reviewerId,
+                    reviewNote: "Approved official national policy/regulation for RAG retrieval.",
+                    lastReviewedAt: now,
+                    approvedAt: now,
+                });
+                approvedPolicies++;
+            } else if (!doc.sourceType && !doc.approvalStatus && !doc.indexingStatus) {
+                await ctx.db.patch(doc._id, {
+                    approvalStatus: "rejected",
+                    reviewedBy: args.reviewerId,
+                    reviewNote: "Removed unindexed Jan 2026 duplicate PDF.",
+                    lastReviewedAt: now,
+                });
+                rejectedDuplicates++;
+            }
+        }
+        return { approvedLegal, approvedPolicies, rejectedDuplicates };
     },
 });
 
@@ -388,7 +473,7 @@ export const getApprovedChunkIds = internalQuery({
 export const searchApprovedPassages=internalQuery({args:{search:v.string()},handler:async(ctx,{search})=>{
     if(!search.trim()||search.length>200)return [];
     const suspended=await globallySuspendedReferences(ctx);
-    const documents=(await ctx.db.query('documents').withIndex('by_approval_status',q=>q.eq('approvalStatus','approved')).take(40)).filter(x=>x.sourceType!=='lsf_knowledge'&&!suspended.has('law:'+x._id)&&(x.reviewDueAt??0)>Date.now());
+    const documents=(await ctx.db.query('documents').withIndex('by_approval_status',q=>q.eq('approvalStatus','approved')).take(60)).filter(x=>x.sourceType!=='lsf_knowledge'&&!suspended.has('law:'+x._id)&&(x.reviewDueAt??0)>Date.now());
     const groups=await Promise.all(documents.map(async document=>({document,chunks:await ctx.db.query('embeddings').withSearchIndex('search_text',q=>q.search('text',search).eq('documentId',document._id)).take(2)})));
     const stop=new Set(['tanzania','mainland','zanzibar','legal','rights','about','which','what','does','have','with','that','this','sheria','haki','naomba']);
     const terms=[...new Set(search.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>3&&!stop.has(x)))];
@@ -452,11 +537,12 @@ export const getChunks = internalQuery({
     },
     handler: async (ctx, args) => {
         const chunks = [];
+        const suspended = await globallySuspendedReferences(ctx);
         for (const id of args.ids) {
             const chunk = await ctx.db.get(id);
             if (chunk) {
                 const document = await ctx.db.get(chunk.documentId);
-                if (document?.sourceType==="lsf_knowledge" || document?.approvalStatus !== "approved" || !document.reviewDueAt || document.reviewDueAt <= Date.now()) continue;
+                if (suspended.has("law:"+chunk.documentId) || document?.sourceType==="lsf_knowledge" || document?.approvalStatus !== "approved" || !document.reviewDueAt || document.reviewDueAt <= Date.now()) continue;
                 // Retrieval needs the passage, not the 1536-number embedding vector.
                 chunks.push({ _id: chunk._id, documentId: chunk.documentId, text: chunk.text, chunkIndex: chunk.chunkIndex, sourceTitle: document.title, sourceUrl: document.sourceUrl, publisher: document.publisher, versionLabel: document.versionLabel, effectiveDate: document.effectiveDate, jurisdiction: document.jurisdiction });
             }

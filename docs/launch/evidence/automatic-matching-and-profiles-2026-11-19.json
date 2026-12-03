@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-19",
+  "target": "development:joyous-spaniel-5",
+  "productionChanged": false,
+  "developmentMatchingEnabled": true,
+  "localClientFlags": {
+    "EXPO_PUBLIC_ROUTINE_ROUTING_ENABLED": true,
+    "VITE_ROUTINE_ROUTING_ENABLED": true
+  },
+  "liveWorkflow": {
+    "target": "development:joyous-spaniel-5",
+    "synthetic": true,
+    "productionChanged": false,
+    "matchingEnabled": true,
+    "matchOutcome": "no_match",
+    "eligibleCandidates": 0,
+    "lsfFallbackVisibleToBeneficiary": true,
+    "adminCanClaimAndReview": true,
+    "publishedContacts": 2,
+    "publicProfileResolvedFromLiveDirectory": true,
+    "status": "passed",
+    "syntheticRequestWithdrawn": true,
+    "syntheticSupportClosed": true
+  },
+  "finalPublicEndpoint": {
+    "target": "development:joyous-spaniel-5",
+    "matchingEnabled": true,
+    "anonymousScopedProfileQueryPassed": true
+  },
+  "checks": {
+    "contracts": {
+      "passed": 1180,
+      "failed": 0
+    },
+    "mobileTypes": "passed",
+    "backendTypes": "passed",
+    "webTypes": "passed",
+    "security": "passed: 484 public functions classified",
+    "expoWebExport": "passed with development matching enabled",
+    "nativeHardwareAcceptance": "pending",
+    "freshBrowserVisualAcceptance": "not claimed: browser changed during inspection; further actions stopped",
+    "websiteBuild": "passed with development matching enabled; existing large-chunk advisory"
+  },
+  "sourceSha256": {
+    "convex/paralegals.ts": "576857140c642eda5fd0817e0554fc7c22be8a11880cd58ff792fd91b1b34cd7",
+    "convex/ops.ts": "abeef718035f53a10647425a81c51638c1ec6ce0dfc62a9471f1b6717e8fe719",
+    "convex/sara_actions.ts": "45271be3b767c8f61b29cf11635265c2e2e044d4fe366cc5cdd81f3201765734",
+    "mobile/app/intake.tsx": "0e52c6549c1fb0aee8950b368ebb323450a1cff56bb958cf6b6ded07dfb54c50",
+    "mobile/app/sara.tsx": "4f52d18d1f989aba1f628a2bdc0e598a27cb1a7f9763369c74fc92a0355cd40f",
+    "mobile/app/find-services.tsx": "f89e177b24e8812f1584595dca94f0ba98f426edcc826161ed508c2f7b77a18a",
+    "mobile/app/paralegal-profile.tsx": "662a3607600893b16a7a30499ffe5ed0ee17482f804ed92944fea33647b42918",
+    "mobile/app/paralegals.tsx": "4ee76d49eb5556320e6d0da54fbfab3866422e6215946315eec39914d186e7a0",
+    "mobile/src/components/ParalegalSearchResults.tsx": "6bbcc50296a705906fb9cc2bd0a7c1e4dbab00b6e46fc8ea77ce9e827cc4bc67",
+    "mobile/src/intake/ProviderChoice.tsx": "d227e01ff43cc62968e2b3baf2456a0c7c5cd10a70ba0305bb1589fed513e7eb",
+    "mobile/src/backend/usePublicDirectoryQuery.ts": "1a118c4cbb05a826da929ef5ad344d15da0fabbb88fde13138f7156c957e5268",
+    "mobile/src/chat/ChatResponse.tsx": "6fa641f92540eb0914103e54f080c9a9f193f66f79cb135d2dabe70c3bb5223d",
+    "shared/helpRoutingCopy.ts": "c7a6831c65a3817336e7f6eed5f2acfb1ed23733c1f4763e6b0625ba9783403f"
+  }
+}

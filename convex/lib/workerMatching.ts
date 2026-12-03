@@ -13,7 +13,7 @@ export async function workerMatchingPoint(ctx: QueryCtx | MutationCtx, userId: I
   const current = await ctx.db.query("paralegal_locations").withIndex("by_user", q => q.eq("userId", userId)).unique();
   if (current && current.expiresAt > now && current.capturedAt <= now && current.capturedAt > now - 5 * 60000 && validPoint(current)) return { point: { latitude: current.latitude, longitude: current.longitude }, source: "current_location" };
   const office = serviceId ? await ctx.db.get(serviceId) : null;
-  if (office && office.active && office.visibility === "public" && office.verificationStatus === "verified" && office.servicePointType !== "safe_house" && hasCurrentServiceReview(office.nextReviewAt, now) && validPoint(office)) return { point: { latitude: office.latitude, longitude: office.longitude }, source: "office" };
+  if (office && office.active && office.visibility === "public" && office.classification !== "restricted" && office.verificationStatus === "verified" && office.servicePointType !== "safe_house" && hasCurrentServiceReview(office.nextReviewAt, now) && validPoint(office)) return { point: { latitude: office.latitude, longitude: office.longitude }, source: "office" };
   return { point: null, source: "unknown" };
 }
 

@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-11-19T13:19:03.301837+00:00",
+  "scope": "read-only full guide title/structure/editorial inspection",
+  "total": 114,
+  "statuses": {
+    "approved": 11,
+    "pending": 97,
+    "retired": 5,
+    "rejected": 1
+  },
+  "summariesRepeatedAsSteps": 36,
+  "genericNextOfficeInstructions": 32,
+  "missingRequiredTextFields": 0,
+  "unequalBilingualStepCounts": 0,
+  "privatePacketSha256": "e7a227e10822acb2193e18164d6825fa204199c5cd239e2b8aef400994717338",
+  "guideWrites": 0,
+  "approvalsGranted": 0,
+  "claimLevelLegalReviewComplete": false,
+  "semanticBilingualReviewComplete": false
+}

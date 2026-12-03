@@ -29,7 +29,7 @@ export function publishedParalegalMatches(rows:PublishedParalegal[],region?:stri
 export async function readPublishedParalegals(){
  if(process.env.LSF_PUBLIC_PARALEGAL_DIRECTORY_ENABLED!=='true')return {contacts:[] as PublishedParalegal[],available:false};
  try{
-  const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'paralegals:listApprovedParalegals',format:'convex_encoded_json',args:[{}]}),signal:AbortSignal.timeout(8000)});
+  const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'paralegals:listPublishedDirectory',format:'convex_encoded_json',args:[{}]}),signal:AbortSignal.timeout(8000)});
   if(!response.ok||!response.body)return {contacts:[] as PublishedParalegal[],available:false};
   const reader=response.body.getReader(),chunks:Uint8Array[]=[];let size=0;
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4_000_000){await reader.cancel();throw Error('Published directory size limit');}chunks.push(value);}

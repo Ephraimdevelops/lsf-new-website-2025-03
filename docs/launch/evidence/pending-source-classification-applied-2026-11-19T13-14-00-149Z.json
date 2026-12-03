@@ -1,0 +1,1212 @@
+{
+  "checkedAt": "2026-11-19T13:14:00.149Z",
+  "scope": "development pending-source taxonomy only",
+  "backendContentWrites": 100,
+  "approvalsGranted": 0,
+  "independentReviewPerformed": false,
+  "actorPurpose": "QA administrator maintaining metadata; not legal reviewer",
+  "receipts": [
+    {
+      "title": "NSSF-hosted fund complaint decision confirmation form",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "abd52c8f8755e92d2efd530470d2927daf2aabdb30d8ff5c56c9c262300fce0a",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Sheria ya Mahakama za Kadhi Nam8/2023: Swahili Gazette counterpart candidate",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "07242761e340a30d805f39cf01a01f2d5cd216223b8dfa893993813a8e0feefe",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Zanzibar Environmental Management Act3/2015 Gazette source",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "e6a5eddd4d1c8183920e93e86574744d5b4a6eb4ee2fe6bd87c07cec88c09128",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Local Customary Law Declaration No4 GN436: repository1967 versus cited1963",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "e3a772e37849d2c65461c9243cd23b7756a651952bf79ff0b5167ed80cf582a6",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Local Customary Law Declaration No2 GN303/1963",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "c6c256f9dbcd5f6cc236d6c0423196399440109749bf1a2c51101af386227244",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Zanzibar Persons with Disabilities Act8/2022, Gazette7067B",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "b35131a332162e53e1c2f6ce73759c4edd5468be1a737c7121fb74dd99a4ea0f",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Islamic Law Restatement Act",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "c9a5f197f2cb213ed3bc78ceb85078d6c03d2603ba3bb18b3ed981fc83bcba73",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Social Security Schemes Benefits Amendment Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "5f3aa5a09da166e9b1de9d6570cb5cb4b66a6b76964900e38319f76e99284d2e",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Social Security Schemes Benefits Amendment Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "3e15eecd045a7cc3b95d7df368608bb9704a7f0b1cd11d05f3a4430da01b1baf",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Guidelines for Consumer Complaint Handling",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "4c679a0beddfaa12931190e052a474e4da30fcb315eef1652aaaac5ec35f198e",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Complaints Handling Guideline updated December2020",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "bedd690627c2b55d4a2d493a75746c52ba111e80df5de6e0f942e6006e1ff3f6",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Electronic and Postal Communications Consumer Protection Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "b830aafdb0e74ff11cfa65a26312beb45ddd77f6361e7971bcf6a514f112061c",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Zanzibar Children Court Rules Gazette reproduction",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "d1b1a81a71f6033bf2ce7ca17047da92ffbee831ad1bf39fbbb2d1318b820304",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Workers Compensation Amendment Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "85863161e0197bff7613d486a6e14bae8d2de3b80b5e8564d8b16f5252887b5c",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Workers Compensation Regulations repository consolidated candidate",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "0000f4b9d011293181262b75a66bc43bf9b338e31a0ed43f111fece5ec111ecb",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Workers Compensation Regulations original Gazette",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "e0571eafabf55e10958733155c33567cb00456b919aec6c83988bcee82aa6c8d",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "District Land and Housing Tribunal Regulations original Gazette",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "5c89f0744e2c60fed7cd67285c6496aebdb54b534ea3744c750561ec29a639e1",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Children Act Gazette",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "2997c5168406851282abf2e3d75086f10192c613ab283c9e23c94e54c7ab6fce",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Abuse of Dominant Position Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "0499c16902df2711af4285e557ccb95eac0f8a78035dfcb59884d465056b07b8",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Standard Form Consumer Contracts Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "677b00d839b6dbbf1efe9fd6e8ebec5ade9aaff4bf7fee455e250d9e2fae9a3b",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Fair Competition Amendment Act",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "af1f70230914d2960f5b936e26ec2d705eb35c3cbdbd0b40e0101e6c15293efd",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Fair Competition Tribunal Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "9b02d3993e89f49365f540c8f3043f43921afb000e93d58affcc6e2fea125421",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Consumer Complaint Handling Procedure",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "33412744fb0cac260b751bd6f3d598589fefdde836803c1abe38be49ef973378",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Labour Court Rules readable counterpart",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "39b7993d833203c2d09e8704f1449b14adc6b45754b8d77268b951467c8bf4c2",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Employment General Regulations Gazette counterpart",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "c01776c927adead4393474d4889e3376158b69b23f95ee2e9bf74c6a8dbc55d5",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Employment Act Gazette counterpart",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "8d57076a9c177c08d41cb07771ed532a256ac4f5f432bd8030e74fd4144b0041",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Labour Relations Act Gazette",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "6a7a96f583c7d8136e2132c0c032e5780f68f654f543f67d27ade508058db9e5",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Penal Act Gazette",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "9709c1cc810d417047705f6ce26c594376cab044f592d7634c9b81990e2274b3",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Criminal Procedure amendment Gazette",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "441ad73466ba45ebc1406d6bcac5dd7934c0f393500e5a920831cc9d83e3fa55",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Criminal Procedure Act Gazette",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "04cf988baae4f3f9fe745af5098de4e54577aae17387bd7bd94a7e59851ee35c",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Kadhis Court Rules of Procedure Gazette",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "bbaf260133454d9c815fba35cd3077979d18aba6d81e1c83ddbfe2dc9108e49d",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Kadhi’s Courts Act 2023, published February 2024",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "a38044f94dab972b70ff615cb9ac8b6fab8b89ef648cd616c15301b2477001c4",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE LEGAL SECTOR LAWS (MISCELLANEOUS AMENDMENTS) ACT NO. 11 OF 2023",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "6ecfc75650da91624f467ca7cc0885be4ecb10f09fc96a5c10b8bc204127d3cc",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE LEGAL AID ACT, CHAPTER 21",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "c542a3d7629541686b972ff6ced6de0c2d58e4680200c53bd2a9286d7d5bee42",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT,  2024",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "9532617fdbd294349b25ec90177f563f7ef5babb32897838e42a51fb9d4bca4d",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT NO. 2, 2025",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "b92496b514b272665e7d9d0d738a973c7c3d868c282b4ee51f2c229b0aa56d46",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE WRITTEN LAWS (MISCELLANEOUS AMENDMENTS) ACT, NO. 1 OF  2025",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "d279f62abda5a2ecd77be54778144d74b46adaafe55291c1624b6f8e26f53f90",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE CIVIL PROCEDURE CODE (APPROVED FORMS) (AMENDMENT) NOTICE, 2022 G.N 355 OF 2022",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "b0b0a0cce7b9b35c4df451c15c655945054d9bf77f9a095905f5404ef1e676c0",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE COMMISSION FOR HUMAN RIGHTS AND GOOD GOVERNANCE ACT, CHAPTER 391 R.E 2023",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "ef8d5791fec7ad5f769b8b065efa131f5ad4e3a8d538b0ccefc1a177cbe27362",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE JUDICATURE AND APPLICATION OF LAWS ACT, CHAPTER 358 R.E. 2023",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "e5a0335df213b1937e2d14670c1c066e01073ede9127499a0660850ad70769bd",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE PUBLIC SERVICE SOCIAL SECURITY FUND ACT, CHAPTER 371 (R.E 2023 A.S. 2025)",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "b5c92ea1a2663edf5b2f5b777be840710804f2085f06078cf9ad3d96f84ba447",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE NATIONAL SOCIAL SECURITY FUND ACT, CHAPTER 50 R.E. 2023.",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "2a820e67ed109cd360595ab9c732b7006e94027e16e5a0d4b751ff5e197bec98",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "CODE OF CONDUCT AND PRACTICE FOR RECONCILIATORS, NEGOTIATORS, MEDIATORS AND ARBITRATORS REGULATIONS, GN NO. 148  OF 2021",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "26aa1004b9bf42067aff1dd60fcc2d30fc1725b7d09d66fee5a36edfe3bd9f71",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "RECONCILIATION, NEGOTIATION, MEDIATION AND ARBITRATION (PRACTITIONERS ACCREDITATION) REGULATIONS, 2021. G.N 147 OF 2021.",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "add4122ebd44795f916f359a04e76e86002cdfdc75db7db99c3f0f007a88f625",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE ARBITRATION (RULES OF PROCEDURE) REGULATIONS,  GN NO 146 OF 2021",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "8aa7aef85ee063084a71423cc54b194d05be901323bc0c1d4e1ab541887edd15",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE ARBITRATION ACT, CHAPTER 15, R.E 2023",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "e7d8263559a3d6ed2cd53e93c89b594765925c0f368445ce29ad70b4c2040157",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE WHISTLEBLOWER AND  WITNESS PROTECTION ACT, CHAPTER 446, R.E. 2023",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "e7523e2b5d1bd812da96e1a4bc97c6913406418257ae833572a7cf6a8c618fd4",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE LAW REFORM (FATAL ACCIDENTS AND MISCELLANEOUS PROVISIONS) (JUDICIAL REVIEW PROCEDURE AND FEES) RULES, GN NO. 324 OF 2014",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "67c4a947fd71d8a4c1f06316d8133d3a745014563a08fbad75a714763f635db6",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE TANZANIA COURT OF APPEAL (AMENDMENT) RULES, GN 188 OF 2024",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "aad85aea8b6ab059f2c1746fe2139c8ac91d9246e3646e21b79235f25a3521e0",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (GENERAL) REGULATIONS, GN NO. 45 OF 2017",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "fb8ec43376e8d4619a5735e72effdda221384195d5bfdfb034dcae3a17be204a",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Tanzania Court of Appeal Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "d1235b521afea1dfd117b8aadf38b777044017c9e64660ff7ddeac9e1d1094aa",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "TCRA Complaints Committee Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "ad57ac61ee21de25c82ba3a66c9ff37dee37ff2dddde9ed4d9ad4ab1f864193b",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "EWURA Consumer Complaints Settlement Procedure Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "b21a141babc91b390c931f6f8817076432957b69a7956aa3621597c43ae253fd",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Kanuni za Ada za Tume ya Usuluhishi na Uamuzi za Mwaka2025",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "1f06a9f5bbb54697876b1ce16406d5ba0d0697413b0c0083ff565f8360037e69",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Environmental Management Amendment Act",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "924baaed560cb0b3577ac52b2ee704d40f547bd52e0b529b5a506caaaad89f00",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Environmental Management Act, Cap. 191",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "12a73786a078b645e593b9a3734d4bd0b99321b12e2001b7c9b29bb9ab8c1ff8",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "HIV and AIDS Prevention and Control Act, Cap. 431",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "50177c64c906f2e707528cb994bf7073a6b96a6514e7e457242118f5eb4d7d25",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Immigration Act, Cap. 54",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "7f60d80ac9e8e199f0dc26b0372d1087f16a7cd87404d465277ecb6b372bf39f",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Land Acquisition Act, Cap. 118",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "a7cef935eb70c42897019669e8944d93a92bef5be24c96869d58fa449f84935b",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Prevention and Combating of Corruption Act, Cap. 329",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "2150d0cc3ad7af1944a347116f0819be07b8c888555dfee978d918e57b54ea0f",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Refugees Act, Cap. 37",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "25f96ad86ba683c1debbcad3662650a5732ce5ea259eb48a600e58f033dd72f8",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Workers Compensation Act, Cap. 263",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "8a7528905a06d1f1dac7744d46f9f9d2e65780561b343b398a54b217e035cb70",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Fair Competition Commission Procedure Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "a378de8a324f9324fa8efe5c914fc39d7bb126931823238f4cd633f0a675dea7",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Electronic Case Management System external user guide",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "5354d4562501788b9ee6ba9670212e581bf03a383a7a4ae5b4f3c472edd34065",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Electronic Filing Rules, 2018",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "0b233b534323c25050bab3db4fe88fd4c4f34b659cd6b53bbca445b15487b3ab",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Primary Courts (Administration of Estates) Amendment Rules, 2025",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "b23b294a09a6e62b01406f97f63d63e3750d02151b825aa2e15291cd707b7132",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Probate (Amendment) Rules, 2025",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "536289083edba503f553c9393eb96897211dc4104e34e3ccb4b0176f104a7501",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Personal Data Protection Personal Data Collection and Processing Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "f9adfdb2b956c8c9b4c6e4c10aecf8aa8a87909480b6f3c724b6d1a3b454a0aa",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Bank of Tanzania Financial Consumer Protection Amendment Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "4f4871240e6573ce02b8d5cf1e2fa5f6090fd9bad286aa3dec8cf531b8e9547f",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Tanzania Court of Appeal Amendment Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "ab265b26887fa2615a4b6d7e79f5793ac7cc5335b600413b36af5651b7553147",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Probate Rules consolidated mirror",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "3bc2bbeabc824a9d05deb289d5a1d18df2e1003fc59f572ac0e36a041c928df2",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Labour Institutions Act, Cap. 300",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "6c687a5f225cb99110df6abe28a22f7cc1a33bc115ee760ccd9c7ece93dd5593",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Criminal Procedure Act annual supplement",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "3215c18e37ceee7c55be5eb9961f941b93d82f88a8dccdd22de63c64d038d2e5",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Births and Deaths Registration Act, Cap. 108",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "818dd7883b3c3dc37d9d170c6351722b0f85eb9367cdb3e5e8c45ee635a9852e",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Zanzibar Employment Act",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "a18daef05e4165099d925a0cfc3c23f349af0bfe79aa08f4d44f3617fc7d5a5b",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "LABOUR COURT RULES, GN NO. 106 OF 2007",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "845d1f08aa87d426bca3248b79d12ca0a714a7af85061a98d83daf3746101e80",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE EMPLOYMENT AND LABOUR RELATIONS (GENERAL) REGULATIONS, GN NO. 47 OF 2017",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "c42b94d05053bb8231269992f6943d6cd33279525b682a872d8a740fcadb138e",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (MEDIATION AND ARBITRATION) RULES, GN NO. 64 OF 2007",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "350c4df75d2cb4e068468854ac4b18880605031c47ddb4785687c1776afb0514",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "THE LABOUR INSTITUTIONS (MEDIATION AND ARBITRATION GUIDELINES) GN NO. 67 OF 2007",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "7a3a17c0bf9bd1e9d8a9a1d3d335d8f8215e6a963a61754d7a4e5a351fe17831",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Government Proceedings Act, Cap. 5",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "5faed28b70df47979c9b1e27045481d1bbc32ff0dd47e53e76adaffdef86581d",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Basic Rights and Duties Enforcement Act, Cap. 3",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "34fe7dc16eaf75226ed2ef0cc08b5e533d2936653ef93df62dae649b477c3abd",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Court Fees Rules, original Gazette mirror",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "d87e3d11a06c8141d3886bdc3630c1ea8aec24beae8eb172eba4afc8db0ba365",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Law of the Child Juvenile Court Procedure Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "71a1a47f90227c85564d5a0a327b42cc884340a6dd2da73d0a655045e0ecb5e9",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Magistrates Courts Act, Cap. 11",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "189ac61a6af84a6e564c07f9b3f58aad91ed5a1a7ebe67f8793212b08f3d4a37",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "WCF WCC-1 compensation claim",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "5346b8609206156ad7d1da9703d1dd22ee1f7b2d45b90516f8c5ecdbb9226751",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "WCF WCN-1 occupational accident disease death notification",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "800c06dbe1fe61429ab555ac896b858c32c07018e5c82f12ea23cb09450ea208",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Court Fees Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "bb7be9e1ba7d5c8ad000613a96d97aea29efdbe4773368f972435f6db35d96d7",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Zanzibar Legal Aid Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "1cffbcafb058b356a451557ed38131f4f02d5288de49512eb9a238ea7d1c2226",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Legal Aid Regulations, original instrument mirror",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "dbeba356afb63d50f8d8a78634916f93c2e7681d838c6c1c5237f3503f84bdf9",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Magistrates Courts Small Claims Procedure Rules",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "5b335a1b527ba227c7d86e365c26db5715f2034b6cbca8dcbf3c4bd46a44ac34",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Anti-Trafficking in Persons Act, Cap. 432",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "c2bc29e39ed54df0de9c4f3d7a4ea91e92a07324b794e88d74e8fab159bff10c",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Personal Data Protection Complaints Settlement Procedures Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "b478825c86acfddaa5f87c405d4d87d3132c563e33087732a6d2ae4dbdc9075d",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Bank of Tanzania Financial Consumer Protection Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "0b2c2bdc03f14a6a06a7488e08c0eb18174bfe5ab54a13deb47d978bf6c9189f",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Guidelines for Handling Financial Consumer Complaints",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "2da211dee0acf959131dfb38f568122ed2f0a4f741123f1ca9abae5449e8d30f",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Fair Competition Act, Cap. 285",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "9abb3196e38da5f3363d59102a995c8b9f1261012a9f6164451627781aeaf538",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Law of Contract Act, Cap. 345",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "e7cbaf3b266457d8f2809119d9230b6e801cd096ee6c2e3bccf7dc7887146aac",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Persons with Disabilities Act, Cap. 183",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "98cc8cb37556d073eb49d5b57fde28dce6cd8805d9abfc7dd60b6f7c989b1c53",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Evidence Act, Cap. 6",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "900e26d118c30eb6c00f8f6f5131cf35ff5555f17e474d9141caba066038baaa",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "Probate and Administration of Estates Act, Cap. 352",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "eed7a6d29170c932b25eb42ee7a0d95138b103ff4f7ceae19c8f7fd316aec87e",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    },
+    {
+      "title": "District Land and Housing Tribunal Amendment Regulations",
+      "sourceType": "legal_reference",
+      "fieldsChanged": [
+        "sourceType"
+      ],
+      "sourcePdfSha256": "a6b99607249d8341d27c4065c8e24783e5b491e88db64689cb0c68020e44582a",
+      "approvalStatus": "pending",
+      "reviewDateUnchanged": true,
+      "curationFlagsUnchanged": true,
+      "applied": true
+    }
+  ],
+  "held": [],
+  "productionChanged": false
+}

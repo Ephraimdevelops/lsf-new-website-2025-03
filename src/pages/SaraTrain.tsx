@@ -1,3 +1,6 @@
+import { useAuth } from "@clerk/clerk-react";
+import { PrivateFileOpen } from "../components/shared/PrivateFileOpen";
+import { fetchPrivateFile, privateDownloadEndpoint, type PrivateFileReference } from "../../shared/privateFileDelivery";
 import SourceUploadProgress, {type SourceUploadStage} from "../components/haki-yangu/SourceUploadProgress";
 import {uploadSourcePdf} from "../lib/uploadSourcePdf";
 import { LoadingText } from '@/components/shared/BrandLoading';
@@ -10,7 +13,7 @@ import { prepareResearchPdf } from "../lib/prepareResearchPdf";
 import type { PreparedResearchRow } from "../components/haki-yangu/ResearchPdfUpload";
 import SaadaReadiness from "../components/haki-yangu/SaadaReadiness";
 import { canRetrySourceIndex, isStalledSourceIndex } from "../../convex/lib/saadaIndexRecovery";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useMutation, useAction, useQuery, usePaginatedQuery } from "convex/react";
 import type { Id, Doc } from "../../convex/_generated/dataModel";
 import { api } from "../../convex/_generated/api";
@@ -23,9 +26,12 @@ import { Link } from "react-router-dom";
 import ResearchPdfUpload from '../components/haki-yangu/ResearchPdfUpload';
 import './SaraTrain.css';
 import SourceMetadataEditor from '../components/haki-yangu/SourceMetadataEditor';
+import LegacySourceClassification from '../components/haki-yangu/LegacySourceClassification';
 import { buildSaadaSystemPrompt, SAADA_DEFAULT_PROMPT, SAADA_PROMPT_VERSION } from '../../convex/lib/saadaPrompt';
 
 const SaraTrain = () => {
+  const { getToken, userId } = useAuth();
+  const sourceOperation = useRef<AbortController | null>(null);
   const readError = usePlainError();
   const c = useCopy();
     const [view,setView]=useState<"approved"|"pending"|"files"|"add"|"settings">("approved");
@@ -43,8 +49,13 @@ const SaraTrain = () => {
 
     const uploadedFile = useRef<{ file: File; metadata: string; storageId: Id<"_storage"> } | null>(null);
     const [file, setFile] = useState<File | null>(null);
-    const [storedResearch, setStoredResearch] = useState<{ id: Id<'saada_research_pdfs'>; storageId: Id<'_storage'>; filename: string; url: string | null; sha256: string; byteSize: number; needsSecurityScan: boolean } | null>(null);
+    const [storedResearch, setStoredResearch] = useState<{ id: Id<'saada_research_pdfs'>; storageId: Id<'_storage'>; filename: string; url: string | null; download?: PrivateFileReference | null; sha256: string; byteSize: number; needsSecurityScan: boolean } | null>(null);
     const [isUploading, setIsUploading] = useState(false);
+    useLayoutEffect(() => {
+      setFile(null); setStoredResearch(null); uploadedFile.current = null; setIsUploading(false);
+      setProgress(""); setUploadStage(null); setUploadTitle(""); setTransferPercent(null); setActiveStorageId(null);
+      return () => { sourceOperation.current?.abort(); sourceOperation.current = null; };
+    }, [userId]);
     const [progress, setProgress] = useState("");
     const [uploadStage,setUploadStage]=useState<SourceUploadStage|null>(null),[transferPercent,setTransferPercent]=useState<number|null>(null),[uploadTitle,setUploadTitle]=useState('');
     const [activeStorageId,setActiveStorageId]=useState<Id<'_storage'>|null>(null);
@@ -54,7 +65,7 @@ const SaraTrain = () => {
     function prepareStoredResearch(row: PreparedResearchRow) {
         setView("add");
         const candidate = JSON.parse(row.provenance).candidate ?? {};
-        setStoredResearch({ id: row._id, storageId: row.canReuseIndexingCopy ? row.indexingStorageId ?? row.storageId : row.storageId, filename: row.filename, url: row.url, sha256: row.sha256, byteSize: row.byteSize, needsSecurityScan: !row.canReuseIndexingCopy });
+        setStoredResearch({ id: row._id, storageId: row.canReuseIndexingCopy ? row.indexingStorageId ?? row.storageId : row.storageId, filename: row.filename, url: row.url, download: row.download, sha256: row.sha256, byteSize: row.byteSize, needsSecurityScan: !row.canReuseIndexingCopy });
         setFile(null); uploadedFile.current = null;
         setSource({sourceType:"legal_reference",publicationStatus:"unknown",reportingPeriod:"",title: row.title, publisher: typeof candidate.publisher === 'string' ? candidate.publisher : '', sourceUrl: typeof candidate.sourceUrl === 'string' ? candidate.sourceUrl : '', jurisdiction: ['tanzania_mainland', 'zanzibar', 'national'].includes(candidate.approvedJurisdiction) ? candidate.approvedJurisdiction : 'other', language: ['sw', 'en', 'bilingual'].includes(candidate.observedLanguage) ? candidate.observedLanguage : 'other', contentCategory: typeof candidate.topicDraft === 'string' ? candidate.topicDraft : 'Law / legal guidance', versionLabel: typeof candidate.versionLabelDraft === 'string' ? candidate.versionLabelDraft.slice(0, 80) : '', effectiveDate: '', reviewDate: '' });
         setProgress('Stored original selected. Review the title, publisher, jurisdiction, edition and review date below before indexing. No approval has been granted.');
@@ -84,7 +95,7 @@ const SaraTrain = () => {
     };
 
     const handleUpload = async () => {
-        if (!file && !storedResearch) return;
+        if ((!file && !storedResearch) || sourceOperation.current) return;
 
         const reviewDueAt = new Date(`${source.reviewDate}T12:00:00+03:00`).getTime();
         if (!source.title.trim() || !source.publisher.trim() || !source.contentCategory.trim() || !source.versionLabel.trim()) {
@@ -104,6 +115,9 @@ const SaraTrain = () => {
                 return;
             }
         }
+        const operation = new AbortController();
+        sourceOperation.current = operation;
+        const checkActive = () => { if (operation.signal.aborted) throw new DOMException("Cancelled", "AbortError"); };
         setIsUploading(true);setUploadTitle(source.title.trim());setTransferPercent(0);setUploadStage("uploading");setActiveStorageId(null);
         setProgress("Preparing secure upload...");
 
@@ -113,25 +127,35 @@ const SaraTrain = () => {
             if (!storageId) {
                 let fileToUpload = file;
                 if (storedResearch?.needsSecurityScan) {
-                    if (!storedResearch.url) throw new Error('Stored source is unavailable.');
                     setProgress('Checking the archived original and preparing a security-scanned copy...');
-                    const original = await fetch(storedResearch.url);
-                    if (!original.ok) throw new Error('Could not read the archived original.');
-                    fileToUpload = await prepareResearchPdf(await original.blob(), storedResearch);
+                    let original: Blob;
+                    if (storedResearch.download) {
+                        const token = await getToken({ template: "convex" }); checkActive();
+                        if (!token) throw new Error('Sign in again to open this file.');
+                        const endpoint = privateDownloadEndpoint(import.meta.env.VITE_CONVEX_URL || import.meta.env.VITE_NEXT_PUBLIC_CONVEX_URL || "", import.meta.env.VITE_CONVEX_SITE_URL);
+                        original = await fetchPrivateFile(endpoint, storedResearch.download, token, operation.signal);
+                    } else {
+                        if (!storedResearch.url) throw new Error('Stored source is unavailable.');
+                        const response = await fetch(storedResearch.url, { signal: operation.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+                        if (!response.ok) throw new Error('Could not read the archived original.');
+                        original = await response.blob();
+                    }
+                    checkActive();
+                    fileToUpload = await prepareResearchPdf(original, storedResearch); checkActive();
                 }
                 if (!fileToUpload) throw new Error('Choose a PDF or a stored research source.');
-                const postUrl = storedResearch ? await generateResearchUploadUrl({id:storedResearch.id}) : await generateUploadUrl();
+                const postUrl = storedResearch ? await generateResearchUploadUrl({id:storedResearch.id}) : await generateUploadUrl(); checkActive();
                 setProgress("Uploading the source PDF...");
-                storageId = await uploadSourcePdf(postUrl,fileToUpload,state=>{setTransferPercent(state.percent);setUploadStage(state.phase);}) as Id<'_storage'>;
+                storageId = await uploadSourcePdf(postUrl,fileToUpload,state=>{if (!operation.signal.aborted) {setTransferPercent(state.percent);setUploadStage(state.phase);}}, operation.signal) as Id<'_storage'>; checkActive();
                 uploadedFile.current = { file: fileToUpload, metadata, storageId };
                 if (storedResearch) {
-                    await linkIndexingCopy({ id: storedResearch.id, storageId });
+                    await linkIndexingCopy({ id: storedResearch.id, storageId }); checkActive();
                     setStoredResearch({ ...storedResearch, storageId, needsSecurityScan: false });
                 }
             }
 
             // 3. Process Document (Parse + Embed)
-            setActiveStorageId(storageId);setUploadStage("extracting");
+            checkActive(); setActiveStorageId(storageId);setUploadStage("extracting");
             setProgress("Extracting text and indexing for independent review...");
             const ingestion = {
                 sourceType:source.sourceType as "legal_reference"|"lsf_knowledge",publicationStatus:source.publicationStatus as "published"|"draft"|"unknown",reportingPeriod:source.reportingPeriod.trim()||undefined,
@@ -147,8 +171,8 @@ const SaraTrain = () => {
                 reviewDueAt,
             };
             const { storageId: receiptStorageId, ...metadataForReceipt } = ingestion;
-            await recordUpload({ storageId: receiptStorageId, metadata: metadataForReceipt });
-            await ingestDocument(ingestion);setUploadStage("review");
+            await recordUpload({ storageId: receiptStorageId, metadata: metadataForReceipt }); checkActive();
+            await ingestDocument(ingestion); checkActive(); setUploadStage("review");
 
             toast.success("Source uploaded. It will stay out of Haki Yangu AI answers until a different administrator approves it.");
             uploadedFile.current = null;
@@ -156,12 +180,13 @@ const SaraTrain = () => {
             setStoredResearch(null);
             setProgress("");
         } catch (error) {
+            if (operation.signal.aborted) return;
             console.error(error);
             const errorMessage = readError(error, "Unknown error");
             toast.error(`Source ingestion failed: ${errorMessage}`);
             setProgress(`Error: ${errorMessage}`);setUploadStage("failed");
         } finally {
-            setIsUploading(false);
+            if (sourceOperation.current === operation) { sourceOperation.current = null; setIsUploading(false); }
         }
     };
 
@@ -413,7 +438,7 @@ const DocumentList = ({initialStatus="approved",search=""}:{initialStatus?:"appr
                             </div>
                             {!!doc.curationFlags?.length&&<p className="resource-hub-flag-summary">{doc.curationFlags.length} review issues · {doc.curationFlags[0]}</p>}
                             <div className="resource-management-links mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-primary">
-                                {doc.sourcePdfUrl && <a href={doc.sourcePdfUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{c("Open source PDF for review")}</a>}
+                                <PrivateFileOpen url={doc.sourcePdfUrl} download={doc.sourcePdfDownload} label={c("Open source PDF for review")} className="underline underline-offset-4" />
                                 {doc.sourceUrl && <a href={doc.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{c("Open publisher source")}</a>}
                             </div>
                             <details className="mt-4 border-t border-gray-100 pt-3">
@@ -427,6 +452,7 @@ const DocumentList = ({initialStatus="approved",search=""}:{initialStatus?:"appr
                                 {doc.replacesDocumentId && <p>{c("Replacement of an earlier source")}</p>}
                             </div>
                             {doc.approvalStatus === "pending" && doc.indexingStatus === "ready" && <SourceMetadataEditor source={doc} />}
+                            {doc.approvalStatus === "approved" && !doc.sourceType && <LegacySourceClassification source={doc} />}
                             {doc.indexingError && <p role="alert" className="mt-2 text-xs text-red-700">{c("Indexing error: ")}{doc.indexingError}</p>}
                             {doc.reviewNote && <p className="mt-2 text-xs text-gray-600">{c("Last review reason: ")}{doc.reviewNote}</p>}
                             {doc.approvalStatus==="pending"&&!!doc.approvalBlockers?.length&&<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950" role="status"><strong>Not ready to approve yet</strong><ul className="mt-2 list-disc space-y-1 pl-4">{doc.approvalBlockers.map((reason:string)=><li key={reason}>{reason}</li>)}</ul><p className="mt-2">Correct the source details and review issues below. If you uploaded this file, another administrator must make the final decision.</p></div>}

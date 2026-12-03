@@ -1,4 +1,5 @@
 import { BrandLoading } from '../src/components/BrandLoading';
+import { plainError } from '../../shared/plainLanguage';
 import StakeholderWorkspace from './stakeholder-workspace';
 import EditorialWorkspaceScreen from './editorial-workspace';
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -49,7 +50,10 @@ export default function WorkspaceScreen() {
   async function respond(assignmentId: string, response: "accepted" | "declined") {
     setRespondingId(assignmentId);
     try {
-      await respondToAssignment({ assignmentId: assignmentId as Parameters<typeof respondToAssignment>[0]["assignmentId"], response });
+      const result = await respondToAssignment({ assignmentId: assignmentId as Parameters<typeof respondToAssignment>[0]["assignmentId"], response });
+      if(result.status!==response)Alert.alert(locale==='sw'?'Ombi limebadilika':'Offer changed',locale==='sw'?'Ombi hili haliko wazi tena. Halijaongezwa kwenye kazi zako.':'This offer is no longer open. It has not been added to your work.');
+    } catch(error) {
+      Alert.alert(locale==='sw'?'Hatua haijahifadhiwa':'Action not saved',plainError(error,locale,locale==='sw'?'Angalia hali ya ombi kabla ya kujaribu tena.':'Check the offer status before trying again.'));
     } finally {
       setRespondingId(null);
     }

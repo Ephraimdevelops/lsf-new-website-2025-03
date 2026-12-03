@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import {loadHandlerModule} from "./test-support/convex-handler-harness.mjs";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const select = read("mobile/src/intake/IntakeSelect.tsx");
@@ -16,30 +17,20 @@ test("small selection sheets avoid search and generic Choose prompts", () => {
   assert.match(select, /search\.trim\(\)\.slice\(0, 100\)/);
 });
 
-test("Find Help shows provider types on the page and limits its location sheet to region and district", () => {
-  assert.match(finder, /styles\.issueGrid\}>\{issueOptions\.filter/);
-  assert.match(finder, /setIssueCategory\(issue\.key\)/);
-  assert.doesNotMatch(finder, /void runMatch\(issue\.key\)/);
-  assert.match(finder, /setIssueDetail\(issue\.id\)/);
-  const locationSheet = finder.slice(finder.indexOf("<SearchFilters"), finder.indexOf("</SearchFilters>"));
-  assert.equal((locationSheet.match(/<IntakeSelect /g) ?? []).length, 2);
-  assert.doesNotMatch(locationSheet, /providerType|helpGoals|moreFilters|openOnly|ward/);
-  assert.match(finder.slice(finder.indexOf("const searchControls"), finder.indexOf("<SearchFilters")), /value=\{providerType\}/);
-  assert.match(finder, /"Aina ya msaada"/);
-  assert.match(finder, /setProviderType\(provider\); clearMatches\(\)/);
-  assert.doesNotMatch(finder, /setProviderType\([^)]*\); setStage/);
-  assert.match(finder, /\.\.\.regionOptions/);
-  assert.match(finder, /setRegion\(value\); setDistrict\(""\); clearMatches\(\)/);
-  assert.match(finder, /const clearLocation = \(\) => \{ setRegion\(""\); setDistrict\(""\); clearMatches\(\); \}/);
-  assert.match(finder, /disabled=\{!region\}/);
-  assert.match(finder, /onSubmit=\{\(\) => void runMatch\(\)\}/);
+test("Find Help opens directly to paralegals with a compact selector and online filter", () => {
+  assert.doesNotMatch(finder, /hasSearched|Your issue|initialStage/);
+  assert.match(finder, /useState<ProviderType>\("paralegal"\)/);
+  assert.match(finder, /ParalegalSearchResults/);
+  assert.match(finder, /onlineOnly/);
+  assert.match(finder, /requestForegroundPermissionsAsync/);
 });
 
 test("intake distinguishes event location and clears dependent district", () => {
-  assert.match(intake, /Mkoa wa tukio/);
-  assert.match(intake, /updateDraft\(\{ region, district: "" \}\)/);
-  assert.match(intake, /placeholder=\{!draft\.region \?/);
-  assert.match(intake, /disabled=\{!draft\.region\}/);
+  assert.match(intake, /Mkoa ambako tatizo limetokea/);
+  const {updateNativeDraft}=loadHandlerModule("mobile/src/intake/confirmedDraft.ts");
+  const changed=updateNativeDraft({region:"Dar es Salaam",district:"Kinondoni"},{region:"Arusha"});
+  assert.equal(changed.region,"Arusha");assert.equal(changed.district,"");
+  assert.match(intake, /disabled=\{loading\|\|!draft\.region\}/);
 });
 
 test("dates use a bounded calendar with an optional unknown date", () => {

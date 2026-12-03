@@ -67,3 +67,17 @@ export const send = mutation({
     return messageId;
   },
 });
+
+// Inbox metadata is strictly scoped to the signed-in owner; no private documents
+// or full request narrative is needed to choose a conversation.
+export const myThreads = query({args:{},handler:async ctx=>{
+  const {user}=await requireAuthenticatedUser(ctx);
+  const requests=await ctx.db.query('legal_help_requests').withIndex('by_owner',q=>q.eq('ownerId',user._id)).collect();
+  const threads=await Promise.all(requests.map(async request=>{
+    const last=await ctx.db.query('request_messages').withIndex('by_request',q=>q.eq('requestId',request._id)).order('desc').first();
+    const canSend=['submitted','under_review','waiting_for_information'].includes(request.status);
+    if(!last&&!canSend)return null;
+    return {requestId:request._id,publicId:request.publicId,issueCategory:request.issueCategory,status:request.status,canSend,updatedAt:last?.createdAt??request.updatedAt,lastMessage:last?{body:last.body.slice(0,180),senderKind:last.senderKind,requestsInformation:last.requestsInformation,createdAt:last.createdAt}:null};
+  }));
+  return threads.filter((thread):thread is NonNullable<typeof thread>=>thread!==null).sort((a,b)=>b.updatedAt-a.updatedAt);
+}});

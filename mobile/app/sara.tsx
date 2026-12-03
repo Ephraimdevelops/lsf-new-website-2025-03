@@ -2,7 +2,7 @@ import {ConversationMemory} from "../src/chat/ConversationMemory";
 import type { ScrollViewInstance, TextInputInstance } from "react-native";
 import { SaadaSpeechPlayer } from "../src/chat/SaadaSpeechPlayer";
 import { BrandLoading, BrandLoadingMark } from '../src/components/BrandLoading';
-import { IntakeVoice } from "../src/intake/IntakeVoice";
+import { IntakeVoice, type VoiceProgressStage } from "../src/intake/IntakeVoice";
 import { uploadEvidence } from "../src/intake/uploadEvidence";
 import * as FileSystem from "expo-file-system/legacy";
 import { recordingBlobToWav } from "../../shared/voiceAudio";
@@ -22,6 +22,7 @@ import { ChatResponse, type ChatSource } from "../src/chat/ChatResponse";
 import { chatPreview } from "../src/chat/preview";
 import { useLanguage } from "../src/i18n";
 import { useIntakeDraft } from "../src/intake/IntakeDraftContext";
+import { usePersonalIdentity } from "../src/usePersonalIdentity";
 import { colors, type } from "../src/theme";
 import { useSensitiveScreenProtection } from "../src/useSensitiveScreenProtection";
 import type { ReplyLanguage } from "../../convex/lib/saadaLanguage";
@@ -52,6 +53,8 @@ export default function SaraScreen() {
   const { locale } = useLanguage();
   const sw = locale === "sw";
   const { isSignedIn, userId } = useAuth();
+  const { name: personalName } = usePersonalIdentity();
+  const firstName = personalName.split(/\s+/)[0] || "";
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
@@ -64,7 +67,10 @@ export default function SaraScreen() {
   const discardAudio = useMutation(api.saadaMedia.discardAudio);
   const transcribeAudio = useAction(api.saadaMediaActions.transcribe);
   const [voiceOpen, setVoiceOpen] = useState(false);
-  async function transcribeQuestion(uri: string) {
+  const [voiceActive, setVoiceActive] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  async function transcribeQuestion(uri: string, onProgress?: (stage: VoiceProgressStage) => void) {
+    onProgress?.("preparing");
     if (!isSignedIn) throw new Error(sw ? "Ingia kunukuu sauti." : "Sign in to transcribe.");
     let uploadUri = uri;
     let mimeType = "audio/mp4";
@@ -73,8 +79,10 @@ export default function SaraScreen() {
     else { const info = await FileSystem.getInfoAsync(uri); size = info.exists ? info.size : 0; }
     let id: Id<"_storage"> | undefined;
     try {
+      onProgress?.("uploading");
       id = await uploadEvidence(await issueAudio({}), {uri:uploadUri,mimeType,size}, () => {}) as Id<"_storage">;
-      return await transcribeAudio({storageId:id,consent:true});
+      onProgress?.("transcribing");
+      return await transcribeAudio({storageId:id,consent:true,locale});
     } finally { if (id) await discardAudio({storageId:id}).catch(() => undefined); if (uploadUri !== uri) URL.revokeObjectURL(uploadUri); }
   }
   const createConversation = useMutation(api.sara_chat.createConversation);
@@ -168,6 +176,7 @@ export default function SaraScreen() {
   function selectConversation(id: ConversationId) {
     if (sending.current) return;
     setPreviewMode(null);
+    setVoiceOpen(false); setToolsOpen(false); setVoiceActive(false);
     setConversationId(id); setSelectedDocumentId(undefined); setOptimistic([]); setInput(""); setError(""); setHistoryOpen(false);
     followBottom.current = true; setAtBottom(true);
   }
@@ -195,7 +204,7 @@ export default function SaraScreen() {
 
   async function send(text = input, accepted = consentAccepted) {
     const body = text.trim();
-    if (!body || sending.current || preview) return;
+    if (!body || sending.current || preview || voiceActive) return;
     if (!isSignedIn) {
       router.push({ pathname: "/sign-in", params: { returnTo: "sara" } });
       return;
@@ -256,14 +265,16 @@ export default function SaraScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.header}>
         {iconButton("chevron-back", sw ? "Rudi" : "Back", () => router.back())}
-        <Pressable accessibilityRole="button" accessibilityLabel={sw ? "Kuhusu Haki Yangu AI" : "About Haki Yangu AI"} onPress={() => { Keyboard.dismiss(); setProfileOpen(true); }} style={styles.profileIdentity}><Image source={require("../assets/saada-avatar.jpg")} accessibilityLabel="Haki Yangu AI" style={styles.headerAvatar} /><View style={styles.identity}><Text style={styles.title}>Haki Yangu <Text style={styles.aiLabel}>AI</Text></Text><Text numberOfLines={1} style={styles.subtitle}>{currentTitle || "Haki Yangu"}</Text></View></Pressable>
-        {isSignedIn&&!preview&&<ConversationMemory conversationId={conversationId&&conversationId!=="legacy"?conversationId:undefined} sw={sw}/>}
-        {iconButton("time-outline", sw ? "Mazungumzo ya awali" : "Past conversations", () => { Keyboard.dismiss(); setHistorySearch(""); setHistoryOpen(true); }, pending)}
+        {started ? <>
+        <Pressable accessibilityRole="button" accessibilityLabel={sw ? "Kuhusu Haki Yangu AI" : "About Haki Yangu AI"} onPress={() => { Keyboard.dismiss(); setProfileOpen(true); }} style={styles.profileIdentity}><Image source={require("../assets/saada-avatar.jpg")} accessibilityLabel="Haki Yangu AI" style={styles.headerAvatar} /><View style={styles.identity}><Text style={styles.title}>Haki Yangu <Text style={styles.aiLabel}>AI</Text></Text><Text numberOfLines={1} style={styles.subtitle}>{currentTitle || (sw ? "Mwongozo wa LSF" : "LSF guidance")}</Text></View></Pressable>
         {iconButton("create-outline", sw ? "Mazungumzo mapya" : "New conversation", () => selectConversation(null), pending)}
+        </> : <View style={styles.headerBrand}><Text style={styles.headerBrandText}>Haki Yangu <Text style={styles.aiLabel}>AI</Text></Text></View> }
+        {isSignedIn ? iconButton("time-outline", sw ? "Mazungumzo ya awali" : "Past conversations", () => { Keyboard.dismiss(); setHistorySearch(""); setHistoryOpen(true); }, pending || voiceActive) : null}
+        {iconButton("exit-outline", sw ? "Ondoka haraka" : "Quick exit", () => router.replace("/(tabs)"))}
       </View>
 
       <View style={styles.canvas}>
-        <View style={styles.contextBar}>{started ? <Image source={require("../assets/lsf-official.png")} resizeMode="contain" accessibilityLabel="LSF" style={{ width: 42, height: 24 }} /> : null}<Text style={styles.contextText}>{sw ? "Msaidizi wako wa haki" : "Your rights companion"}</Text><Pressable accessibilityRole="button" accessibilityLabel={sw ? "Ondoka haraka" : "Quick exit"} onPress={() => router.replace("/(tabs)")} style={styles.exit}><Ionicons name="exit-outline" size={15} color={colors.inkMuted} /><Text style={styles.exitText}>{sw ? "Toka" : "Exit"}</Text></Pressable></View>
+
         {preview ? <View style={styles.previewBar}><Text style={styles.previewLabel}>Design preview</Text>{(["reply", "working"] as const).map(mode => <Pressable key={mode} onPress={() => { setPreviewMode(mode); followBottom.current = false; scroll.current?.scrollTo({ y: 0, animated: false }); }} style={[styles.previewOption, previewMode === mode && styles.previewSelected]}><Text style={styles.previewLabel}>{mode === "reply" ? "Reply" : "Working"}</Text></Pressable>)}<Pressable accessibilityLabel="Close preview" style={styles.toolButton} onPress={() => selectConversation(null)}><Ionicons name="close" size={17} color={colors.inkMuted} /></Pressable></View> : null}
         <ScrollView ref={scroll} style={styles.flex} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
           contentContainerStyle={[styles.chatContent, !started && styles.emptyContent]}
@@ -276,12 +287,48 @@ export default function SaraScreen() {
           {loadingMessages ? <View style={styles.loading}><BrandLoading compact text={sw ? "Inafungua mazungumzo" : "Opening conversation"}/></View> : null}
 
           {!started && !loadingMessages ? <Animated.View style={[styles.welcome, { opacity: entrance, transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
-            <Pressable accessibilityRole="button" accessibilityLabel={sw ? "Kuhusu Haki Yangu AI" : "About Haki Yangu AI"} onPress={() => setProfileOpen(true)} style={styles.welcomeProfile}><Image source={require("../assets/saada-avatar.jpg")} accessibilityLabel="Haki Yangu AI" style={styles.welcomeAvatar} /><Text style={styles.emptyTitle}>{sw ? "Nikusaidie nini?" : "How can I help?"}</Text></Pressable>
-            <Text style={styles.welcomeBody}>{sw ? "Ninaweza kueleza haki na hatua za kufuata." : "I can explain rights and possible next steps."}</Text>
-            <View style={styles.topicRow}>
-              {[{ icon: "book-outline" as const, sw: "Elewa haki zako", en: "Understand your rights", color: "#A67927", prompt: prompts[locale][2] }, { icon: "location-outline" as const, sw: "Pata msaada karibu", en: "Find nearby support", color: colors.teal, prompt: prompts[locale][1] }, { icon: "compass-outline" as const, sw: "Jua hatua inayofuata", en: "Work out your next step", color: colors.burgundy, prompt: prompts[locale][0] }].map(topic => <Pressable accessibilityRole="button" key={topic.en} style={({ pressed }) => [styles.topic, pressed && styles.pressed]} onPress={() => { setInput(topic.prompt); inputRef.current?.focus(); }}><View style={styles.topicIcon}><Ionicons name={topic.icon} size={23} color={topic.color} /></View><View style={styles.flex}><Text style={styles.topicText}>{sw ? topic.sw : topic.en}</Text><Text style={styles.topicDetail}>{topic.prompt}</Text></View><Ionicons name="arrow-forward" size={18} color={colors.inkMuted} /></Pressable>)}
+            <View style={styles.welcomeIdentity}>
+              <View style={styles.welcomeAvatarWrap}>
+                <Image source={require("../assets/saada-avatar.jpg")} accessibilityLabel="Haki Yangu AI" style={styles.welcomeAvatarHero} />
+                <View style={styles.welcomeAiBadge}><Text style={styles.welcomeAiBadgeText}>AI</Text></View>
+              </View>
+              <Text accessibilityRole="header" style={styles.greeting}>
+                {firstName
+                  ? (sw ? `Habari ${firstName}, nikusaidieje?` : `Hi ${firstName}, how can I help?`)
+                  : (sw ? "Habari, nikusaidieje leo?" : "Hi, how can I help today?")}
+              </Text>
+              <Text style={styles.welcomeDescription}>{sw ? "Msaidizi wako wa kisheria wa LSF — kwa maneno rahisi na ya wazi." : "Your LSF legal guide — clear answers in everyday language."}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setProfileOpen(true)} style={styles.governancePill}>
+                <Ionicons name="shield-checkmark-outline" size={15} color={colors.teal} />
+                <Text style={styles.governancePillText}>{sw ? "Vyanzo vilivyopitiwa na LSF · Si wakili" : "LSF-reviewed sources · Not a lawyer"}</Text>
+                <Ionicons name="chevron-forward" size={14} color={colors.teal} />
+              </Pressable>
             </View>
-            {isSignedIn && threads.results[0] ? <Pressable style={styles.resume} onPress={() => selectConversation(threads.results[0]._id)}><Ionicons name="time-outline" size={17} color={colors.inkMuted} /><View style={styles.flex}><Text style={styles.resumeLabel}>{sw ? "Endelea ulipoishia" : "Pick up where you left off"}</Text><Text numberOfLines={1} style={styles.resumeTitle}>{threads.results[0].title}</Text></View><Ionicons name="chevron-forward" size={15} color={colors.inkMuted} /></Pressable> : null}
+            <View style={styles.starterGrid}>
+              {[
+                { icon: "briefcase-outline" as const, label: sw ? "Ajira na malipo" : "Work & pay", prompt: prompts[locale][0], tint: "#F8EEF2", color: colors.burgundy },
+                { icon: "home-outline" as const, label: sw ? "Haki za mpangaji" : "Tenant rights", prompt: prompts[locale][2], tint: "#E6F5F3", color: colors.teal },
+                { icon: "location-outline" as const, label: sw ? "Msaada karibu nami" : "Support near me", prompt: prompts[locale][1], tint: "#FFF5E8", color: "#A34A13" },
+                { icon: "document-text-outline" as const, label: sw ? "Elewa hati yangu" : "Check a document", route: "/document-checker" as const, tint: "#F3F2F8", color: "#4B3D78" },
+              ].map((item) => (
+                <Pressable
+                  key={item.label}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.starterCard, { backgroundColor: item.tint }, pressed && styles.pressed]}
+                  onPress={() => {
+                    if ("route" in item && item.route) {
+                      router.push(item.route);
+                    } else if ("prompt" in item && item.prompt) {
+                      setInput(item.prompt);
+                      inputRef.current?.focus();
+                    }
+                  }}
+                >
+                  <Ionicons name={item.icon} size={18} color={item.color} />
+                  <Text style={[styles.starterCardText, { color: item.color }]} numberOfLines={2}>{item.label}</Text>
+                </Pressable>
+              ))}
+            </View>
           </Animated.View> : null}
 
           {conversationId && history.status === "CanLoadMore" ? <Pressable style={styles.loadMore} onPress={() => { followBottom.current = false; history.loadMore(30); }}><Text style={styles.smallText}>{sw ? "Ujumbe wa awali" : "Earlier messages"}</Text></Pressable> : null}
@@ -304,17 +351,23 @@ export default function SaraScreen() {
 
         {!atBottom && started ? <Pressable accessibilityLabel={sw ? "Ujumbe mpya zaidi" : "Latest message"} style={styles.jumpButton} onPress={() => toBottom()}><Ionicons name="arrow-down" size={19} color={colors.charcoal} /></Pressable> : null}
         <View style={[styles.composerArea, { paddingBottom: keyboardVisible ? 8 : Math.max(insets.bottom, 12) }]}>
-          <View style={styles.replyLanguageRow} accessibilityRole="radiogroup" accessibilityLabel={sw ? "Lugha ya majibu" : "Reply language"}>
+          {toolsOpen ? <View style={styles.replyLanguageRow} accessibilityRole="radiogroup" accessibilityLabel={sw ? "Lugha ya majibu" : "Reply language"}>
             <Text style={styles.replyLanguageLabel}>{sw ? "Majibu:" : "Replies:"}</Text>
             {([['auto', 'Auto'], ['en', 'English'], ['sw', 'Kiswahili']] as const).map(([value,label]) => <Pressable key={value} accessibilityRole="radio" accessibilityLabel={value === 'auto' ? (sw ? 'Fuata lugha ya swali' : 'Follow the message language') : label} accessibilityState={{checked:replyLanguage === value, disabled:pending}} disabled={pending} onPress={() => chooseReplyLanguage(value)} style={[styles.replyLanguageOption, replyLanguage === value && styles.replyLanguageSelected]}><Text style={[styles.replyLanguageText, replyLanguage === value && styles.replyLanguageSelectedText]}>{label}</Text></Pressable>)}
-          </View>
+          </View> : null}
+          {toolsOpen && started ? <View style={{flexDirection:"row",alignItems:"center",gap:12}}>
+            {isSignedIn&&!preview&&<ConversationMemory conversationId={conversationId&&conversationId!=="legacy"?conversationId:undefined} sw={sw}/>}
+            <Pressable accessibilityRole="button" disabled={pending||voiceActive} style={styles.voiceToggle} onPress={()=>{Keyboard.dismiss();setHistorySearch("");setToolsOpen(false);setHistoryOpen(true);}}><Ionicons name="time-outline" size={18} color={colors.burgundy}/><Text style={styles.replyLanguageText}>{sw?"Mazungumzo ya awali":"Past conversations"}</Text></Pressable>
+          </View> : null}
           {!isSignedIn ? <Pressable style={styles.signIn} onPress={() => router.push({ pathname: "/sign-in", params: { returnTo: "sara" } })}><Ionicons name="lock-closed-outline" size={14} color={colors.inkMuted} /><Text style={styles.signInText}>{sw ? "Ingia kuanza mazungumzo" : "Sign in to start a conversation"}</Text><Ionicons name="arrow-forward" size={15} color={colors.burgundy} /></Pressable> : null}
           {selectedDocument ? <View style={styles.contextBar}><Text numberOfLines={1} style={[styles.contextText,{flex:1}]}>{selectedDocument.name}</Text><Pressable accessibilityRole="button" accessibilityLabel={sw ? "Ondoa hati kwenye swali" : "Remove document from question"} style={styles.lightIcon} onPress={() => setSelectedDocumentId(undefined)}><Ionicons name="close" size={18} color={colors.inkMuted} /></Pressable></View> : null}
-          <Pressable accessibilityRole="button" disabled={pending} onPress={() => router.push("/document-checker")} style={styles.voiceToggle}><Ionicons name="camera-outline" size={18} color={colors.burgundy}/><Text style={styles.replyLanguageText}>{sw ? "Piga picha au ongeza hati" : "Take a photo or add a document"}</Text></Pressable>
-          {isSignedIn ? <><Pressable accessibilityRole="button" accessibilityState={{expanded:voiceOpen}} disabled={pending} onPress={() => { Keyboard.dismiss(); setVoiceOpen(value => !value); }} style={styles.voiceToggle}><Ionicons name="mic-outline" size={18} color={colors.burgundy} /><Text style={styles.replyLanguageText}>{sw ? "Uliza kwa sauti" : "Ask by voice"}</Text></Pressable>{voiceOpen ? <ScrollView style={{maxHeight:200}} keyboardShouldPersistTaps="handled"><IntakeVoice key={userId} sw={sw} disabled={pending} consentMessage={sw ? "Rekodi hii itachakatwa na huduma ya AI kuibadili kuwa maandishi. Kagua na uhariri maandishi kabla ya kutuma swali kwa Haki Yangu AI." : "This recording will be processed by an AI service for transcription. Review and edit the text before sending your question to Haki Yangu AI."} onTranscribe={transcribeQuestion} onText={text => {setInput(current => [current.trim(),text].filter(Boolean).join("\n").slice(0,5000));setVoiceOpen(false);inputRef.current?.focus();}} /></ScrollView> : null}</> : null}
+          {toolsOpen ? <Pressable accessibilityRole="button" disabled={pending||voiceActive} onPress={() => {setToolsOpen(false);router.push("/document-checker");}} style={styles.voiceToggle}><Ionicons name="camera-outline" size={19} color={colors.burgundy}/><Text style={styles.replyLanguageText}>{sw ? "Picha au hati" : "Photo or document"}</Text></Pressable> : null}
+          {isSignedIn && voiceOpen ? <ScrollView style={{maxHeight:180}} keyboardShouldPersistTaps="handled"><IntakeVoice key={`${userId}:${conversationId ?? "new"}`} inline onActivityChange={setVoiceActive} sw={sw} disabled={pending} consentMessage={sw ? "Huduma ya AI itabadilisha sauti yako kuwa maandishi. Yakague na uyahariri kabla ya kutuma." : "An AI service will transcribe your recording. Review and edit the words before sending."} onTranscribe={transcribeQuestion} onText={text => {setInput(current => [current.trim(),text].filter(Boolean).join("\n").slice(0,5000));}} /></ScrollView> : null}
           <View style={styles.composer}>
+            <Pressable accessibilityRole="button" accessibilityLabel={sw?"Hati na lugha":"Documents and language"} accessibilityState={{expanded:toolsOpen}} style={styles.composerTool} disabled={pending||voiceActive} onPress={()=>setToolsOpen(value=>!value)}><Ionicons name={toolsOpen?"close":"add"} size={24} color={colors.inkMuted}/></Pressable>
             <TextInput ref={inputRef} accessibilityLabel={sw ? "Ujumbe kwa Haki Yangu AI" : "Message Haki Yangu AI"} value={input} editable={!preview} autoCorrect={false} spellCheck={false} onChangeText={setInput} multiline maxLength={5000} style={styles.input} placeholder={sw ? "Uliza chochote kuhusu haki zako..." : "Ask about your rights..."} placeholderTextColor="#989397" textAlignVertical="top" onFocus={() => { if (followBottom.current) toBottom(false); }} />
-            <Pressable accessibilityRole="button" accessibilityLabel={sw ? "Tuma ujumbe" : "Send message"} accessibilityState={{ disabled: pending || preview || !input.trim() }} disabled={pending || preview || !input.trim()} onPress={() => void send()} style={({ pressed }) => [styles.send, !input.trim() && styles.sendIdle, pressed && styles.pressed]}>{pending ? <BrandLoadingMark small/> : <Ionicons name="arrow-up" size={21} color={input.trim() ? "#FFFFFF" : "#827A7E"} />}</Pressable>
+            {isSignedIn ? <Pressable accessibilityRole="button" accessibilityLabel={sw?"Uliza kwa sauti":"Ask by voice"} accessibilityState={{expanded:voiceOpen,disabled:pending||voiceActive}} disabled={pending||voiceActive} style={styles.composerTool} onPress={()=>{Keyboard.dismiss();setVoiceOpen(value=>!value);}}><Ionicons name={voiceOpen?"mic":"mic-outline"} size={22} color={voiceOpen?colors.burgundy:colors.inkMuted}/></Pressable> : null}
+            <Pressable accessibilityRole="button" accessibilityLabel={sw ? "Tuma ujumbe" : "Send message"} accessibilityState={{ disabled: pending || preview || voiceActive || !input.trim() }} disabled={pending || preview || voiceActive || !input.trim()} onPress={() => void send()} style={({ pressed }) => [styles.send, !input.trim() && styles.sendIdle, pressed && styles.pressed]}>{pending ? <BrandLoadingMark small/> : <Ionicons name="arrow-up" size={21} color={input.trim() ? "#FFFFFF" : "#827A7E"} />}</Pressable>
           </View>
           <Text style={styles.disclaimer}>{sw ? "Mwongozo wa jumla. Hakiki taarifa muhimu." : "General guidance. Check important information."}</Text>
         </View>
@@ -322,11 +375,25 @@ export default function SaraScreen() {
     </KeyboardAvoidingView>
 
     <Modal visible={profileOpen} transparent animationType={reducedMotion ? "none" : "fade"} onRequestClose={() => setProfileOpen(false)}>
-      <View style={styles.modalBackdrop}><View accessibilityViewIsModal style={[styles.consentSheet, { maxHeight: Math.max(200, windowHeight - insets.top - insets.bottom - 48) }]}><ScrollView contentContainerStyle={{ gap: 16 }}>
+      <View style={styles.modalBackdrop}><View accessibilityViewIsModal style={[styles.consentSheet, { maxHeight: Math.max(200, windowHeight - insets.top - insets.bottom - 48) }]}><ScrollView contentContainerStyle={{ gap: 14 }}>
         <View style={styles.consentHeader}><Image source={require("../assets/saada-avatar.jpg")} accessibilityLabel="Haki Yangu AI" style={styles.welcomeAvatar} /><Pressable accessibilityRole="button" accessibilityLabel={sw ? "Funga" : "Close profile"} onPress={() => setProfileOpen(false)} style={styles.lightIcon}><Ionicons name="close" size={22} color={colors.inkMuted} /></Pressable></View>
         <Text accessibilityRole="header" style={styles.emptyTitle}>{sw ? "Kuhusu Haki Yangu AI" : "About Haki Yangu AI"}</Text>
         <Text style={styles.consentBody}>{sw ? "Msaidizi wako wa Haki Yangu AI wa LSF. Unaweza kuzungumza nami kwa Kiswahili au Kiingereza." : "Your Haki Yangu AI assistant at LSF. You can talk with me in English or Kiswahili."}</Text>
-        <Text style={styles.consentBody}>{sw ? "Naweza kukusaidia kueleza hali yako, kutafuta mwongozo na mawasiliano ya msaada, na kuandaa rasimu ya ombi. Mimi ni AI; sipigi simu wala kutuma rufaa kupitia mazungumzo haya." : "I can help you talk through a situation, look for guidance and support contacts, and prepare a draft request. I’m an AI; I don’t make calls or send referrals through this chat."}</Text>
+        <View style={styles.governanceBox}>
+          <View style={styles.governanceRow}>
+            <Ionicons name="checkmark-circle-outline" size={18} color={colors.teal} />
+            <Text style={styles.governanceRowText}>{sw ? "Vyanzo vilivyopitiwa na wakaguzi wa kisheria wa LSF." : "Guided by legal sources reviewed by LSF legal reviewers."}</Text>
+          </View>
+          <View style={styles.governanceRow}>
+            <Ionicons name="person-outline" size={18} color={colors.burgundy} />
+            <Text style={styles.governanceRowText}>{sw ? "Mimi ni AI — si wakili na sitoi huduma ya dharura. Unaweza kuandaa ombi kwa msaidizi wa kisheria muda wowote." : "I am an AI — not a lawyer or emergency service. You can draft a request for a human paralegal anytime."}</Text>
+          </View>
+          <View style={styles.governanceRow}>
+            <Ionicons name="shield-checkmark-outline" size={18} color={colors.teal} />
+            <Text style={styles.governanceRowText}>{sw ? "Maeneo ya Nyumba Salama hayafichuliwi. Unaweza kufuta mazungumzo yako muda wowote." : "Safe-house locations are never disclosed. You can delete your conversations anytime."}</Text>
+          </View>
+        </View>
+        <Pressable accessibilityRole="button" onPress={() => { setProfileOpen(false); router.push("/privacy-security"); }} style={styles.governanceLink}><Text style={styles.governanceLinkText}>{sw ? "Soma Sera ya Faragha na AI" : "Read Privacy & AI Governance"}</Text><Ionicons name="arrow-forward" size={15} color={colors.burgundy} /></Pressable>
         <Pressable accessibilityRole="button" onPress={() => setProfileOpen(false)} style={styles.modalPrimary}><Text style={styles.modalPrimaryText}>{sw ? "Tuendelee" : "Let’s talk"}</Text><Ionicons name="arrow-forward" size={18} color="#FFFFFF" /></Pressable>
       </ScrollView></View></View>
     </Modal>
@@ -363,9 +430,10 @@ export default function SaraScreen() {
 
     <Modal visible={consentOpen} transparent animationType={reducedMotion ? "none" : "fade"} onRequestClose={() => setConsentOpen(false)}>
       <View style={styles.modalBackdrop}><View style={styles.consentSheet}>
-        <View style={styles.consentHeader}><Ionicons name="information-circle-outline" size={25} color={colors.burgundy} /><Pressable accessibilityLabel={sw ? "Funga" : "Close"} onPress={() => setConsentOpen(false)} style={styles.lightIcon}><Ionicons name="close" size={22} color={colors.inkMuted} /></Pressable></View>
+        <View style={styles.consentHeader}><Ionicons name="shield-checkmark-outline" size={26} color={colors.teal} /><Pressable accessibilityLabel={sw ? "Funga" : "Close"} onPress={() => setConsentOpen(false)} style={styles.lightIcon}><Ionicons name="close" size={22} color={colors.inkMuted} /></Pressable></View>
         <Text style={styles.emptyTitle}>{sw ? "Kabla hatujaanza" : "Before we start"}</Text>
-        <Text style={styles.consentBody}>{sw ? "Haki Yangu AI hutoa mwongozo wa jumla. Inaweza kukosea na si mbadala wa wakili au huduma ya dharura." : "Haki Yangu AI provides general guidance. It can make mistakes and does not replace a lawyer or emergency services."}</Text>
+        <Text style={styles.consentBody}>{sw ? "Haki Yangu AI hutoa mwongozo wa jumla kutoka vyanzo vilivyopitiwa na LSF. Inaweza kukosea na si mbadala wa wakili au huduma ya dharura." : "Haki Yangu AI provides general guidance from LSF-reviewed sources. It can make mistakes and does not replace a lawyer or emergency services."}</Text>
+        <Text style={styles.consentSubtle}>{sw ? "Ujumbe wako huchakatwa na AI ili kuandaa jibu. Unaweza kufuta mazungumzo au kuomba msaada wa mtu muda wowote." : "Your messages are processed by AI to prepare replies. You can delete your chat or ask for human help anytime."}</Text>
         <Pressable style={styles.modalPrimary} onPress={() => { setConsentAccepted(true); setConsentOpen(false); void send(consentBody.current, true); }}><Text style={styles.modalPrimaryText}>{sw ? "Nimeelewa, endelea" : "I understand, continue"}</Text><Ionicons name="arrow-forward" size={18} color="#FFFFFF" /></Pressable>
       </View></View>
     </Modal>
@@ -382,8 +450,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FFFFFF" },
   header: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 12 },
   headerButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  headerBrand: { flex: 1, alignItems: "center" },
+  headerBrandText: { fontFamily: type.semibold, fontSize: 16, color: colors.charcoal },
   identity: { flex: 1, paddingLeft: 5 },
-  title: { fontFamily: type.semibold, fontSize: 20, color: colors.charcoal, lineHeight: 27 },
+  title: { fontFamily: type.semibold, fontSize: 18, color: colors.charcoal, lineHeight: 27 },
   aiLabel: { fontFamily: type.regular, color: colors.burgundy },
   subtitle: { fontFamily: type.regular, fontSize: 12, color: colors.inkMuted, marginTop: 3 },
   canvas: { flex: 1, backgroundColor: "#FFFFFF", borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden" },
@@ -394,10 +464,32 @@ const styles = StyleSheet.create({
   exit: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 5 },
   exitText: { fontFamily: type.regular, fontSize: 11, color: colors.inkMuted },
   chatContent: { paddingHorizontal: 24, paddingTop: 18, paddingBottom: 24 },
-  emptyContent: { flexGrow: 1 },
-  welcome: { paddingTop: 14 },
+  emptyContent: { flexGrow: 1, justifyContent: "center" },
+  welcome: { alignItems:"center", gap:22, paddingVertical:16 },
+  welcomeIdentity:{alignItems:"center",gap:10},
+  welcomeAvatarWrap:{position:"relative",marginBottom:4},
+  welcomeAvatarHero:{width:76,height:76,borderRadius:38,borderWidth:2,borderColor:"#F3E6EF"},
+  welcomeAiBadge:{position:"absolute",right:-2,bottom:-2,backgroundColor:colors.burgundy,borderRadius:10,paddingHorizontal:6,paddingVertical:2,borderWidth:2,borderColor:"#FFFFFF"},
+  welcomeAiBadgeText:{fontFamily:type.bold,fontSize:10,color:"#FFFFFF"},
+  welcomeAiMark:{width:64,height:64,borderRadius:22,backgroundColor:"#F6EDF1",alignItems:"center",justifyContent:"center"},
+  welcomeAiLetters:{fontFamily:type.semibold,fontSize:25,color:colors.burgundy},
+  welcomeDescription:{fontFamily:type.regular,fontSize:14,lineHeight:21,color:colors.inkMuted,textAlign:"center",maxWidth:290},
+  governancePill:{marginTop:4,flexDirection:"row",alignItems:"center",gap:6,backgroundColor:"#EAF5F4",borderRadius:999,paddingHorizontal:12,paddingVertical:7},
+  governancePillText:{fontFamily:type.medium,fontSize:12,color:colors.teal},
+  starterGrid:{width:"100%",flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",gap:10},
+  starterCard:{width:"48%",minHeight:74,borderRadius:16,padding:13,justifyContent:"space-between",gap:8},
+  starterCardText:{fontFamily:type.semibold,fontSize:13,lineHeight:18},
+  starterRow:{flexDirection:"row",flexWrap:"wrap",justifyContent:"center",gap:10},
+  starter:{minHeight:48,borderWidth:1,borderColor:"#EEE7EA",borderRadius:24,paddingHorizontal:14,flexDirection:"row",alignItems:"center",gap:8},
+  governanceBox:{backgroundColor:"#F7F9F9",borderRadius:14,padding:14,gap:12},
+  governanceRow:{flexDirection:"row",alignItems:"flex-start",gap:10},
+  governanceRowText:{flex:1,fontFamily:type.regular,fontSize:13,lineHeight:19,color:colors.charcoal},
+  governanceLink:{flexDirection:"row",alignItems:"center",gap:6,paddingVertical:4},
+  governanceLinkText:{fontFamily:type.semibold,fontSize:13,color:colors.burgundy},
+  consentSubtle:{fontFamily:type.regular,fontSize:13,lineHeight:20,color:colors.inkMuted},
+  composerTool:{width:44,minHeight:48,alignItems:"center",justifyContent:"center"},
   welcomeMark: { width: 54, height: 54, borderRadius: 18, backgroundColor: "#F6EFF2", alignItems: "center", justifyContent: "center", marginBottom: 24 },
-  greeting: { fontFamily: type.semibold, fontSize: 26, lineHeight: 34, color: colors.charcoal },
+  greeting: { fontFamily: type.semibold, fontSize: 23, lineHeight: 30, color: colors.charcoal, textAlign: "center" },
   welcomeBody: { fontFamily: type.regular, fontSize: 16, lineHeight: 24, color: colors.inkMuted, marginTop: 10 },
   topicRow: { gap: 10, marginTop: 28 },
   topic: { minHeight: 88, paddingVertical: 14, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 8, backgroundColor: "#F5F7F6" },
@@ -416,7 +508,7 @@ const styles = StyleSheet.create({
   userText: { fontFamily: type.regular, fontSize: 15, lineHeight: 23, color: "#4F3946" },
   assistantRow: { gap: 12 },
   profileIdentity: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 },
-  headerAvatar: { width: 40, height: 40, borderRadius: 20 },
+  headerAvatar: { width: 32, height: 32, borderRadius: 16 },
   welcomeProfile: { gap: 18, alignItems: "flex-start" },
   welcomeAvatar: { width: 72, height: 72, borderRadius: 36 },
   answerAvatar: { width: 30, height: 30, borderRadius: 15 },
@@ -435,8 +527,8 @@ const styles = StyleSheet.create({
   replyLanguageSelected: { borderColor: colors.burgundy, backgroundColor: "#F8F0F4" },
   replyLanguageText: { fontFamily: type.regular, fontSize: 12, color: colors.inkMuted },
   replyLanguageSelectedText: { fontFamily: type.bold, color: colors.burgundy },
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 7, backgroundColor: "#F3F4F4", borderRadius: 18 },
-  input: { flex: 1, minHeight: 42, maxHeight: 130, paddingVertical: 11, paddingLeft: 13, fontFamily: type.regular, fontSize: 14, lineHeight: 21, color: "#3F353B" },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: 2, padding: 7, backgroundColor: "#F3F4F4", borderRadius: 18 },
+  input: { flex: 1, minHeight: 42, maxHeight: 130, paddingVertical: 11, paddingLeft: 2, fontFamily: type.regular, fontSize: 14, lineHeight: 21, color: "#3F353B" },
   send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.burgundy, alignItems: "center", justifyContent: "center" },
   sendIdle: { backgroundColor: "#EAE2E6" },
   disclaimer: { textAlign: "center", fontFamily: type.regular, fontSize: 11, lineHeight: 17, color: colors.inkMuted, marginTop: 9 },

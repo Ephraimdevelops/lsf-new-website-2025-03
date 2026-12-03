@@ -1,0 +1,15 @@
+# Ask LSF for guidance from the case
+
+19 November 2026. Local source implementation; no deployment or real request/message sent.
+
+An authorised paralegal or organisation worker can now ask for LSF guidance inside their web/mobile case overview. They write a short note and explicitly see that LSF support staff will read it. No case narrative, document, audio or AI-generated summary is copied automatically. The existing professional support queue and reply workflow handle it. A reply appears back in the requesting worker's case view; earlier requests are available as history. No response-time promise is made.
+
+The existing support table now has optional case/retry references and indexes. Only supervisor/challenging-case guidance may use a case link. Linking requires both a professional role and current case-worker permission; routine offers must already be accepted with current sharing. Beneficiaries use their own review routes instead. Requesting guidance does not add participants, change assignment, move the case into staff prereview or resolve it. This flow uses no AI call.
+
+Case responses expose only the current actor's linked support requests, not another worker's private supervision note. Beneficiaries receive no supervision notes through case detail. LSF support staff retain their existing support-note access. Only admin/supervisor roles receive a linked-case button; ordinary support staff do not gain case-read permission. General professional history now checks case permission before returning case-linked notes, preventing that query from bypassing sharing revocation. Generic unrelated professional support remains available.
+
+Stable retry identities prevent duplicate requests/notifications after an interrupted response, including after a later LSF reply. A second unresolved guidance request for the same worker/case requires reading the existing progress first. Creation is bounded to ten requests per professional per hour. Old generic requests remain compatible. Older backend responses omit the capability array, so new clients do not expose the linked-request control against them.
+
+Verification: five real-handler tests, one accepted/revoked routine journey and six web/native callback tests added. Complete local contracts passed 1,089/1,089, explicitly excluding seven scanner tests. Web/Node/backend/mobile types, web build/security (478 public functions), offline Expo web export and local declarations (164 modules) passed. Tests cover private note visibility, no added case permission, unchanged assignment/case, safe notifications/audit, exact retries, open-request handling, role/sharing revocation, duplicate taps, departure and older-backend gating.
+
+No hosted schema/index activation, physical-device or real LSF/provider acceptance occurred. Named operational ownership, coverage/response policy, safeguarding escalation and approved retention of supervision notes remain required. The support workflow is professional guidance, not a replacement for beneficiary support exceptions or mandatory routine LSF approval. L36 remains in progress pending those operational and acceptance requirements.

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useAction } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -151,23 +152,24 @@ const AdminNewsletter = () => {
     };
 
     return (
-        <div className="p-6">
-            <div className="flex justify-between items-center mb-8">
-                <div>
-                    <h1 className="text-3xl font-bold text-neutral-900">Newsletter Management</h1>
-                    <p className="text-neutral-600 mt-1">Manage subscribers, create campaigns, and track engagement</p>
-                </div>
-                <div className="flex gap-3">
+        <div className="space-y-6">
+            <WorkHeader
+                eyebrow="Website & publishing"
+                title="Newsletter"
+                description="Manage subscribers, create campaigns, and track engagement."
+                aside={
                     <Button variant="outline" onClick={exportSubscribers}>
                         <Download className="h-4 w-4 mr-2" />
                         Export Subscribers
                     </Button>
+                }
+                action={
                     <Button onClick={() => setShowCampaignForm(true)}>
                         <Plus className="h-4 w-4 mr-2" />
                         New Campaign
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">

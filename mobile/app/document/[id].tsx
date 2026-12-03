@@ -1,3 +1,4 @@
+import {PrivateFileOpen} from "../../src/privateFiles/PrivateFileOpen";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { ParalegalIntro } from "../../src/components/ParalegalIntro";
 import { ParalegalNavigation } from "../../src/components/ParalegalNavigation";
@@ -5,7 +6,7 @@ import { useSensitiveScreenProtection } from "../../src/useSensitiveScreenProtec
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQuery } from "convex/react";
 import { router, useLocalSearchParams } from "expo-router";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../../src/auth";
 import { api } from "../../src/backend/api";
 import { CivicPageHeader as AppHeader } from "../../src/components/CivicPageHeader";
@@ -40,8 +41,8 @@ export default function DocumentDetailScreen() {
       {document.reviewNotes ? <View style={styles.note}><Text style={styles.sectionTitle}>{sw ? "Ujumbe wa mapitio" : "Review note"}</Text><Text style={styles.body}>{document.reviewNotes}</Text></View> : null}
       {document.textContent ? <View style={styles.note}><Text style={styles.sectionTitle}>{sw ? "Maandishi ya hati" : "Document text"}</Text><Text style={styles.body}>{document.textContent}</Text></View> : null}
       <View style={styles.actions}>
-        {document.url ? <Button label={sw ? "Fungua faili" : "Open file"} onPress={() => void Linking.openURL(document.url!)} /> : null}
-        <Button label={sw ? "Fungua kesi husika" : "Open related case"} variant={document.url ? "secondary" : "primary"} onPress={() => router.push({ pathname: "/case/[id]", params: { id: document.caseId, section: "documents" } })} />
+        <PrivateFileOpen download={document.download} url={document.url}/>
+        <Button label={sw ? "Fungua kesi husika" : "Open related case"} variant={document.download||document.url ? "secondary" : "primary"} onPress={() => router.push({ pathname: "/case/[id]", params: { id: document.caseId, section: "documents" } })} />
       </View>
       <Text style={styles.privacy}>{sw ? "Hati hii inaonekana tu kwa watu wenye ruhusa ya kesi yako." : "Only people authorised for your case can see this document."}</Text>
     </>}

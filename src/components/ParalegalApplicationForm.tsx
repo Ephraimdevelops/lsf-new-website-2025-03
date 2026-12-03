@@ -1,3 +1,4 @@
+import { verifiedAccountPhone } from "../../shared/tanzaniaPhone";
 import { useCopy } from "@/i18n/useCopy";
 import { usePlainError } from "@/i18n/usePlainError";
 import { useLanguage } from "@/providers/LanguageProvider";
@@ -23,6 +24,7 @@ const AccountApplicationForm = () => {
     const c = useCopy(); const readError = usePlainError(); const { locale } = useLanguage();
     const { isSignedIn, userId } = useAuth();
     const { user } = useUser();
+    const accountPhone = verifiedAccountPhone(user);
     const accountActive = useRef(true);
     useLayoutEffect(() => {
         accountActive.current = true;
@@ -313,7 +315,7 @@ const AccountApplicationForm = () => {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-2">{c("Phone Number *")}</label>
+                                <label className="block text-sm font-medium mb-2">{c("Contact number for this application")}</label>
                                 <input
                                     type="tel"
                                     value={formData.phone}
@@ -324,6 +326,12 @@ const AccountApplicationForm = () => {
                                     required
                                     disabled={isSubmitting}
                                 />
+                                {accountPhone && formData.phone !== accountPhone ? (
+                                    <button type="button" className="mt-2 text-sm font-semibold text-primary" disabled={isSubmitting}
+                                        onClick={() => setFormData({ ...formData, phone: accountPhone })}>
+                                        {c("Use my account number")} · {accountPhone}
+                                    </button>
+                                ) : null}
                             </div>
                             <div>
                                 <label className="block text-sm font-medium mb-2">{c("WhatsApp Number")}</label>

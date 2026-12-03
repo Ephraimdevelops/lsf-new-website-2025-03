@@ -1,75 +1,48 @@
-import BrandLoading from '@/components/shared/BrandLoading';
-import { legalTopicLabel } from "@/lib/legalTopicLabel";
+import { usePublicDirectoryQuery } from "@/hooks/usePublicDirectoryQuery";
+import { lazy, Suspense, useMemo, useState } from "react";
+import { useMutation } from "convex/react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { MapPin, ShieldCheck, ArrowRight, Search } from "lucide-react";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { DIRECTORY_TOPICS, DIRECTORY_PROVIDER_TYPES, directoryIntakeLabel, directoryTopicLabel, directoryTopic, directoryRequestParams, matchesDirectoryFilters } from "../../shared/findHelp";
+import { regionOptions, districtOptions } from "../../mobile/src/regionOptions";
 import { directoryLabel } from "../../mobile/src/directoryLabels";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { useCopy } from "@/i18n/useCopy";
-import ParalegalDirectory from "@/components/location/ParalegalDirectory";
-import { lazy, Suspense } from "react";
-const ServiceMap = lazy(() => import("@/components/location/ServiceMap"));
-import { useNavigate } from "react-router-dom";
+import Layout from "@/components/layout/Layout";
+import Container from "@/components/shared/Container";
+import BrandLoading from "@/components/shared/BrandLoading";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import NearbySearch, { type SearchPoint } from "@/components/location/NearbySearch";
-import SearchFilterBar from '@/components/shared/SearchFilterBar';
-import { useMemo, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { api } from '../../convex/_generated/api';
-import type { Id } from '../../convex/_generated/dataModel';
-import Layout from '@/components/layout/Layout';
-import Container from '@/components/shared/Container';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { MapPin, ShieldCheck, ArrowRight } from 'lucide-react';
-import SaveServiceButton from '@/components/haki-yangu/SaveServiceButton';
-import PublicInformationLinks from '@/components/haki-yangu/PublicInformationLinks';
-
+import ParalegalDirectory from "@/components/location/ParalegalDirectory";
+import SaveServiceButton from "@/components/haki-yangu/SaveServiceButton";
+import PublicInformationLinks from "@/components/haki-yangu/PublicInformationLinks";
+const ServiceMap = lazy(() => import("@/components/location/ServiceMap"));
 export default function FindHelp() {
-  const c = useCopy();
-  const { locale } = useLanguage();
-  const navigate = useNavigate();
-  const [mapVisible, setMapVisible] = useState(false);
-  const [origin, setOrigin] = useState<SearchPoint>();
-  const [radiusKm, setRadius] = useState<number>();
-  const [params] = useSearchParams();
-  const [search, setSearch] = useState(params.get('search') ?? '');
-  const [region, setRegion] = useState(params.get('region') ?? '');
-  const [issue, setIssue] = useState(params.get('issue') ?? '');
-  const requestParams = new URLSearchParams();
-  if (region.trim()) requestParams.set('region', region.trim());
-  if (['employment', 'land', 'family', 'safety', 'consumer', 'other'].includes(issue.trim().toLowerCase())) requestParams.set('issue', issue.trim().toLowerCase());
-  const requestHref = `/request-help${requestParams.size ? `?${requestParams}` : ''}`;
-  const services = useQuery(api.justiceServices.listPublicServices, { origin: origin ? { latitude: origin.latitude, longitude: origin.longitude } : undefined, radiusKm });
-  const recordJourney = useMutation(api.journeyAnalytics.record);
-  function recordSearch() {
-    if (services === undefined) return;
-    void recordJourney({ surface: 'web', step: 'find_help_search' }).catch(() => undefined);
-    if (results.length === 0) void recordJourney({ surface: 'web', step: 'find_help_no_results' }).catch(() => undefined);
-    document.getElementById('service-results')?.scrollIntoView({ behavior: 'smooth' });
-  }
-  const results = useMemo(() => (services ?? []).filter((service) => {
-    const text = `${service.name} ${service.organizationName ?? ''} ${service.district} ${service.region} ${service.issueCategories.join(' ')} ${service.serviceTypes.join(' ')}`.toLowerCase();
-    return (!search.trim() || text.includes(search.trim().toLowerCase()))
-      && (!region.trim() || service.region.toLowerCase().includes(region.trim().toLowerCase()) || service.district.toLowerCase().includes(region.trim().toLowerCase()))
-      && (!issue.trim() || service.issueCategories.some((item) => item.toLowerCase().includes(issue.trim().toLowerCase())));
-  }), [services, search, region, issue]);
-
-  return <Layout><section className="bg-[#FFF9F8] py-8 sm:py-12"><Container>
-    <p className="text-sm font-bold uppercase tracking-widest text-primary">{c("Haki Yangu · Find Help")}</p>
-    <h1 className="mt-3 max-w-3xl text-4xl font-bold text-[#241820] sm:text-5xl">{c("Find help near you")}</h1>
-    <p className="mt-4 max-w-2xl text-[#665963]">{c("Find a service in your area, or ask LSF for help.")}</p>
-    <div className="mt-6">
-      <NearbySearch origin={origin} radiusKm={radiusKm} onChange={(point, radius) => { if (point && point !== origin) setRegion(""); setOrigin(point); setRadius(radius); }} />
-    <SearchFilterBar sw={locale === "sw"} value={search} onChange={setSearch} placeholder={c("Find help")} label={c("Area")} title={c("Choose an area or topic")} count={Number(!!region.trim()) + Number(!!issue)} summary={[region.trim(), issue === 'employment' ? 'Work' : issue === 'consumer' ? 'Goods and services' : issue.charAt(0).toUpperCase() + issue.slice(1)].filter(Boolean).join(' · ')} onSubmit={recordSearch} onReset={() => { setRegion(''); setIssue(''); }}>
-        <label className="block text-sm font-semibold">{c("Region or district")}<Input value={region} onChange={e => setRegion(e.target.value)} placeholder={c("e.g. Dar es Salaam")} className="mt-2 min-h-12" /></label>
-        <label className="block text-sm font-semibold">{c("What do you need help with?")}<select value={issue} onChange={e => setIssue(e.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-3"><option value="">{c("All topics")}</option>{['employment', 'land', 'family', 'safety', 'consumer', 'other'].map(value => <option key={value} value={value}>{legalTopicLabel(value, locale)}</option>)}</select></label>
-      </SearchFilterBar>
-    </div>
-  </Container></section>
-  <section id="service-results" className="py-8"><Container>
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-2xl font-bold">{c("Verified public services")}</h2><p className="text-sm text-[#665963]">{c("Only current, verified public entries are shown.")}</p></div><Link to={requestHref}><Button variant="outline" className="gap-2">{c("Ask for help ")}<ArrowRight className="h-4 w-4" /></Button></Link></div>
-    <button type="button" className="min-h-12 font-semibold text-primary" aria-pressed={mapVisible} onClick={() => setMapVisible(v => !v)}>{mapVisible ? c("Hide map") : "Show matching offices on map"}</button>
-    {mapVisible && <Suspense fallback={<BrandLoading compact text={c("Loading map…")}/>}><ServiceMap places={results.map(s => ({ id: String(s._id), name: s.name, latitude: s.latitude, longitude: s.longitude }))} onSelect={id => navigate(`/find-help/${encodeURIComponent(id)}`)} /></Suspense>}
-    {services === undefined ? <BrandLoading compact text={c("Loading services…")}/> : results.length === 0 ? <div className="rounded-[24px] border border-[#EFDFE3] bg-[#FFF9F8] p-8"><h3 className="text-xl font-bold">{c("No matching verified services listed yet")}</h3><p className="mt-2 text-[#665963]">{c("Try a wider location or issue. You can still send a request to LSF for review.")}</p><Link to={requestHref} className="mt-5 inline-block"><Button>{c("Request help from LSF")}</Button></Link></div> : <div className="grid gap-4 lg:grid-cols-2">{results.map((service) => <article key={String(service._id)} className="rounded-[24px] border border-[#EFDFE3] bg-white p-6 shadow-sm"><div className="flex items-start justify-between gap-3"><div><h3 className="text-xl font-bold text-[#241820]">{service.name}</h3><p className="text-sm text-[#665963]">{service.organizationName}</p></div><ShieldCheck aria-label={c("Verified")} className="h-5 w-5 text-emerald-700" /></div><p className="mt-4 flex items-center gap-2 text-sm"><MapPin className="h-4 w-4 text-primary" />{service.distanceKm != null ? `${service.distanceKm.toFixed(1)} km · ${locale === "sw" ? "mstari wa moja kwa moja" : "straight-line"} · ` : ""}{service.district}, {service.region}</p><p className="mt-2 text-sm text-[#665963]">{service.issueCategories.map(value => legalTopicLabel(value, locale)).join(' · ') || service.serviceTypes.map(value => directoryLabel(value, locale === 'sw')).join(' · ')}</p><div className="mt-5 flex flex-wrap gap-2"><Link to={`/find-help/${encodeURIComponent(String(service._id))}`}><Button variant="outline">{c("View details")}</Button></Link><Link to={`/request-help?serviceId=${encodeURIComponent(String(service._id))}&region=${encodeURIComponent(service.region)}&district=${encodeURIComponent(service.district)}`}><Button>{c("Ask for support")}</Button></Link><SaveServiceButton serviceId={service._id as Id<'justice_services'>} /></div></article>)}</div>}
-    {services !== undefined && results.length === 0 && <PublicInformationLinks issue={issue} />}
-    <ParalegalDirectory origin={origin} radiusKm={radiusKm} region={region} issue={issue} />
-  </Container></section></Layout>;
+  const {locale}=useLanguage(),t=(sw:string,en:string)=>locale==="sw"?sw:en,navigate=useNavigate();
+  const [params]=useSearchParams();
+  const [search,setSearch]=useState(params.get("search")??""),[region,setRegion]=useState(params.get("region")??""),[district,setDistrict]=useState(params.get("district")??""),[issue,setIssue]=useState(directoryTopic(params.get("issue")??"")),[providerType,setProviderType]=useState("all");
+  const [origin,setOrigin]=useState<SearchPoint>(),[radiusKm,setRadius]=useState<number>(),[mapVisible,setMapVisible]=useState(false);
+  const {data:services,failed,retry}=usePublicDirectoryQuery(api.justiceServices.listPublicServices,{origin:origin?{latitude:origin.latitude,longitude:origin.longitude}:undefined,radiusKm});
+  const results=useMemo(()=>(services??[]).filter(service=>matchesDirectoryFilters(service,{search,region,district,issue,providerType})),[services,search,region,district,issue,providerType]);
+  const requestParams=directoryRequestParams({region,district,issue:directoryTopic(search)||issue}),requestHref=`/request-help${requestParams.size?`?${requestParams}`:""}`;
+  const recordJourney=useMutation(api.journeyAnalytics.record);
+  function recordSearch(){if(services===undefined)return;void recordJourney({surface:"web",step:"find_help_search"}).catch(()=>undefined);if(!results.length)void recordJourney({surface:"web",step:"find_help_no_results"}).catch(()=>undefined);}
+  const filtered=!!(search||region||district||issue||providerType!=="all"||origin);
+  return <Layout><main className="bg-[#FCFBFA] py-6 sm:py-8"><Container className="space-y-5">
+    <header><h1 className="text-2xl font-semibold text-[#241820]">{t("Tafuta msaada","Find help")}</h1><p className="mt-2 text-sm leading-6 text-[#686168]">{t("Angalia huduma zilizothibitishwa bila akaunti. Chagua eneo au jambo ukitaka kupunguza matokeo.","Browse verified public services without an account. Choose an area or topic to narrow the results.")}</p></header>
+    <section aria-label={t("Badili utafutaji","Edit search")} className="space-y-3">
+      <form onSubmit={event=>{event.preventDefault();recordSearch();}} className="flex gap-2"><label className="sr-only" htmlFor="find-help-search">{t("Tafuta jina, huduma au eneo","Search names, services or places")}</label><Input id="find-help-search" maxLength={200} value={search} onChange={event=>{setSearch(event.target.value);if(directoryTopic(event.target.value))setIssue("");}} placeholder={t("Jina, huduma au eneo","Name, service or place")} className="min-h-11 bg-white"/><Button type="submit" variant="outline" aria-label={t("Tafuta","Search")}><Search size={18}/></Button></form>
+      <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm font-medium">{t("Mkoa","Region")}<select value={region} onChange={event=>{setRegion(event.target.value);setDistrict("");setOrigin(undefined);setRadius(undefined);}} className="mt-1 min-h-11 w-full rounded-lg border bg-white px-3"><option value="">{t("Mikoa yote","All regions")}</option>{region && !regionOptions.some(item=>item.value===region)?<option value={region}>{region}</option>:null}{regionOptions.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label className="text-sm font-medium">{t("Jambo","Topic")}<select value={issue} onChange={event=>{setIssue(event.target.value);if(directoryTopic(search))setSearch("");}} className="mt-1 min-h-11 w-full rounded-lg border bg-white px-3"><option value="">{t("Mambo yote / sina uhakika","All topics / not sure")}</option>{DIRECTORY_TOPICS.map(value=><option key={value} value={value}>{directoryTopicLabel(value,locale)}</option>)}</select></label></div>
+      <details className="rounded-xl border bg-white px-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">{t("Wilaya, aina ya huduma na umbali · si lazima","District, service type and distance · optional")}</summary><div className="space-y-3 pb-4"><label className="block text-sm font-medium">{t("Wilaya","District")}<select value={district} disabled={!region} onChange={event=>setDistrict(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border px-3"><option value="">{t("Wilaya zote","All districts")}</option>{districtOptions(region,services??[],district).map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label className="block text-sm font-medium">{t("Aina ya huduma","Type of service")}<select value={providerType} onChange={event=>setProviderType(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border px-3">{DIRECTORY_PROVIDER_TYPES.map(value=><option key={value} value={value}>{value==="all"?t("Huduma zote","All services"):directoryLabel(value,locale==="sw")}</option>)}</select></label><NearbySearch origin={origin} radiusKm={radiusKm} onChange={(point,radius)=>{if(point&&point!==origin){setRegion("");setDistrict("");}setOrigin(point);setRadius(radius);}}/><Button variant="outline" aria-pressed={mapVisible} onClick={()=>setMapVisible(value=>!value)}>{mapVisible?t("Ficha ramani","Hide map"):t("Onyesha ofisi kwenye ramani","Show offices on map")}</Button></div></details>
+      {filtered?<button type="button" className="min-h-11 text-sm font-medium text-primary underline" onClick={()=>{setSearch("");setRegion("");setDistrict("");setIssue("");setProviderType("all");setOrigin(undefined);setRadius(undefined);}}>{t("Futa vichujio vyote","Clear all filters")}</button>:null}
+    </section>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#E1F3F2] p-4"><p className="text-sm">{t("Hujui pa kwenda? Eleza hali yako tukusaidie kupata njia inayofaa.","Not sure where to go? Explain your situation to find an appropriate next step.")}</p><Button asChild><Link to={requestHref}>{t("Omba msaada","Ask for help")}<ArrowRight className="ml-2 h-4 w-4"/></Link></Button></div>
+    <section id="service-results" aria-label={t("Matokeo ya huduma","Service results")} className="space-y-3"><h2 className="text-base font-semibold">{t("Huduma zilizoorodheshwa","Listed services")}{services!==undefined?` · ${results.length}`:""}</h2><p className="text-xs leading-5 text-[#686168]">{t("Rekodi ya huduma si uthibitisho wa miadi au msaidizi aliyekubali. Angalia mahitaji na mawasiliano kwenye ukurasa wa huduma.","A listing does not confirm an appointment or an accepted helper. Check requirements and contacts on the service page.")}</p>
+      {mapVisible?<Suspense fallback={<BrandLoading compact/>}><ServiceMap places={results.map(item=>({id:String(item._id),name:item.name,latitude:item.latitude,longitude:item.longitude}))} onSelect={id=>navigate(`/find-help/${encodeURIComponent(id)}`)}/></Suspense>:null}
+      {failed?<div role="alert" className="rounded-xl border bg-white p-4"><p className="text-sm">{t("Hatukuweza kupakia orodha. Hii haimaanishi kwamba hakuna huduma.","Could not load the directory. This does not mean there are no services.")}</p><Button variant="outline" onClick={retry}>{t("Jaribu tena","Retry")}</Button></div>:services===undefined?<BrandLoading compact text={t("Tunapakia huduma…","Loading services…")}/>:!results.length?<div className="rounded-xl border bg-white p-5"><h3 className="text-base font-semibold">{t("Hakuna rekodi inayolingana sasa","No matching listing right now")}</h3><p className="mt-2 text-sm leading-6">{t("Jaribu eneo pana au jambo jingine. Orodha hii haimaanishi kwamba hakuna msaada katika eneo lako.","Try a wider area or another topic. This directory does not establish that no help exists in your area.")}</p><PublicInformationLinks issue={directoryTopic(search)||issue}/></div>:<div className="grid gap-3 lg:grid-cols-2">{results.map(service=><article key={String(service._id)} className="flex flex-col gap-3 rounded-xl border border-[#E8E2E5] bg-white p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="text-base font-semibold leading-6 text-[#241820]">{service.name}</h3>{service.organizationName?<p className="mt-1 text-sm text-[#686168]">{service.organizationName}</p>:null}</div><ShieldCheck aria-label={t("Rekodi imethibitishwa","Verified listing")} size={18} className="shrink-0 text-teal-700"/></div><p className="flex items-start gap-2 text-sm"><MapPin size={16} className="mt-1 shrink-0 text-primary"/><span>{[service.district,service.region].filter(Boolean).join(", ")}{service.distanceKm!=null?` · ${service.distanceKm.toFixed(1)} km ${t("mstari wa moja kwa moja","straight-line")}`:""}</span></p><p className="text-sm text-[#686168]">{service.issueCategories.map(value=>directoryTopicLabel(value,locale)).join(" · ") || directoryLabel(service.servicePointType,locale==="sw")}</p><p className="text-xs leading-5 text-[#686168]">{directoryIntakeLabel(service.currentIntakeState,locale)}</p><div className="mt-auto flex items-center justify-between gap-3"><Link to={`/find-help/${encodeURIComponent(String(service._id))}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">{t("Mawasiliano na maelekezo","Contacts and directions")}<ArrowRight size={16} className="ml-2"/></Link><SaveServiceButton serviceId={service._id as Id<"justice_services">}/></div></article>)}</div>}
+    </section>
+    <ParalegalDirectory origin={origin} radiusKm={radiusKm} region={region} district={district} issue={directoryTopic(search)||issue}/>
+  </Container></main></Layout>;
 }

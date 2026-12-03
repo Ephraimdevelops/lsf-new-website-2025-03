@@ -24,28 +24,31 @@ test("beneficiary text roles share one scale", () => {
   assert.match(read("mobile/src/components/CivicPageHeader.tsx"), /compact && typography\.compactTitle/);
 });
 
-test("case tabs retain their original views with standalone icons and explicit counts", () => {
+test("request and case tabs distinguish records and give direct access to messages", () => {
   const cases = read("mobile/app/(tabs)/cases.tsx");
-  assert.match(cases, /onPress=\{\(\) => setView\(tab\)\}/);
-  assert.match(cases, /"time-outline" : "archive-outline"/);
-  assert.match(cases, /style=\{styles\.tabCount\}/);
-  assert.match(cases, /sectionLabel: \{ \.\.\.typography\.sectionTitle,/);
-  assert.match(cases, /pathname: "\/request\/\[id\]"/);
-  assert.match(cases, /pathname: "\/case\/\[id\]"/);
-  assert.match(cases, /caseRecord: \{ backgroundColor: "#F7F6FA" \}/);
+  const tabs = read("mobile/src/components/SupportTabs.tsx");
+  assert.match(cases, /value: "requests"[^}]+openRequests.length/);
+  assert.match(cases, /value: "cases"[^}]+openCases.length/);
+  assert.match(cases, /pathname:\s*["']\/request\/\[id\]["']/);
+  assert.match(cases, /pathname:\s*["']\/case\/\[id\]["']/);
+  assert.match(cases, /section:\s*["']messages["']/);
+  assert.match(cases, /draftsOpen && requestRows\(drafts\)/);
+  assert.match(cases, /status !== "draft" && !completedSupportRequests/);
+  assert.match(tabs, /accessibilityRole="tab"/);
+  assert.match(tabs, /item.count!==undefined/);
 });
 
-test("case status precedes secondary notes and presence appears only inside Messages", () => {
+test("case chat separates conversation and composer from case details", () => {
   const detail = read("mobile/app/case/[id].tsx");
-  const header = detail.slice(detail.indexOf("<CivicPageHeader compact back"), detail.indexOf("{isClosureState &&"));
-  assert.doesNotMatch(header, /<CasePresence/);
-  assert.ok(header.indexOf("Hali ya kesi") < header.indexOf("details.case.publicId"));
-  assert.doesNotMatch(header, /Hatua inayofuata|styles\.nextStep/);
-  assert.match(detail, /<View style=\{styles.messageArea\}>\s*<CasePresence caseId=\{caseId\}/);
-  assert.match(detail, /event: \{ flexDirection: "row", minHeight: 64 \}/);
+  const chat = detail.slice(detail.indexOf('if (tab === "messages") return'), detail.indexOf('<Screen scrollRef={caseScroll}'));
+  assert.match(chat, /<KeyboardAvoidingView/);
+  assert.match(chat, /title=\{chatName\}/);
+  assert.doesNotMatch(chat, /<CaseTabButton|<CasePresence|Earlier request messages/);
+  assert.ok(chat.indexOf("</ScrollView>") > 0 && chat.indexOf("styles.composer") > chat.indexOf("</ScrollView>"));
+  assert.match(detail, /label=\{sw \? "Ujumbe wa awali wa ombi" : "Earlier request messages"\}/);
   const request = read("mobile/app/request/[id].tsx");
-  assert.match(request, /t\("Hali ya ombi", "Request status"\)/);
-  assert.match(request, /heroStatus: \{ \.\.\.typography.itemTitle/);
+  assert.match(request, /<RequestDeliverySummary requestId=\{requestId\}/);
+  assert.match(request, /labels\[request.status\]/);
   assert.doesNotMatch(request, /Hatua inayofuata|styles\.nextCard|requestNextStep/);
 });
 

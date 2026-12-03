@@ -93,6 +93,9 @@ const ParalegalDashboard = lazyWithRetry(() => import("./pages/ParalegalDashboar
 const ParalegalLearning = lazyWithRetry(() => import("./pages/ParalegalLearning"));
 const TrainingManagement = lazyWithRetry(() => import("./pages/TrainingManagement"));
 const SaadaEvaluations = lazyWithRetry(() => import("./pages/SaadaEvaluations"));
+const RoutingPreview = import.meta.env.DEV ? lazyWithRetry(() => import("./pages/RoutingPreview")) : null;
+const ProviderRoutingReviews = lazyWithRetry(() => import("./pages/ProviderRoutingReviews"));
+const HelpExceptions = lazyWithRetry(() => import("./pages/HelpExceptions"));
 const ProviderOrganisation = lazyWithRetry(() => import("./pages/ProviderOrganisation"));
 const ParalegalSignup = lazyWithRetry(() => import("./pages/ParalegalSignup"));
 const ParalegalLogin = lazyWithRetry(() => import("./pages/ParalegalLogin"));
@@ -202,6 +205,8 @@ function App() {
                           <StaffDashboard />
                         </ProtectedRoute>
                       } />
+                      <Route path="/dashboard/provider-routing-reviews" element={<ProtectedRoute allowedRoles={["admin","staff","supervisor"]}><ProviderRoutingReviews/></ProtectedRoute>}/>
+                      <Route path="/dashboard/help-exceptions" element={<ProtectedRoute allowedRoles={["admin","staff","supervisor","safeguarding_officer"]}><HelpExceptions/></ProtectedRoute>}/>
                       <Route path="/dashboard/access-requests/:id" element={
                         <ProtectedRoute allowedRoles={["admin"]}><AccessRequestReview /></ProtectedRoute>
                       } />
@@ -263,12 +268,12 @@ function App() {
                           <StakeholderDashboard />
                         </ProtectedRoute>
                       } />
-                      <Route path="/dashboard/user/cases/:id" element={<ProtectedRoute allowedRoles={["user", "paralegal", "provider_staff"]}><BeneficiaryCase /></ProtectedRoute>} />
-                      <Route path="/dashboard/user/requests/:id" element={<ProtectedRoute allowedRoles={["user", "paralegal", "provider_staff"]}><BeneficiaryRequest /></ProtectedRoute>} />
-                      <Route path="/dashboard/user/saved-help" element={<ProtectedRoute allowedRoles={["user", "paralegal", "provider_staff"]}><SavedHelp /></ProtectedRoute>} />
-                      <Route path="/dashboard/user/documents" element={<ProtectedRoute allowedRoles={["user", "paralegal", "provider_staff"]}><BeneficiaryDocuments /></ProtectedRoute>} />
+                      <Route path="/dashboard/user/cases/:id" element={<ProtectedRoute><BeneficiaryCase /></ProtectedRoute>} />
+                      <Route path="/dashboard/user/requests/:id" element={<ProtectedRoute><BeneficiaryRequest /></ProtectedRoute>} />
+                      <Route path="/dashboard/user/saved-help" element={<ProtectedRoute><SavedHelp /></ProtectedRoute>} />
+                      <Route path="/dashboard/user/documents" element={<ProtectedRoute><BeneficiaryDocuments /></ProtectedRoute>} />
                       <Route path="/dashboard/user" element={
-                        <ProtectedRoute allowedRoles={["user", "paralegal", "provider_staff"]}>
+                        <ProtectedRoute>
                           <UserDashboard />
                         </ProtectedRoute>
                       } />
@@ -285,11 +290,12 @@ function App() {
                       <Route path="/find-help/:id" element={<ServiceDetail />} />
                       <Route path="/know-your-rights" element={<KnowYourRights />} />
                       <Route path="/know-your-rights/:id" element={<KnowYourRights />} />
+                      {RoutingPreview&&<Route path="/__preview/help-routing" element={<RoutingPreview/>}/>}
                       <Route path="/request-help" element={<RequestHelp />} />
                       <Route path="/sara-ai" element={<SaraAI />} />
                       <Route path="/sara" element={<SaraAI />} />
                       <Route path="/sara/train" element={
-                        <ProtectedRoute allowedRoles={["admin"]}>
+                        <ProtectedRoute allowedRoles={["admin", "legal_reviewer"]}>
                           <SaraTrain />
                         </ProtectedRoute>
                       } />

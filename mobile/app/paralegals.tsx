@@ -38,11 +38,7 @@ export default function ParalegalsScreen() {
 
   function openProfile(item: NonNullable<typeof records>[number]) {
     void incrementProfileViews({ id: item._id }).catch(() => {});
-    router.push({ pathname: "/paralegal-profile", params: {
-      name: item.fullName, district: item.district, region: item.region, phone: item.phone ?? "",
-      specialties: (item.specializations ?? []).join(","), languages: (item.languages ?? []).join(","),
-      bio: item.bio ?? "", photoUri: item.photoUrl ?? "", availability: item.availabilityStatus ?? "unknown", verified: item.isVerified ? "true" : "false",
-    } });
+    router.push({ pathname: "/paralegal-profile", params: { id: item._id } });
   }
   async function contact(phone: string, method: "tel" | "sms") {
     try { await Linking.openURL(method + ":" + phone.replace(/\s+/g, "")); }

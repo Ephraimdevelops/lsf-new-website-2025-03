@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -298,26 +299,26 @@ const AdminParalegals = () => {
     };
 
     return (
-        <div className="p-6">
-            <div className="flex justify-between items-center mb-8">
-                <div>
-                    <h1 className="text-3xl font-bold text-neutral-900">Paralegal Management</h1>
-                    <p className="text-neutral-600 mt-1">Manage your network of community paralegals</p>
-                </div>
-                <div className="flex gap-2">
-                    {/* CSV Import Button */}
-                    <Dialog open={isCsvModalOpen} onOpenChange={setIsCsvModalOpen}>
-                        <DialogTrigger asChild>
-                            <Button variant="outline" className="gap-2">
-                                <Upload className="h-4 w-4" />
-                                Import CSV
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-lg">
-                            <DialogHeader>
-                                <DialogTitle>Import Paralegals from CSV</DialogTitle>
-                                <DialogDescription>
-                                    Upload a CSV file to bulk-import paralegals. Duplicates by email will be skipped.
+        <div className="space-y-6">
+            <WorkHeader
+                eyebrow="People & access"
+                title="Paralegals"
+                description="Manage your network of community paralegals."
+                action={
+                    <div className="flex gap-2">
+                        {/* CSV Import Button */}
+                        <Dialog open={isCsvModalOpen} onOpenChange={setIsCsvModalOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" className="gap-2">
+                                    <Upload className="h-4 w-4" />
+                                    Import CSV
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-lg">
+                                <DialogHeader>
+                                    <DialogTitle>Import Paralegals from CSV</DialogTitle>
+                                    <DialogDescription>
+                                        Upload a CSV file to bulk-import paralegals. Duplicates by email will be skipped.
                                 </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 pt-4">
@@ -441,7 +442,8 @@ const AdminParalegals = () => {
                         </DialogContent>
                     </Dialog>
                 </div>
-            </div>
+                }
+            />
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">

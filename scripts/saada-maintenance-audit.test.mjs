@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {harness,loadHandlerModule} from './test-support/convex-handler-harness.mjs';
 const audit=loadHandlerModule('convex/saadaReadinessAudit.ts');
 test('maintenance audit exports only its intended internal metadata endpoints',()=>{
- assert.deepEqual(Object.keys(audit).sort(),['page','uploadDiagnostics']);assert.equal(audit.page.isInternal,true);assert.equal(audit.uploadDiagnostics.isInternal,true);
+ assert.deepEqual(Object.keys(audit).sort(),['organizationPage','page','professionalPage','providerPage','uploadDiagnostics','websiteRetentionState','websiteSessionState']);for(const endpoint of Object.values(audit))assert.equal(endpoint.isInternal,true);
  const archive=loadHandlerModule('convex/saadaResearchPdfs.ts');assert.deepEqual(Object.keys(archive).sort(),['generateIndexingUploadUrl','indexingUploadState','linkIndexingCopy','linkIndexingDerivative','listPage','lookup','record','reviewIndexingDerivative','setArchived']);
 });
 test('audit returns actual archive linkage and omits text, vectors, contacts and credentials',async()=>{

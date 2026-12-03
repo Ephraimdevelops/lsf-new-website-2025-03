@@ -71,3 +71,20 @@ test('referral alerts obey beneficiary safe-contact choice and missing referral 
  let payload=await s.h.invoke(notifications.pushDeliveryPayload,{notificationId:s.notificationId});assert.equal(payload.skippedReason,'safe-contact-in-app-only');assert.equal(payload.subscriptions.length,0);
  await s.h.db.patch(referralId,{caseId:'cases:missing'});payload=await s.h.invoke(notifications.pushDeliveryPayload,{notificationId:s.notificationId});assert.equal(payload.skippedReason,'case-context-unavailable');
 });
+
+test('opening one conversation clears only the current user’s alerts for that conversation', async () => {
+  const h = harness();
+  const user = await h.user();
+  const other = await h.user();
+  const create = (userId, resourceId, type = 'message.received') =>
+    h.db.insert('notifications', { userId, resourceType: 'case', resourceId, type, createdAt: Date.now() });
+  const opened = await create(user, 'case-one');
+  const differentConversation = await create(user, 'case-two');
+  const differentUser = await create(other, 'case-one');
+  const statusUpdate = await create(user, 'case-one', 'case.status_changed');
+  await h.invoke(notifications.markConversationRead, { resourceType: 'case', resourceId: 'case-one' }, user);
+  assert.ok((await h.db.get(opened)).readAt);
+  for (const retained of [differentConversation, differentUser, statusUpdate]) {
+    assert.equal((await h.db.get(retained)).readAt, undefined);
+  }
+});

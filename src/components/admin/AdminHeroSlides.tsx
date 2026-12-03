@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Plus, Edit, Trash2, Image, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -261,23 +262,24 @@ const AdminHeroSlides = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Hero Slides Management</h1>
-          <p className="text-gray-600 mt-2">These slides appear on the current homepage and homepage 03. Edit images, text, buttons, order and visibility. Maximum: 5 slides.</p>
-        </div>
-
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button
-              onClick={() => resetForm()}
-              disabled={slides.length >= 5}
-              className="flex items-center gap-2"
-            >
-              <Plus className="h-4 w-4" />
-              Add New Slide {slides.length >= 5 && '(Max Reached)'}
-            </Button>
-          </DialogTrigger>
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <WorkHeader
+          eyebrow="Website & publishing"
+          title="Hero Slides"
+          description="These slides appear on the homepage. Edit images, text, buttons, order, and visibility (maximum 5 slides)."
+          action={
+            <DialogTrigger asChild>
+              <Button
+                onClick={() => resetForm()}
+                disabled={slides.length >= 5}
+                className="flex items-center gap-2 shrink-0"
+              >
+                <Plus className="h-4 w-4" />
+                Add New Slide {slides.length >= 5 && '(Max Reached)'}
+              </Button>
+            </DialogTrigger>
+          }
+        />
           <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
@@ -371,7 +373,6 @@ const AdminHeroSlides = () => {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
 
       <div className="grid gap-6">
         {slides.map((slide, index) => (

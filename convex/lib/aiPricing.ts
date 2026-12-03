@@ -1,6 +1,10 @@
 // Standard list-rate snapshot, 2026-10-16. Estimates are not provider invoices.
 // Microdollars per token; cached tokens are deliberately charged at full input rate.
 const rates: Record<string, [number, number]> = {
+  // 2026-11-19 GPT-6 Luna Standard: $0.10/$0.50 per MTok.
+  // Reserve/estimate all input at the $0.125 cache-write ceiling; no cache
+  // discounts are assumed. These conservative estimates are not invoices.
+  "gpt-6-luna": [0.125, 0.5],
   "gpt-4o": [2.5, 10],
   "gpt-4o-mini": [0.15, 0.6],
   // Speech input text tokens and output audio tokens, official list rates 2026-10-19.
@@ -43,4 +47,11 @@ export function monthlyLimitMicroUsd(value: string | undefined) {
   if (!Number.isSafeInteger(limit) || limit <= 0)
     throw new Error("Invalid AI monthly budget configuration.");
   return limit;
+}
+
+// Official duration rates checked 2026-11-19. Estimates, not invoices.
+export function transcriptionMicroUsd(model: string, seconds: number) {
+  const rate = model === "whisper-1" ? 100 : model === "gpt-transcribe" ? 75 : undefined;
+  return rate !== undefined && Number.isFinite(seconds) && seconds >= 0
+    ? Math.ceil(seconds * rate) : null;
 }

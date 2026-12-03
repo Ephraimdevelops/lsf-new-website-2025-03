@@ -4,6 +4,7 @@ export type AiReference = {
   kind: string;
   url?: string;
   phone?: string;
+  revision?: string;
 };
 export function phoneReferenceKey(phone?: string) {
   if (!phone) return undefined;

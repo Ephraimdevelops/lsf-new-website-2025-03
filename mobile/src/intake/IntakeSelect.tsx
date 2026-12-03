@@ -6,16 +6,19 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, type } from "../theme";
 import { Button } from "../components/Button";
 
-export function IntakeSelect({ label, value, options, onChange, sw, allowCustom = false, placeholder, disabled = false }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void; sw: boolean; allowCustom?: boolean; placeholder?: string; disabled?: boolean }) {
+export function IntakeSelect({ label, value, options, onChange, sw, allowCustom = false, compact = false, placeholder, disabled = false, icon, iconColor = colors.burgundy }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void; sw: boolean; allowCustom?: boolean; compact?: boolean; placeholder?: string; disabled?: boolean; icon?: keyof typeof Ionicons.glyphMap; iconColor?: string }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const chosen = options.find(item => item.value === value)?.label || value;
   const matches = options.filter(item => item.label.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   const searchable = options.length > 8 || allowCustom;
   const select = (next: string) => { onChange(next); setOpen(false); };
-  return <View style={styles.field}>
-    <Text style={styles.label}>{label}</Text>
-    <Pressable disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, expanded: open }} accessibilityValue={{ text: chosen }} style={[styles.control, disabled && styles.disabled]} onPress={() => { setSearch(""); setOpen(true); }}>
+  return <View style={[styles.field, compact && { marginBottom: 0 } ]}>
+    {!compact && <View style={styles.labelRow}>
+      {icon ? <Ionicons name={icon} size={18} color={iconColor} /> : null}
+      <Text style={styles.label}>{label}</Text>
+    </View>}
+    <Pressable disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, expanded: open }} accessibilityValue={{ text: chosen }} style={[styles.control, compact && { minHeight: 46, paddingVertical: 10 }, disabled && styles.disabled]} onPress={() => { setSearch(""); setOpen(true); }}>
       <Text style={[styles.value, !chosen && styles.muted]}>{chosen || placeholder || label}</Text><Ionicons name="chevron-down" size={18} color={colors.inkMuted} />
     </Pressable>
     <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
@@ -73,7 +76,7 @@ export function IntakeDate({ value, onChange, sw }: { value: string; onChange: (
 }
 
 const styles = StyleSheet.create({
-  field: { gap: 8, marginBottom: 12 }, label: { fontFamily: type.medium, fontSize: 14, color: colors.charcoal },
+  field: { gap: 8, marginBottom: 12 }, labelRow: { flexDirection: "row", alignItems: "center", gap: 7 }, label: { fontFamily: type.medium, fontSize: 14, color: colors.charcoal },
   control: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, padding: 16, borderRadius: 8, backgroundColor: "#F3F5F4" },
   disabled: { opacity: 0.5 }, value: { flex: 1, fontFamily: type.regular, fontSize: 15, lineHeight: 23, color: colors.charcoal }, muted: { color: colors.inkMuted, fontFamily: type.regular },
   modal: { flex: 1, justifyContent: "flex-end" }, scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(25,23,25,0.3)" },

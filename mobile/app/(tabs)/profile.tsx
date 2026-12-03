@@ -1,3 +1,7 @@
+import { verifiedAccountPhone } from "../../../shared/tanzaniaPhone";
+import { ContactPreferences } from "../../src/components/ContactPreferences";
+import { SignInPhone } from "../../src/components/SignInPhone";
+import { appConfig } from "../../src/config";
 import { useWorkMode } from "../../src/work/WorkMode";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -30,9 +34,12 @@ export default function ProfileScreen() {
   const [showMoreSettings, setShowMoreSettings] = useState(false);
   const { isSignedIn } = useAuth();
   const { user } = useUser();
+  const [showSignInPhone, setShowSignInPhone] = useState(false);
+  const [showContactPrefs, setShowContactPrefs] = useState(false);
   const identity = usePersonalIdentity();
   const { status: accountStatus, ready: accountReady, retry: retryAccountSync } = useAccountSync();
   const access = useQuery(api.users.currentAccess, isSignedIn && accountReady ? {} : "skip");
+  const contactPreference = useQuery(api.users.contactPreference, isSignedIn && accountReady && !!access && appConfig.phoneAuthEnabled ? {} : "skip");
   const savedServices = useQuery(api.justiceServices.mySavedServices, isSignedIn && accountReady ? {} : "skip");
   const allCases = useQuery(api.caseManagement.myCases, isSignedIn && accountReady ? {} : "skip");
   const cases = allCases?.filter(item => item.beneficiaryId === access?.user._id);
@@ -167,6 +174,13 @@ export default function ProfileScreen() {
       <Text style={styles.sectionTitle}>{locale === "sw" ? "Mipangilio na msaada" : "Settings and support"}</Text>
       <View style={styles.menuGroup}>
         <ProfileRow icon="language-outline" label={locale === "sw" ? "Lugha" : "Language"} detail={locale === "sw" ? "Kiswahili" : "English"} onPress={() => void setLocale(locale === "sw" ? "en" : "sw")} />
+        {isSignedIn && appConfig.phoneAuthEnabled ? <>
+          <ProfileRow icon="phone-portrait-outline" label={locale === "sw" ? "Namba ya kuingia" : "Sign-in phone number"} onPress={() => setShowSignInPhone((open) => !open)} />
+          {showSignInPhone ? <SignInPhone key={user?.id} /> : null}
+          <ProfileRow icon="chatbubble-outline" label={locale === "sw" ? "Njia za mawasiliano" : "Contact preferences"} onPress={() => setShowContactPrefs((open) => !open)} />
+          {showContactPrefs && contactPreference !== undefined
+            ? <ContactPreferences key={user?.id} preference={contactPreference} accountPhone={verifiedAccountPhone(user)} /> : null}
+        </> : null}
         <ProfileRow icon="shield-checkmark-outline" label={locale === "sw" ? "Faragha na usalama" : "Privacy and security"} onPress={() => router.push("/privacy-security")} />
         <ProfileRow icon="help-circle-outline" label={locale === "sw" ? "Msaada" : "Help and support"} onPress={() => router.push("/support")} />
         {showMoreSettings ? <>{isSignedIn ? <ProfileRow icon="briefcase-outline" label={locale === "sw" ? "Omba ruhusa ya kazi" : "Request work access"} onPress={() => router.push("/join")} /> : null}<ProfileRow icon="cloud-offline-outline" label={locale === "sw" ? "Nje ya mtandao" : "Offline access"} onPress={() => router.push("/offline")} /><ProfileRow icon="information-circle-outline" label={locale === "sw" ? "Kuhusu Haki Yangu" : "About Haki Yangu"} onPress={() => router.push("/about")} /></> : null}

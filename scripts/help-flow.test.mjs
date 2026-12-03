@@ -48,13 +48,9 @@ test("bilingual labels map to stable broad categories and distinct intake detail
   assert.equal(resolveHelpIssue("arbitrary unknown sentence"), undefined);
 });
 
-test("UI sends provider/outcome filters to both endpoints and rejects late matching responses", () => {
+test("directory links preserve service goal filters and pass location to Ask for Help as a search hint", () => {
   const finder = read("mobile/app/find-services.tsx");
-  assert.equal((finder.match(/providerType: providerType === "all" \? undefined : providerType/g) ?? []).length, 2);
-  assert.equal((finder.match(/serviceType: selectedGoal\?\.serviceType \|\| undefined/g) ?? []).length, 2);
-  assert.match(finder, /if \(generation !== matchGeneration.current\) return/);
-  assert.match(finder, /matchGeneration.current \+= 1/);
-  assert.match(finder, /issueDetail: typedIssue\?\.id \?\? \(issueDetail \|\| undefined\)/);
-  for (const page of ["find-services", "intake", "nearby-help"]) assert.match(read(`mobile/app/${page}.tsx`), /districtOptions\(/);
-  assert.match(read("mobile/app/intake.tsx"), /helpIssues as issueOptions/);
+  assert.match(finder, /serviceType: goal\?\.serviceType/);
+  assert.match(finder, /area: "search", origin: "directory_hint"/);
+  for (const page of ["find-services", "intake"]) assert.match(read(`mobile/app/${page}.tsx`), /districtOptions\(/);
 });

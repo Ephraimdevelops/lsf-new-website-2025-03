@@ -1,3 +1,4 @@
+import { privateFileDelivery } from "./lib/privateFileDelivery";
 import { mutation, query } from './_generated/server';
 import { v } from 'convex/values';
 import { paginationOptsValidator } from 'convex/server';
@@ -37,7 +38,9 @@ export const listPage=query({args:{paginationOpts:paginationOptsValidator,archiv
   const document=await ctx.db.query('documents').withIndex('by_storageId',q=>q.eq('storageId',row.indexingStorageId??row.storageId)).first();
   const receipt=await ctx.db.query('managed_uploads').withIndex('by_storage',q=>q.eq('storageId',row.indexingStorageId??row.storageId)).unique();
   const canReuseIndexingCopy=!!receipt&&receipt.ownerId===user._id&&receipt.status==='clean'&&receipt.purpose==='ai_source'&&receipt.entityId===undefined;
-  return {...row,canReuseIndexingCopy,url:await ctx.storage.getUrl(row.storageId),indexingUrl:row.indexingDerivative&&row.indexingStorageId?await ctx.storage.getUrl(row.indexingStorageId):null,indexingStatus:document?.indexingStatus??null,approvalStatus:document?.approvalStatus??null};
+  const original = await privateFileDelivery(ctx,"research_original",row._id,row.storageId);
+  const indexing = await privateFileDelivery(ctx,"research_indexing",row._id,row.indexingDerivative?row.indexingStorageId:undefined);
+  return {...row,canReuseIndexingCopy,...original,indexingUrl:indexing.url,indexingDownload:indexing.download,indexingStatus:document?.indexingStatus??null,approvalStatus:document?.approvalStatus??null};
  }))};
 }});
 export const setArchived=mutation({args:{id:v.id('saada_research_pdfs'),archived:v.boolean(),reason:v.string()},handler:async(ctx,args)=>{

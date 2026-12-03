@@ -1,0 +1,164 @@
+{
+  "date": "2026-11-19",
+  "target": "development:joyous-spaniel-5",
+  "productionChanged": false,
+  "apiProviderChanged": false,
+  "sharedDollarLimitChanged": false,
+  "modelSetting": "SAADA_CHAT_MODEL absent on inspected development deployment; app/social both default to gpt-4o",
+  "checks": {
+    "contracts": {
+      "passed": 1197,
+      "failed": 0
+    },
+    "backendTypes": "passed",
+    "webTypes": "passed",
+    "websiteBuild": "passed; existing large-chunk advisory",
+    "publicApiSecurity": "passed: 484 public functions classified",
+    "nativeUiAcceptance": "not performed; server-side change"
+  },
+  "baseline": {
+    "target": "development:joyous-spaniel-5",
+    "synthetic": true,
+    "externalMessagesSent": false,
+    "turns": [
+      {
+        "turn": 1,
+        "elapsedMs": 8888,
+        "words": 56,
+        "directoryCard": false,
+        "phonePresent": false,
+        "retainsName": false,
+        "genericDeflection": false
+      },
+      {
+        "turn": 2,
+        "elapsedMs": 5279,
+        "words": 20,
+        "directoryCard": true,
+        "phonePresent": false,
+        "retainsName": false,
+        "genericDeflection": false
+      },
+      {
+        "turn": 3,
+        "elapsedMs": 3886,
+        "words": 84,
+        "directoryCard": false,
+        "phonePresent": false,
+        "retainsName": false,
+        "genericDeflection": false
+      },
+      {
+        "turn": 4,
+        "elapsedMs": 4026,
+        "words": 12,
+        "directoryCard": false,
+        "phonePresent": false,
+        "retainsName": true,
+        "genericDeflection": false
+      }
+    ],
+    "status": "needs_review",
+    "syntheticChatDeleted": true,
+    "reviewFinding": "Phone follow-up fell back to an unrelated long publisher template; auto-completion flags alone did not establish acceptance."
+  },
+  "finalLiveApp": {
+    "target": "development:joyous-spaniel-5",
+    "synthetic": true,
+    "externalMessagesSent": false,
+    "turns": [
+      {
+        "phoneCount": 0,
+        "phoneMatchesFirstShown": false,
+        "turn": 1,
+        "elapsedMs": 6815,
+        "words": 56,
+        "directoryCard": false,
+        "phonePresent": false,
+        "phoneFromShownContact": false,
+        "retainsName": false,
+        "genericDeflection": false,
+        "tools": [],
+        "tokens": 12375,
+        "evidenceStatus": "not_applicable",
+        "failureCode": null
+      },
+      {
+        "phoneCount": 2,
+        "phoneMatchesFirstShown": false,
+        "turn": 2,
+        "elapsedMs": 7425,
+        "words": 28,
+        "directoryCard": true,
+        "phonePresent": true,
+        "phoneFromShownContact": false,
+        "retainsName": false,
+        "genericDeflection": false,
+        "tools": [
+          "find_paralegals"
+        ],
+        "tokens": 20678,
+        "evidenceStatus": "not_applicable",
+        "failureCode": null
+      },
+      {
+        "phoneCount": 1,
+        "phoneMatchesFirstShown": true,
+        "turn": 3,
+        "elapsedMs": 8482,
+        "words": 7,
+        "directoryCard": true,
+        "phonePresent": true,
+        "phoneFromShownContact": true,
+        "retainsName": false,
+        "genericDeflection": false,
+        "tools": [
+          "find_paralegals"
+        ],
+        "tokens": 20930,
+        "evidenceStatus": "not_applicable",
+        "failureCode": null
+      },
+      {
+        "phoneCount": 0,
+        "phoneMatchesFirstShown": false,
+        "turn": 4,
+        "elapsedMs": 5855,
+        "words": 12,
+        "directoryCard": false,
+        "phonePresent": false,
+        "phoneFromShownContact": false,
+        "retainsName": true,
+        "genericDeflection": false,
+        "tools": [
+          "conversation_reply"
+        ],
+        "tokens": 13635,
+        "evidenceStatus": "not_applicable",
+        "failureCode": null
+      }
+    ],
+    "status": "passed",
+    "syntheticChatDeleted": true
+  },
+  "limitations": [
+    "Four synthetic Kiswahili turns do not prove every scenario or legal source coverage.",
+    "Live Messenger/WhatsApp DMs were not sent during this task; their runtime regression tests passed.",
+    "Local app configuration targets development; the environment baked into an installed/store build was not inspected.",
+    "Conversation memory remains isolated by user and chat/channel; no cross-channel identity linking was introduced."
+  ],
+  "sourceSha256": {
+    "convex/lib/conversationContract.ts": "b16c771bfdeaafde03ba35ba312e1f9dfcdcb77dcd616e53ef5e385476d7955e",
+    "convex/lib/appConversation.ts": "f28012d6981f48786f089a9131f332190d7467e70791b873025cd4f1f6389e33",
+    "convex/lib/saadaPrompt.ts": "4f9a7c006aeeb45b08d178fc1999e8dd8055d52aa26d35d27067d87fda921d48",
+    "convex/lib/socialConversation.ts": "b93d5a2f4f72b8018fc57c9ccbd43b3b1967aefbf8fcc0f4b86841ba3f9e9e62",
+    "convex/lib/socialPublicTools.ts": "a4d7bc0af69a25931a909730717d444a596720f89db542ae63d7c5a14b018904",
+    "convex/lib/saadaAgent.ts": "8087c935bf0efb0dc753409b5bf2963e0027d510b9b7432e6ef94b94f4a42f03",
+    "convex/lib/saadaVoice.ts": "49e1999ddb4cc39f2b3416c4927c4f113efdd9718947a8b2c9acbd047b75d377",
+    "convex/lib/socialTriage.ts": "40d4d56f815f39992743e37ab160166603054da42b4f9738dec9cba8a73ec4a4",
+    "convex/sara_actions.ts": "6e853d88715b81d2447758d7f2a18e254357fb8192044f4ae6149e061dfc32ad",
+    "scripts/app-conversation-parity.test.mjs": "30d1088befdd67c3c9b0a8fee483eb4520796cdd22ebcb0c16b7cf124138aa4d",
+    "scripts/saada-agent-action.test.mjs": "91d1f659963bcb688d91783803729ec9ca3fb7e6f65181e7fb434c82a504b3f3",
+    "scripts/saada-agent.test.mjs": "5fab516ee5cd8a56bd3180b50660b74b7bfe7f22732f97bae929326a765176c2"
+  }
+}

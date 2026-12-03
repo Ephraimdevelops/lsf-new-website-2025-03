@@ -120,3 +120,18 @@ test('social calls use scoped reservations AND scoped settlement without Clerk',
  assert.equal(f.writes[0].name,'aiUsage:reserveSocial');assert.equal(f.writes[1].name,'aiUsage:settleSocial');assert.equal(f.writes[1].args.messageId,'social-test');
 });
 test('failed social calls retain their own scoped reservation',async()=>{const f=fixture();await assert.rejects(meteredAi(f.ctx,{...meter,socialMessageId:'social-test'},async()=>{throw new Error('offline');}));assert.equal(f.writes[1].name,'aiUsage:settleSocial');});
+test('guest model calls reserve and settle against their server-owned website turn without storing input text',async()=>{
+ const f=fixture();await meteredAi(f.ctx,{...meter,websiteTurnId:'website_ai_turns:test'},async()=>({usage:{prompt_tokens:10,completion_tokens:5}}));assert.equal(f.writes[0].name,'aiUsage:reserveWebsite');assert.equal(f.writes[1].name,'aiUsage:settleWebsite');assert.equal(f.writes[1].args.turnId,'website_ai_turns:test');assert.ok(!JSON.stringify(f.writes).includes('synthetic'));
+});
+test('ambiguous guest and social ownership is rejected before any provider work',async()=>{
+ const f=fixture();let called=false;await assert.rejects(meteredAi(f.ctx,{...meter,websiteTurnId:'website_ai_turns:test',socialMessageId:'social_messages:test'},async()=>{called=true;}),/Ambiguous/);assert.equal(called,false);assert.equal(f.writes.length,0);
+});
+test('guest streams settle against the same owner on early cancellation',async()=>{
+ const f=fixture(),stream=await meteredAiStream(f.ctx,{...meter,websiteTurnId:'website_ai_turns:test'},async()=>(async function*(){yield{usage:{prompt_tokens:10,completion_tokens:5}};yield{usage:{prompt_tokens:20,completion_tokens:10}};})());for await(const _ of stream)break;assert.equal(f.writes[0].name,'aiUsage:reserveWebsite');assert.equal(f.writes[1].name,'aiUsage:settleWebsite');assert.equal(f.writes[1].args.turnId,'website_ai_turns:test');
+});
+
+test('current transcription reserves a full bounded allowance and charges duration even when tokens are returned',async()=>{
+ const f=fixture();await meteredAi(f.ctx,{feature:'transcription',model:'gpt-transcribe',input:'bounded_recording',maxOutputTokens:0,audioDurationSeconds:120},async()=>({text:'private synthetic',duration:10,usage:{input_tokens:5,output_tokens:3}}));
+ assert.equal(f.writes[0].args.priced,true);assert.equal(f.writes[0].args.estimateMicroUsd,9075);assert.equal(f.writes[1].args.actualMicroUsd,750);assert.doesNotMatch(JSON.stringify(f.writes),/private synthetic/);
+ const g=fixture();await meteredAi(g.ctx,{feature:'transcription',model:'gpt-transcribe',input:'bounded_recording',maxOutputTokens:0,audioDurationSeconds:120},async()=>({text:'synthetic'}));assert.equal(g.writes[1].args.actualMicroUsd,undefined);
+});

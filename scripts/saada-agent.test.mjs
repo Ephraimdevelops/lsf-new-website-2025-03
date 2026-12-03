@@ -163,14 +163,14 @@ test("handles interleaved streamed calls, then a dependent third tool, then fina
   );
 });
 
-test("duplicate read calls reuse results, retain protocol replies and count toward limits", async () => {
+test("duplicate legal reads recheck evidence, retain protocol replies and count toward limits", async () => {
   const s = setup([
     [call("find_guides", { search: "land" }, "a")],
     [call("find_guides", { search: "land" }, "b")],
     [answer("invented law")],
   ]);
   const result = await runSaadaAgent(s.options);
-  assert.equal(s.executed.length, 1);
+  assert.equal(s.executed.length, 2);
   assert.equal(s.messages.filter((x) => x.role === "tool").length, 2);
   assert.equal(result.content, "DIRECTORY ONLY");
 });
@@ -317,4 +317,10 @@ test("duplicate call IDs and oversized streamed payloads fail closed", async () 
   assert.equal(s.executed.length, 0);
   const large = setup([[call("find_guides", { search: "x".repeat(5000) })]]);
   await assert.rejects(runSaadaAgent(large.options), /payload/);
+});
+
+test('repeated prompt input tokens do not prematurely exhaust a multi-tool answer',async()=>{
+ const step=name=>({...call(name,name==='search_knowledge'?{search:'salary'}:{skill:'rights_and_pathways'}),usage:{total_tokens:8000,completion_tokens:100}});
+ const f=setup([[step('load_skill')],[step('search_knowledge')],[{...answer('SUPPORTED FINAL ANSWER'),usage:{total_tokens:8000,completion_tokens:100}}]],{hasLegalEvidence:()=>true});
+ const result=await runSaadaAgent(f.options);assert.equal(result.content,'SUPPORTED FINAL ANSWER');assert.equal(result.tokens,24000);assert.equal(result.exhausted,false);assert.equal(f.requests.length,3);
 });

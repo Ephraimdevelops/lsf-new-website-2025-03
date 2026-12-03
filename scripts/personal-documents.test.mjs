@@ -111,14 +111,13 @@ test("rights links do not route to Saved and the document tool clears selections
   assert.match(savedView, /caseDocuments\?\.map/);
 });
 
-test("selected issue and goal remain visible and carry into matching and intake", () => {
+test("optional issue and desired-help context remain reviewable and carry into matching", () => {
   const intake = readFileSync("mobile/app/intake.tsx", "utf8");
   const finder = readFileSync("mobile/app/find-services.tsx", "utf8");
-  assert.match(intake, /<Ionicons name=\{item\.icon\} size=\{25\}/);
-  assert.match(intake, /value=\{draft\.helpGoal \?\? ""\}/);
-  assert.match(intake, /params: \{ issue: draft\.issueCategory/);
-  assert.match(finder, /initialIssue \|\| goal \? "results"/);
-  assert.match(finder, /serviceType: selectedGoal\?\.serviceType/);
-  assert.match(finder, /typedTopic \? undefined : search\.trim\(\)/);
-  assert.match(finder, /draft\.helpGoal === goal && draft\.desiredHelp \? draft\.desiredHelp/);
+  assert.match(intake, /value=\{draft\.desiredHelp\}/);
+  assert.match(intake, /value=\{draft\.issueCategory\?\?/);
+  assert.doesNotMatch(finder, /initialStage|setStage/);
+  assert.match(finder, /serviceType: goal\?\.serviceType/);
+  assert.match(finder, /search: search \|\| undefined/);
+  assert.match(finder, /helpGoal:goal\.value/);
 });

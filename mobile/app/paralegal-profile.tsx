@@ -1,152 +1,82 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { router, useLocalSearchParams } from "expo-router";
-import type React from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
-import { Screen } from "../src/components/Screen";
-import { useLanguage } from "../src/i18n";
-import { colors, radius, spacing, type } from "../src/theme";
-import { paralegalAvailabilityLabel } from "../src/paralegalDirectory";
-import { ProviderThumbnail } from "../src/components/ProviderThumbnail";
+import { useAuth } from "../src/auth";
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useAction, useMutation, useQuery } from 'convex/react';
+import { useEffect, useState } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { FunctionReturnType } from 'convex/server';
+import type { Id } from '../../convex/_generated/dataModel';
+import { api } from '../src/backend/api';
+import { usePublicDirectoryQuery } from '../src/backend/usePublicDirectoryQuery';
+import { withRequestDeadline } from '../src/backend/requestDeadline';
+import { Screen } from '../src/components/Screen';
+import { CivicPageHeader } from '../src/components/CivicPageHeader';
+import { ProviderThumbnail } from '../src/components/ProviderThumbnail';
+import { BrandLoading } from '../src/components/BrandLoading';
+import { Button } from '../src/components/Button';
+import { useLanguage } from '../src/i18n';
+import { colors, type } from '../src/theme';
 
-export default function ParalegalProfileScreen() {
-  const { locale } = useLanguage();
-  const params = useLocalSearchParams<{ name?: string; photoUri?: string; district?: string; region?: string; phone?: string; specialties?: string; languages?: string; bio?: string; availability?: string; verified?: string }>();
-  const name = params.name || (locale === "sw" ? "Msaidizi wa kisheria wa LSF" : "LSF paralegal");
-  const district = params.district || "";
-  const region = params.region || "";
-  const location = [district, region].filter(Boolean).join(", ");
-  const specialties = (params.specialties || "").split(",").filter(Boolean);
-  const languages = (params.languages || "").split(",").filter(Boolean);
-  const phone = params.phone || "";
-  const isVerified = params.verified === "true";
-  const availability = paralegalAvailabilityLabel(params.availability, locale);
-
-  async function call() {
-    if (phone) await Linking.openURL(`tel:${phone.replace(/\s+/g, "")}`);
+type Published = FunctionReturnType<typeof api.paralegals.getPublishedProfile>;
+export default function ParalegalProfileScreen(){
+  const {locale}=useLanguage(),sw=locale==='sw',t=(a:string,b:string)=>sw?a:b;
+  const params=useLocalSearchParams<{id?:string;sourceId?:string;name?:string;region?:string}>();
+  const capability=useQuery(api.ops.getSystemStatus,{});
+  const available=capability?.publishedDirectoryProfilesAvailable===true;
+  const {data:registered,failed:registeredFailed,retry:retryRegistered}=usePublicDirectoryQuery(api.paralegals.getPublicProfile,{id:!params.sourceId&&params.id?params.id as Id<'paralegal_applications'>:undefined});
+  const {isSignedIn}=useAuth();
+  const openChat=useMutation(api.paralegalChats.open);
+  const [openingChat,setOpeningChat]=useState(false);
+  const lookup=useAction(api.paralegals.getPublishedProfile);
+  const [published,setPublished]=useState<Published>(),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0),[contactError,setContactError]=useState('');
+  useEffect(()=>{
+    let current=true;setPublished(undefined);setFailed(false);setContactError('');
+    if(params.sourceId&&available)void withRequestDeadline(lookup({sourceId:params.sourceId})).then(value=>{if(current)setPublished(value);}).catch(()=>{if(current)setFailed(true);});
+    return()=>{current=false;};
+  },[params.sourceId,available,lookup,retry]);
+  const registeredPerson=!params.sourceId?registered:undefined;
+  const contact=params.sourceId?published?.profile:registeredPerson;
+  const loading=params.sourceId?capability===undefined||(available&&published===undefined&&!failed):!!params.id&&registered===undefined&&!registeredFailed;
+  const unavailable=params.sourceId?failed||published?.available===false||capability!==undefined&&!available:registeredFailed;
+  const title=t('Wasifu wa msaidizi','Paralegal profile');
+  if(loading)return <Screen><CivicPageHeader back compact title={title}/><BrandLoading compact task="services"/></Screen>;
+  if(!contact)return <Screen><CivicPageHeader back compact title={title}/><View style={styles.section}><Text accessibilityRole="header" style={styles.name}>{unavailable?t('Wasifu haujapatikana kwa sasa','Profile temporarily unavailable'):t('Wasifu huu haupatikani','This profile is unavailable')}</Text><Text style={styles.body}>{t('Rudi kwenye utafutaji kuona mawasiliano ya sasa.','Return to search for current contacts.')}</Text>{unavailable?<Button variant="quiet" label={t('Jaribu tena','Retry')} onPress={()=>{setRetry(value=>value+1);retryRegistered();}}/>:null}<Button label={t('Tafuta msaada','Find help')} onPress={()=>router.replace('/find-services')}/></View></Screen>;
+  const location=[contact.ward,contact.district,contact.region].filter(Boolean).join(', ');
+  const name=contact.fullName,phone=contact.phone;
+  // Only the live approved projection can supply a verification badge or specialism.
+  const isVerified=!!registeredPerson?.isVerified&&!params.sourceId;
+  const specialties=registeredPerson?.specializations??[],languages=registeredPerson?.languages??[];
+  async function openContact(method:'tel'|'sms'){
+    if(!phone)return;setContactError('');
+    try{await Linking.openURL(method+':'+phone.replace(/[^\d+]/g,''));}
+    catch{setContactError(t('Haijafunguka. Unaweza kunakili namba hii.','Could not open. You can copy this number.'));}
   }
-
-  async function message() {
-    if (phone) await Linking.openURL(`sms:${phone.replace(/\s+/g, "")}`);
-  }
-
-  return (
-    <Screen>
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.circleButton}>
-          <Ionicons name="chevron-back" size={22} color={colors.burgundy} />
-        </Pressable>
-        <Text style={styles.headerTitle}>{locale === "sw" ? "Wasifu wa msaidizi wa kisheria" : "Paralegal Profile"}</Text>
-        <View style={styles.circleButtonSpacer} />
-      </View>
-
-      <View style={styles.hero}>
-        <ProviderThumbnail kind="paralegal" name={name} photoUri={params.photoUri} size={80} />
-        <View style={styles.heroCopy}>
-          <View style={styles.nameRow}>
-            <Text style={styles.name}>{name}</Text>
-            {isVerified ? <Ionicons name="checkmark-circle" size={19} color={colors.surface} /> : null}
-          </View>
-          <Text style={styles.verified}>{isVerified ? (locale === "sw" ? "Msaidizi wa kisheria aliyethibitishwa na LSF" : "LSF verified paralegal") : (locale === "sw" ? "Wasifu wa mtandao wa LSF" : "LSF network profile")}</Text>
-          <Text style={styles.location}>{location || (locale === "sw" ? "Eneo halijaonyeshwa" : "Location not listed")}</Text>
-        </View>
-      </View>
-
-      <View style={styles.responsePill}>
-        <Ionicons name="pulse-outline" size={16} color={colors.burgundy} />
-        <Text style={styles.responseText}>{availability}</Text>
-      </View>
-
-      <View style={styles.section}>
-        <InfoRow icon="briefcase-outline" label={locale === "sw" ? "Utaalamu" : "Specialties"}>
-          <View style={styles.chips}>
-            {(specialties.length ? specialties : [locale === "sw" ? "Msaada wa kisheria" : "Legal support"]).map((tag) => <Text key={tag} style={styles.chip}>{tag}</Text>)}
-          </View>
-        </InfoRow>
-        <InfoRow icon="location-outline" label={locale === "sw" ? "Eneo" : "Location"} value={location || (locale === "sw" ? "Halijaonyeshwa" : "Not listed")} />
-        <InfoRow icon="chatbubble-outline" label={locale === "sw" ? "Lugha" : "Languages"} value={languages.length ? languages.join(", ") : (locale === "sw" ? "Haijaonyeshwa" : "Not listed")} />
-        <InfoRow icon="calendar-outline" label={locale === "sw" ? "Upatikanaji" : "Availability"} value={availability} />
-      </View>
-
-      <View style={styles.aboutCard}>
-        <Text style={styles.aboutTitle}>{locale === "sw" ? `Kuhusu ${name.split(" ")[0]}` : `About ${name.split(" ")[0]}`}</Text>
-        <Text style={styles.aboutText}>
-          {params.bio || (locale === "sw"
-            ? "Wasifu huu unatokana na taarifa za umma zilizothibitishwa kwenye mtandao wa LSF. Tuma ombi ikiwa unahitaji LSF ikupangie msaada salama."
-            : "This profile is based on verified public LSF network details. Start a request if you need LSF to match safe support.")}
-        </Text>
-      </View>
-
-      <View style={styles.actions}>
-        <Pressable style={styles.secondaryAction} disabled={!phone} onPress={() => void call()}>
-          <Ionicons name="call-outline" size={18} color={colors.burgundy} />
-          <Text style={styles.secondaryText}>{locale === "sw" ? "Piga simu" : "Call"}</Text>
-        </Pressable>
-        <Pressable style={styles.secondaryAction} disabled={!phone} onPress={() => void message()}>
-          <Ionicons name="chatbubble-outline" size={18} color={colors.burgundy} />
-          <Text style={styles.secondaryText}>{locale === "sw" ? "Ujumbe" : "Message"}</Text>
-        </Pressable>
-        <Pressable
-          style={styles.primaryAction}
-          onPress={() =>
-            router.push({
-              pathname: "/appointments",
-              params: {
-                providerName: name,
-                providerDistrict: location,
-                providerPhone: phone,
-              },
-            })
-          }
-        >
-          <Ionicons name="calendar-outline" size={18} color={colors.surface} />
-          <Text style={styles.primaryText}>{locale === "sw" ? "Weka miadi" : "Book support"}</Text>
-        </Pressable>
-      </View>
-    </Screen>
-  );
+  return <Screen>
+    <CivicPageHeader back compact title={title}/>
+    <View style={styles.hero}><ProviderThumbnail kind="paralegal" name={name} photoUri={registeredPerson?.photoUrl} size={76}/><View style={styles.copy}><Text accessibilityRole="header" style={styles.name}>{name}</Text><Text style={styles.badge}>{isVerified?t('Wasifu wa programu uliothibitishwa','Verified app profile'):t('Orodha ya umma ya LSF','LSF public directory')}</Text><Text style={styles.body}>{location}</Text></View></View>
+    {registeredPerson?.acceptsDirectMessages && capability?.paralegalChatAvailable ? <Button label={t("Tuma ujumbe kwenye programu","Message in the app")} loading={openingChat} onPress={async()=>{
+      if(!isSignedIn){router.push("/sign-in");return;}
+      if(openingChat)return;
+      setOpeningChat(true);setContactError("");
+      try {const id=await openChat({profileId:registeredPerson._id});router.push({pathname:"/paralegal-chat/[id]",params:{id}});}
+      catch {setContactError(t("Ujumbe haupatikani kwa sasa.","Messaging is currently unavailable."));}
+      finally {setOpeningChat(false);}
+    }} />:null}
+    {registeredPerson?.presence==="online" ? <Text style={styles.badge}>{t("Mtandaoni sasa","Online now")}</Text> : null}
+    {registeredPerson && (registeredPerson.completedCases>0 || registeredPerson.rating!=null) ? <View style={styles.detail}>
+      {registeredPerson.completedCases>0 ? <Text style={styles.label}>{registeredPerson.completedCases} {t("kesi za hivi karibuni zilizofungwa","recent cases closed in the app")}</Text>:null}
+      {registeredPerson.rating!=null ? <Text style={styles.body}>★ {registeredPerson.rating.toFixed(1)} / 5 · {registeredPerson.reviewCount} {t("tathmini za wanufaika","beneficiary ratings")}</Text>:null}
+    </View>:null}
+    <View style={styles.actions}>{phone?<><Pressable accessibilityRole="button" style={styles.primary} onPress={()=>void openContact('tel')}><Ionicons name="call-outline" size={18} color="white"/><Text style={styles.primaryText}>{t('Piga simu','Call')}</Text></Pressable><Pressable accessibilityRole="button" style={styles.secondary} onPress={()=>void openContact('sms')}><Ionicons name="chatbubble-outline" size={18} color={colors.burgundy}/><Text style={styles.link}>{t('SMS','Text message')}</Text></Pressable></>:null}</View>
+    {phone?<View style={styles.detail}><Text style={styles.label}>{t('Simu','Phone')}</Text><Text selectable style={styles.body}>{phone}</Text></View>:null}
+    {contactError?<Text accessibilityRole="alert" style={styles.body}>{contactError}</Text>:null}
+    {registeredPerson?.bio?<View style={styles.detail}><Text style={styles.label}>{t('Kuhusu msaidizi','About')}</Text><Text style={styles.body}>{registeredPerson.bio}</Text></View>:null}
+    <View style={styles.detail}><Text style={styles.label}>{t('Anakusaidia kwa nini?','Areas of support')}</Text><Text style={styles.body}>{specialties.length?specialties.join(' · '):t('Wasiliana naye kuthibitisha kama anaweza kusaidia tatizo lako.','Contact this person to confirm whether they can help with your issue.')}</Text></View>
+    {languages.length?<View style={styles.detail}><Text style={styles.label}>{t('Lugha','Languages')}</Text><Text style={styles.body}>{languages.join(' · ')}</Text></View>:null}
+    {registeredPerson?.meetingPoint?<Pressable accessibilityRole="button" style={styles.detail} onPress={()=>router.push({pathname:'/service/[id]',params:{id:String(registeredPerson.meetingPoint!.id)}})}><Text style={styles.label}>{t('Ofisi ya umma','Public office')}</Text><Text style={styles.link}>{registeredPerson.meetingPoint.name} →</Text></Pressable>:null}
+    <View style={styles.detail}><Text style={styles.label}>{t('Kabla ya kuwasiliana','Before contacting')}</Text><Text style={styles.body}>{t('Thibitisha upatikanaji, muda na mahali pa kukutana. Kuona wasifu au kupiga simu hakutumi ombi au nyaraka zako.','Confirm availability, hours and a meeting place. Viewing a profile or calling does not send your request or documents.')}</Text>{params.sourceId?<Text style={styles.meta}>{t('Haya ni mawasiliano yaliyotangazwa. Hayathibitishi akaunti ya programu, utaalamu au nafasi ya kupokea ombi.','This is a published contact, not confirmation of an app account, specialism or capacity to accept a request.')}</Text>:null}</View>
+    {registeredPerson?<><Button variant="secondary" label={t('Omba miadi','Request an appointment')} onPress={()=>router.push({pathname:'/appointments',params:{providerName: name,providerDistrict: location,providerPhone: phone??''}})}/><Text style={styles.meta}>{t('Miadi inahitaji kuthibitishwa.','An appointment needs confirmation.')}</Text></>:null}
+    <Button variant="quiet" label={t('Omba msaada kupitia programu','Ask for help through the app')} onPress={()=>router.push('/intake')}/>
+  </Screen>;
 }
-
-
-function InfoRow({ icon, label, value, children }: { icon: keyof typeof Ionicons.glyphMap; label: string; value?: string; children?: React.ReactNode }) {
-  return (
-    <View style={styles.infoRow}>
-      <Ionicons name={icon} size={19} color={colors.burgundy} />
-      <View style={styles.infoCopy}>
-        <Text style={styles.infoLabel}>{label}</Text>
-        {children || <Text style={styles.infoValue}>{value}</Text>}
-      </View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: spacing.md },
-  circleButton: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
-  circleButtonSpacer: { width: 38, height: 38 },
-  headerTitle: { fontFamily: type.bold, fontWeight: "700", color: colors.charcoal, fontSize: 16 },
-  hero: { marginTop: spacing.xl, minHeight: 150, borderRadius: radius.lg, backgroundColor: colors.burgundy, padding: spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.lg, overflow: "hidden" },
-  avatar: { width: 86, height: 86, borderRadius: 43, backgroundColor: "#F3D7DE", borderWidth: 4, borderColor: "rgba(255,255,255,0.35)", alignItems: "center", justifyContent: "center" },
-  avatarText: { fontFamily: type.bold, fontWeight: "700", color: colors.burgundy, fontSize: 26 },
-  heroCopy: { flex: 1, gap: 5 },
-  nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  name: { flex: 1, fontFamily: type.bold, fontWeight: "700", color: colors.surface, fontSize: 22, letterSpacing: -0.5 },
-  verified: { fontFamily: type.medium, fontWeight: "500", color: "rgba(255,255,255,0.86)", fontSize: 13 },
-  location: { fontFamily: type.regular, color: "rgba(255,255,255,0.86)", fontSize: 13 },
-  responsePill: { alignSelf: "flex-start", marginTop: spacing.md, borderRadius: radius.pill, backgroundColor: "#FFF7FA", borderWidth: 1, borderColor: "#E8B8CC", flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  responseText: { fontFamily: type.bold, fontWeight: "700", color: colors.burgundy, fontSize: 13 },
-  section: { marginTop: spacing.xl, gap: spacing.lg },
-  infoRow: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
-  infoCopy: { flex: 1, gap: spacing.xs },
-  infoLabel: { fontFamily: type.bold, fontWeight: "700", color: colors.charcoal, fontSize: 14 },
-  infoValue: { fontFamily: type.regular, color: colors.inkMuted, fontSize: 13, lineHeight: 19 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  chip: { overflow: "hidden", borderRadius: radius.pill, backgroundColor: colors.softPink, color: colors.burgundy, fontFamily: type.bold, fontWeight: "700", fontSize: 13, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  aboutCard: { marginTop: spacing.xl, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: spacing.lg, gap: spacing.sm },
-  aboutTitle: { fontFamily: type.bold, fontWeight: "700", color: colors.charcoal, fontSize: 15 },
-  aboutText: { fontFamily: type.regular, color: colors.inkMuted, fontSize: 13, lineHeight: 20 },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md, marginTop: spacing.xl, marginBottom: spacing.xl },
-  secondaryAction: { flex: 1, minHeight: 52, borderRadius: radius.pill, borderWidth: 1, borderColor: "#E8B8CC", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: spacing.xs, backgroundColor: colors.surface },
-  secondaryText: { fontFamily: type.bold, fontWeight: "700", color: colors.burgundy, fontSize: 13 },
-  primaryAction: { flex: 1.3, minHeight: 52, borderRadius: radius.pill, backgroundColor: colors.burgundy, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: spacing.xs },
-  primaryText: { fontFamily: type.bold, fontWeight: "700", color: colors.surface, fontSize: 13 },
-});
+const styles=StyleSheet.create({hero:{flexDirection:'row',alignItems:'center',gap:16,paddingVertical:24},copy:{flex:1,minWidth:0,gap:6},name:{fontFamily:type.semibold,fontSize:23,lineHeight:30,color:colors.ink},badge:{fontFamily:type.medium,fontSize:12,color:colors.teal},body:{fontFamily:type.regular,fontSize:14,lineHeight:22,color:colors.inkMuted},meta:{fontFamily:type.regular,fontSize:12,lineHeight:19,color:colors.inkMuted},label:{fontFamily:type.semibold,fontSize:14,lineHeight:21,color:colors.ink},detail:{paddingVertical:17,gap:7,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#E5E1E3'},actions:{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:10},primary:{minHeight:48,paddingHorizontal:22,borderRadius:24,backgroundColor:colors.burgundy,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},primaryText:{fontFamily:type.medium,fontSize:14,color:'white'},secondary:{minHeight:48,paddingHorizontal:18,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},link:{fontFamily:type.medium,fontSize:14,lineHeight:21,color:colors.burgundy},section:{gap:16,paddingVertical:24}});

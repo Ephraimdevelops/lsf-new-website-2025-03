@@ -1,0 +1,127 @@
+{
+  "assessmentDate": "2026-11-18",
+  "scope": "Local getUrl call sites, not deployed behaviour, actual issued links or proof of exploit.",
+  "vendorSecurityReference": "https://docs.convex.dev/file-storage/overview",
+  "method": "TypeScript AST call-site inventory; classifications require contextual review, including public assets and server-only processing.",
+  "calls": [
+    {
+      "file": "convex/lib/mediaHelpers.ts",
+      "line": 40,
+      "function": "resolveImageUrl",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/lib/privateFileDelivery.ts",
+      "line": 16,
+      "function": "privateFileDelivery",
+      "classification": "private_or_processing_boundary",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/media.ts",
+      "line": 48,
+      "function": "saveMedia",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/news.ts",
+      "line": 44,
+      "function": "get",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/news.ts",
+      "line": 67,
+      "function": "getFeatured",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/news.ts",
+      "line": 108,
+      "function": "getBySlugOrId",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/publications.ts",
+      "line": 48,
+      "function": "get",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/publications.ts",
+      "line": 55,
+      "function": "get",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/publications.ts",
+      "line": 81,
+      "function": "getById",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/publications.ts",
+      "line": 89,
+      "function": "getById",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/publications.ts",
+      "line": 94,
+      "function": "getById",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/publications.ts",
+      "line": 117,
+      "function": "getFeatured",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/publications.ts",
+      "line": 123,
+      "function": "getFeatured",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/stories.ts",
+      "line": 18,
+      "function": "get",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/stories.ts",
+      "line": 36,
+      "function": "getById",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/testimonials.ts",
+      "line": 17,
+      "function": "withImage",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    },
+    {
+      "file": "convex/users.ts",
+      "line": 224,
+      "function": "updateProfile",
+      "classification": "context_review_required",
+      "reviewStatus": "open"
+    }
+  ]
+}

@@ -2,8 +2,8 @@ import {globallySuspendedReferences,referenceExcluded} from "./lib/aiCorrections
 import { distanceKm, validPoint, requireNearbyInput } from "./lib/geography";
 import { ConvexError, v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
-import { hasCurrentServiceReview, isServiceReviewOverdue, referralStatusAfterOrganisationChange, requireActiveReferralReadiness, requireDirectoryDecisionReason, requireDraftOrganisation, requireDraftService, requireIndependentDirectoryReviewer, requireLinkedCorrectionUpdate } from "./lib/directoryLifecycle";
-import { mutation, query } from "./_generated/server";
+import { isCurrentPublicService, hasCurrentServiceReview, isServiceReviewOverdue, referralStatusAfterOrganisationChange, requireActiveReferralReadiness, requireDirectoryDecisionReason, requireDraftOrganisation, requireDraftService, requireIndependentDirectoryReviewer, requireLinkedCorrectionUpdate } from "./lib/directoryLifecycle";
+import { internalMutation, mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { getActiveRoles, requireAnyRole, requireAuthenticatedUser } from "./lib/auth";
 import { requireCaseAccess } from "./lib/hakiYangu";
@@ -121,19 +121,6 @@ const serviceInput = {
 
 function normalize(value?: string) {
   return (value ?? "").trim().toLowerCase();
-}
-
-function isCurrentPublicService(service: {
-  syntheticDevelopmentFixture?: boolean;
-  active: boolean;
-  visibility: string;
-  verificationStatus: string;
-  servicePointType: string;
-  nextReviewAt?: number;
-}) {
-  return !service.syntheticDevelopmentFixture && service.active && service.visibility === "public" && service.verificationStatus === "verified"
-    && service.servicePointType !== "safe_house"
-    && hasCurrentServiceReview(service.nextReviewAt, Date.now());
 }
 
 function publicServiceProjection(service: {
@@ -1283,5 +1270,103 @@ export const reviewMatchingDecision = mutation({
       metadata: { previousStatus: decision.reviewStatus ?? "pending_review", nextStatus: args.status, changedFieldNames: ["reviewStatus", "reviewedBy", "reviewedAt", "reviewNote", "restrictionReason"] },
     });
     return { success: true };
+  },
+});
+
+export const syncPublishedCentres = internalMutation({
+  args: { actorId: v.id("users") },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const existing = await ctx.db.query("justice_services").collect();
+    let deactivated = 0;
+    for (const row of existing) {
+      if (row.name.startsWith("TEST ONLY") && row.active) {
+        await ctx.db.patch(row._id, { active: false, syntheticDevelopmentFixture: true, updatedAt: now });
+        deactivated++;
+      }
+    }
+    const existingNames = new Set(existing.map((r) => r.name.toLowerCase()));
+    const centres = [
+      { name: "ZLSC Zanzibar", organizationName: "Zanzibar Legal Services Centre (ZLSC)", region: "Mjini Magharibi", district: "Mjini", address: "House No. 33 Karume Road, Kijangwani, beside Post Office", phone: "+255654416250", jurisdiction: "zanzibar", issues: ["family", "land", "employment", "safety", "human_rights", "other"], type: "legal_aid_provider" as const },
+      { name: "KIWOHEDE Public Enquiry Contact", organizationName: "KIWOHEDE", region: "Dar es Salaam", district: "Ilala", address: "Public enquiry contact only (no shelter location published)", phone: "+255754694107", jurisdiction: "tanzania_mainland", issues: ["safety", "children", "family"], type: "protection_service" as const },
+      { name: "WoteSawa Mwanza", organizationName: "WoteSawa", region: "Mwanza", district: "Nyamagana", address: "Plot No. 13 Block X, Hesawa Street, Capri Point", phone: "0800710066", jurisdiction: "tanzania_mainland", issues: ["employment", "safety", "children", "family", "other"], type: "legal_aid_provider" as const },
+      { name: "WiLDAF Legal Aid Clinic", organizationName: "Women in Law and Development in Africa (WiLDAF)", region: "Dar es Salaam", district: "Kinondoni", address: "Mikocheni A, WiLDAF Street, Block F, Plot No. 635", phone: "0800780070", jurisdiction: "tanzania_mainland", issues: ["family", "land", "safety", "employment", "other"], type: "legal_aid_provider" as const },
+      { name: "Women's Legal Aid Centre (WLAC)", organizationName: "Women's Legal Aid Centre (WLAC)", region: "Dar es Salaam", district: "Ilala", address: "Dar es Salaam (confirm office address by phone before travelling)", phone: "+255222664051", jurisdiction: "tanzania_mainland", issues: ["family", "land", "safety", "employment", "other"], type: "legal_aid_provider" as const },
+      { name: "LHRC Dodoma Legal Aid Clinic", organizationName: "Legal and Human Rights Centre (LHRC)", region: "Dodoma", district: "Dodoma", address: "Chimuli Street, Plot No. 20, Area D", phone: "+255262350050", jurisdiction: "tanzania_mainland", issues: ["family", "land", "employment", "safety", "human_rights", "other"], type: "legal_aid_provider" as const },
+      { name: "LHRC Arusha Legal Aid Clinic", organizationName: "Legal and Human Rights Centre (LHRC)", region: "Arusha", district: "Arusha", address: "Arusha (confirm office address by phone before travelling)", phone: "+255782277569", jurisdiction: "tanzania_mainland", issues: ["family", "land", "employment", "safety", "human_rights", "other"], type: "legal_aid_provider" as const },
+      { name: "TAWLA Head Office (Dar es Salaam)", organizationName: "Tanzania Women Lawyers Association (TAWLA)", region: "Dar es Salaam", district: "Kinondoni", address: "Dar es Salaam (confirm office address by phone before travelling)", phone: "+255712343717", jurisdiction: "tanzania_mainland", issues: ["family", "land", "safety", "employment", "other"], type: "legal_aid_provider" as const },
+      { name: "TAWLA Tanga", organizationName: "Tanzania Women Lawyers Association (TAWLA)", region: "Tanga", district: "Tanga", address: "Barabara ya 14, Tanga", phone: undefined, jurisdiction: "tanzania_mainland", issues: ["family", "land", "safety", "employment", "other"], type: "legal_aid_provider" as const },
+      { name: "TAWLA Mwanza", organizationName: "Tanzania Women Lawyers Association (TAWLA)", region: "Mwanza", district: "Ilemela", address: "Ilemela, Mwanza", phone: "+255756330323", jurisdiction: "tanzania_mainland", issues: ["family", "land", "safety", "employment", "other"], type: "legal_aid_provider" as const },
+      { name: "TAWLA Mbeya", organizationName: "Tanzania Women Lawyers Association (TAWLA)", region: "Mbeya", district: "Mbeya", address: "Sae, Plot No. 67 Block X", phone: "+255652392999", jurisdiction: "tanzania_mainland", issues: ["family", "land", "safety", "employment", "other"], type: "legal_aid_provider" as const },
+      { name: "TAWLA Dodoma", organizationName: "Tanzania Women Lawyers Association (TAWLA)", region: "Dodoma", district: "Dodoma", address: "Ilazo Mashariki, Mkabala Kanisa Katoliki", phone: "+255719481794", jurisdiction: "tanzania_mainland", issues: ["family", "land", "safety", "employment", "other"], type: "legal_aid_provider" as const },
+      { name: "TAWLA Arusha", organizationName: "Tanzania Women Lawyers Association (TAWLA)", region: "Arusha", district: "Arusha", address: "Jengo la Condo, Ofisi No. 402, Ghorofa 4", phone: "+255762973419", jurisdiction: "tanzania_mainland", issues: ["family", "land", "safety", "employment", "other"], type: "legal_aid_provider" as const },
+      { name: "TLS Legal Aid Unit (Dar es Salaam)", organizationName: "Tanganyika Law Society (TLS)", region: "Dar es Salaam", district: "Kinondoni", address: "Wakili House, Plot No. 391, Chato Street, Regent Estate, Kinondoni", phone: "+255222775313", jurisdiction: "tanzania_mainland", issues: ["family", "land", "employment", "criminal", "other"], type: "legal_aid_provider" as const },
+      { name: "TAMWA Head Office (Dar es Salaam)", organizationName: "Tanzania Media Women's Association (TAMWA)", region: "Dar es Salaam", district: "Kinondoni", address: "P.O. Box 8981, Dar es Salaam", phone: "+255222772681", jurisdiction: "tanzania_mainland", issues: ["safety", "family", "children", "human_rights"], type: "legal_aid_provider" as const },
+      { name: "TAMWA Zanzibar", organizationName: "Tanzania Media Women's Association (TAMWA)", region: "Mjini Magharibi", district: "Mjini", address: "Tunguu, Zanzibar, P.O. Box 741", phone: "+255772378378", jurisdiction: "zanzibar", issues: ["safety", "family", "children", "human_rights"], type: "legal_aid_provider" as const },
+      { name: "NOLA Legal Aid (Dar es Salaam)", organizationName: "National Organization for Legal Assistance (NOLA)", region: "Dar es Salaam", district: "Kinondoni", address: "Dar es Salaam (confirm office address by phone before travelling)", phone: "+255222772547", jurisdiction: "tanzania_mainland", issues: ["family", "land", "employment", "human_rights", "other"], type: "legal_aid_provider" as const },
+      { name: "Judiciary of Tanzania HQ (Dodoma)", organizationName: "Judiciary of Tanzania", region: "Dodoma", district: "Dodoma", address: "9 Barabara ya Mahakama, Dodoma (Mon-Fri 07:30-15:30)", phone: "+25526262962683", jurisdiction: "national", issues: ["court", "family", "land", "employment", "criminal", "other"], type: "court_or_tribunal" as const },
+      { name: "High Court Labour Division (Dar es Salaam)", organizationName: "Judiciary of Tanzania", region: "Dar es Salaam", district: "Ilala", address: "2 Barabara ya Mpewani, Msolomi Ward", phone: "+255222762106", jurisdiction: "tanzania_mainland", issues: ["employment", "court"], type: "labour_service" as const },
+      { name: "CMA Head Office (Dodoma)", organizationName: "Commission for Mediation and Arbitration (CMA)", region: "Dodoma", district: "Dodoma", address: "PSSSF Building, 6th Floor, Makole Road, Dodoma", phone: "+255262136524", jurisdiction: "tanzania_mainland", issues: ["employment"], type: "labour_service" as const },
+      { name: "CMA Dar es Salaam", organizationName: "Commission for Mediation and Arbitration (CMA)", region: "Dar es Salaam", district: "Ilala", address: "Golden Jubilee Towers, 9th Floor, Wing A, Ohio St / Samora Ave", phone: "+255222136524", jurisdiction: "tanzania_mainland", issues: ["employment"], type: "labour_service" as const },
+      { name: "CHRAGG Head Office (Dodoma)", organizationName: "Commission for Human Rights and Good Governance (CHRAGG / THBUB)", region: "Dodoma", district: "Dodoma", address: "PSSSF Building, Makole Street, Dodoma", phone: "+255734047775", jurisdiction: "national", issues: ["human_rights", "government", "other"], type: "government_office" as const },
+      { name: "CHRAGG Dar es Salaam Branch", organizationName: "Commission for Human Rights and Good Governance (CHRAGG / THBUB)", region: "Dar es Salaam", district: "Ilala", address: "Plot No. 8, Barack Obama Road / Luthuli Street", phone: "+255222135747", jurisdiction: "national", issues: ["human_rights", "government", "other"], type: "government_office" as const },
+      { name: "EWURA Head Office & Central Zone (Dodoma)", organizationName: "Energy and Water Utilities Regulatory Authority (EWURA)", region: "Dodoma", district: "Dodoma", address: "EWURA House, Plot 3, Block AD, Medeli West, 3 EWURA Street", phone: "0800110030", jurisdiction: "tanzania_mainland", issues: ["consumer", "utilities"], type: "government_office" as const },
+      { name: "EWURA Eastern Zone (Dar es Salaam)", organizationName: "Energy and Water Utilities Regulatory Authority (EWURA)", region: "Dar es Salaam", district: "Kinondoni", address: "4th Floor, PSSSF Complex, Sam Nujoma Road", phone: "+255222923513", jurisdiction: "tanzania_mainland", issues: ["consumer", "utilities"], type: "government_office" as const },
+      { name: "EWURA Northern Zone (Arusha)", organizationName: "Energy and Water Utilities Regulatory Authority (EWURA)", region: "Arusha", district: "Arusha", address: "2nd Floor, PSSSF Plaza, 16 Ingira Street", phone: "+255272970277", jurisdiction: "tanzania_mainland", issues: ["consumer", "utilities"], type: "government_office" as const },
+      { name: "EWURA Lake Zone (Mwanza)", organizationName: "Energy and Water Utilities Regulatory Authority (EWURA)", region: "Mwanza", district: "Nyamagana", address: "4th Floor, Front Wing, PSSSF Plaza, Kenyatta Road", phone: "+255282506071", jurisdiction: "tanzania_mainland", issues: ["consumer", "utilities"], type: "government_office" as const },
+      { name: "EWURA Southern Highlands (Mbeya)", organizationName: "Energy and Water Utilities Regulatory Authority (EWURA)", region: "Mbeya", district: "Mbeya", address: "6th Floor, NHIF Tower, Karume Avenue", phone: "+255252957328", jurisdiction: "tanzania_mainland", issues: ["consumer", "utilities"], type: "government_office" as const },
+      { name: "FCC Head Office (Dodoma)", organizationName: "Fair Competition Commission (FCC)", region: "Dodoma", district: "Dodoma", address: "6th Floor, PSSSF House, Makole Road", phone: "0800110094", jurisdiction: "tanzania_mainland", issues: ["consumer"], type: "government_office" as const },
+      { name: "FCC Dar es Salaam", organizationName: "Fair Competition Commission (FCC)", region: "Dar es Salaam", district: "Ilala", address: "Sokoine Drive / Luthuli Street", phone: "+255222115802", jurisdiction: "tanzania_mainland", issues: ["consumer"], type: "government_office" as const },
+      { name: "FCC Mwanza", organizationName: "Fair Competition Commission (FCC)", region: "Mwanza", district: "Nyamagana", address: "2nd Floor, PSSSF Plaza, Kenyatta Road", phone: "+255736335511", jurisdiction: "tanzania_mainland", issues: ["consumer"], type: "government_office" as const },
+      { name: "FCC Mbeya", organizationName: "Fair Competition Commission (FCC)", region: "Mbeya", district: "Mbeya", address: "Ground Floor, NSSF Building, Sisimba Street, Karume Road", phone: "+255736335511", jurisdiction: "tanzania_mainland", issues: ["consumer"], type: "government_office" as const },
+      { name: "Kinondoni Municipal Council", organizationName: "Kinondoni Municipal Council (Halmashauri ya Manispaa ya Kinondoni)", region: "Dar es Salaam", district: "Kinondoni", address: "Morogoro Road / Kawawa Road, Kinondoni, Dar es Salaam", phone: "+255222172787", jurisdiction: "tanzania_mainland", issues: ["government", "land", "other"], type: "local_government" as const },
+      { name: "Ilala Municipal Council", organizationName: "Ilala Municipal Council (Dar es Salaam City Council)", region: "Dar es Salaam", district: "Ilala", address: "Mchafukoge, Ilala, Dar es Salaam", phone: "+255222120856", jurisdiction: "tanzania_mainland", issues: ["government", "land", "other"], type: "local_government" as const },
+      { name: "Temeke Municipal Council", organizationName: "Temeke Municipal Council (Halmashauri ya Manispaa ya Temeke)", region: "Dar es Salaam", district: "Temeke", address: "92 Mandela Road / Taifa Road, Temeke, Dar es Salaam", phone: "+255222928132", jurisdiction: "tanzania_mainland", issues: ["government", "land", "other"], type: "local_government" as const },
+      { name: "Arusha City Council", organizationName: "Arusha City Council (Halmashauri ya Jiji la Arusha)", region: "Arusha", district: "Arusha", address: "P.O. Box 3013, Arusha", phone: "+255272502856", jurisdiction: "tanzania_mainland", issues: ["government", "land", "other"], type: "local_government" as const },
+      { name: "Dodoma City Council", organizationName: "Dodoma City Council (Halmashauri ya Jiji la Dodoma)", region: "Dodoma", district: "Dodoma", address: "P.O. Box 1249, Dodoma", phone: undefined, jurisdiction: "tanzania_mainland", issues: ["government", "land", "other"], type: "local_government" as const },
+    ];
+    const added: string[] = [];
+    for (const c of centres) {
+      if (existingNames.has(c.name.toLowerCase())) continue;
+      await ctx.db.insert("justice_services", {
+        name: c.name,
+        organizationName: c.organizationName,
+        servicePointType: c.type,
+        classification: "public",
+        visibility: "public",
+        verificationStatus: "verified",
+        verifyingAuthority: "directory_research_published_contact",
+        source: "directory_research",
+        lastVerifiedAt: now,
+        nextReviewAt: 1797537600000,
+        active: true,
+        country: "Tanzania",
+        region: c.region,
+        district: c.district,
+        physicalLocation: c.address,
+        serviceCoverageRegions: [c.region],
+        issueCategories: c.issues,
+        serviceTypes: ["legal_information", "advice"],
+        jurisdiction: c.jurisdiction,
+        referralCapability: false,
+        eligibility: "Published public contact; confirm current intake, eligibility and hours directly.",
+        walkIn: false,
+        appointmentRequired: false,
+        remoteSupport: Boolean(c.phone),
+        phoneSupport: Boolean(c.phone),
+        phone: c.phone,
+        currentIntakeState: "limited",
+        emergencyCapability: false,
+        languages: ["sw", "en"],
+        privacyAvailable: true,
+        genderSensitive: true,
+        createdBy: args.actorId,
+        verifiedBy: args.actorId,
+        createdAt: now,
+        updatedAt: now,
+      });
+      added.push(c.name);
+    }
+    return { deactivated, addedCount: added.length, added };
   },
 });

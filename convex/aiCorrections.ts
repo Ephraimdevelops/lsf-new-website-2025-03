@@ -1,3 +1,4 @@
+import {requireWebsiteTurn} from "./lib/websiteSession";
 import { v } from "convex/values";
 import {
   internalMutation,
@@ -14,6 +15,7 @@ import {
   type AiReference,
 } from "./lib/aiCorrections";
 const context = {
+  websiteTurnId: v.optional(v.id("website_ai_turns")),
   conversationId: v.optional(v.id("sara_conversations")),
   socialMessageId: v.optional(v.id("social_messages")),
 };
@@ -25,6 +27,11 @@ const reference = v.object({
   phone: v.optional(v.string()),
 });
 async function scopeFor(ctx: any, args: any) {
+  if(args.websiteTurnId){
+    if(args.socialMessageId||args.conversationId)throw new Error("Ambiguous information-report scope.");
+    const {turn,session}=await requireWebsiteTurn(ctx,args.websiteTurnId);
+    return{scope:"website:"+session._id,text:turn.question};
+  }
   if (args.socialMessageId) {
     const row = await ctx.db.get(args.socialMessageId);
     if (!row) throw Error("Message unavailable");

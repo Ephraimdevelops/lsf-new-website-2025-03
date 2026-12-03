@@ -1,4 +1,4 @@
-// Architecture reviewed 26 October 2026. Static explanatory content; no live operational metrics.
+// Architecture baseline: 26 October 2026. Guest/CI source notes updated 19 November; no live operational metrics.
   export const nodes: Record<string, {name: string; facts: string[][]}> = {
     web:{name:'Website and web workspaces',facts:[['Experience','Public information, Find Help, rights guides, AI chat and role-specific workspaces.'],['Engineering','React 18, TypeScript, Vite, React Router, Tailwind and shadcn/Radix.'],['Data path','Browser → Clerk identity + Convex API. The local preview can still use the remote development backend.'],['Evidence','src/App.tsx · src/components/ConvexClientProvider.tsx']]},
     mobile:{name:'Mobile application',facts:[['Experience','iOS/Android access to support, cases, AI, documents and professional/admin screens.'],['Engineering','Expo 57, React Native 0.86, Expo Router and the same Convex/Clerk services.'],['Device capabilities','Consented audio/photos/files, notifications, maps, protected screens and selected offline drafts.'],['Limit','Offline preparation is not offline AI; an internal build is not a store release.']]},
@@ -314,7 +314,7 @@ export const platformDetails = {
         ],
         [
           "Git · npm",
-          "Source history, dependencies and repeatable build/test scripts. No repository CI workflow was found in this inspection."
+          "Source history, dependencies and repeatable build/test scripts. A verification workflow is prepared locally; hosted runs and branch protection still need confirmation."
         ]
       ]
     },
@@ -322,8 +322,8 @@ export const platformDetails = {
       "title": "Legacy and separate paths",
       "rows": [
         [
-          "n8n chatbot",
-          "/lsfchatbot still points to a separate chatbot component and Convex webhook proxy. It is not the normal /sara Saada loop; its live configuration/governance was not validated."
+          "Guest website AI — source update",
+          "19 November local source: /lsfchatbot uses isolated guest sessions and the shared Haki Yangu public AI tools. n8n forwarding is retired in source. Policy approval, hosted activation and acceptance remain pending."
         ],
         [
           "Supabase",

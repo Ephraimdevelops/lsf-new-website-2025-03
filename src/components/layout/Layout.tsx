@@ -4,20 +4,20 @@ import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import Header from './Header';
 import Footer from './Footer';
-import LSFChatbot from '@/components/shared/LSFChatbot';
 import SaraFloatingWidget from '@/components/SaraFloatingWidget';
 import { useVisitorId } from '@/hooks/useVisitorId';
 import { isWorkspacePath } from '@/components/dashboard/workspacePaths';
 
 interface LayoutProps {
   children: ReactNode;
+  hideAssistant?: boolean;
 }
 
 // Paths that have their own dedicated event trackers (to avoid double-counting)
 const DETAIL_PAGE_PREFIXES = ['/news/', '/publications/', '/stories/', '/opportunities/'];
 const PRIVATE_PAGE_PREFIXES = ['/admin', '/dashboard', '/profile', '/notifications', '/login', '/signup', '/request-help', '/sara', '/join', '/my-'];
 
-const Layout = ({ children }: LayoutProps) => {
+const Layout = ({ children, hideAssistant = false }: LayoutProps) => {
   const location = useLocation();
   const logEvent = useMutation(api.analytics.logEvent);
   const visitorId = useVisitorId();
@@ -72,7 +72,7 @@ const Layout = ({ children }: LayoutProps) => {
         {children}
       </main>
       <Footer />
-      <SaraFloatingWidget />
+      {!hideAssistant && <SaraFloatingWidget />}
     </div>
   );
 };

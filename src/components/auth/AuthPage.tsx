@@ -25,6 +25,7 @@ const appearance = {
 
 export default function AuthPage({ signup = false, professional = false }: { signup?: boolean; professional?: boolean }) {
   const c = useCopy();
+  const phoneEnabled = import.meta.env.VITE_PHONE_AUTH_ENABLED === 'true';
   const [searchParams] = useSearchParams();
   const requestedReturn = searchParams.get('returnTo');
   const safeReturn = !professional && requestedReturn && /^\/(notifications|request-help|find-help(?:\/[A-Za-z0-9_-]+)?|know-your-rights(?:\/[A-Za-z0-9_-]+)?)$/.test(requestedReturn) ? requestedReturn : null;
@@ -76,7 +77,7 @@ export default function AuthPage({ signup = false, professional = false }: { sig
           <div className="rounded-[28px] border border-[#E8E2E5] bg-white p-6 shadow-[0_20px_55px_rgba(61,23,37,0.07)] sm:p-8">
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">{c("One account for web and mobile")}</p>
             <h2 className="mb-2 text-2xl font-bold text-[#191719]">{signup ? c("Create your account") : c("Sign in")}</h2>
-            <p className="mb-6 text-sm leading-6 text-[#686168]">{signup ? c("Start with email and a password. We will ask for your name and role next.") : c("Use the account you use in the Haki Yangu app.")}</p>
+            <p className="mb-6 text-sm leading-6 text-[#686168]">{phoneEnabled ? c("Use your email address or mobile number.") : signup ? c("Start with email and a password. We will ask for your name and role next.") : c("Use the account you use in the Haki Yangu app.")}</p>
             {!isLoaded && loadTimedOut ? (
               <div role="alert" className="space-y-3 text-sm text-gray-600">
                 <p>{c("Secure sign-in could not load. Check your connection and try again.")}</p>

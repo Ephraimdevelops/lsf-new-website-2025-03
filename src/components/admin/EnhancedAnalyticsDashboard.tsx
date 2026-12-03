@@ -1,5 +1,6 @@
 import BrandLoading from '@/components/shared/BrandLoading';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Users,
   Download,
@@ -11,6 +12,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Badge } from '@/components/ui/badge';
 import {
   XAxis,
@@ -31,13 +33,15 @@ import { api } from "../../../convex/_generated/api";
 
 const EnhancedAnalyticsDashboard = () => {
   const [timeRange, setTimeRange] = useState('30d');
-  const [activeTab, setActiveTab] = useState('overview');
+  const [params] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => params.get('view') === 'chatbots' ? 'chatbots' : 'overview');
 
   const metrics = useQuery(api.analytics.getDashboardOverview, {
     days: parseInt(timeRange)
   });
   const journey = useQuery(api.journeyAnalytics.overview, { days: parseInt(timeRange) });
   const partnerPerformance = useQuery(api.justiceServices.staffPartnerPerformance, { days: parseInt(timeRange) });
+  const chatbotAnalytics = useQuery(api.analytics.getAiChatbotAnalytics, { days: parseInt(timeRange) });
 
   const isLoading = metrics === undefined;
 
@@ -68,24 +72,24 @@ const EnhancedAnalyticsDashboard = () => {
   return (
     <div className="space-y-6">
       {/* Header with Time Range Selector */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Analytics Dashboard</h2>
+      <WorkHeader
+        eyebrow="Haki Yangu AI & analytics"
+        title="Website analytics"
+        description={
+          <span className="inline-flex items-center gap-2">
+            <Activity className="h-4 w-4 text-green-500" />
+            <span>{metrics.realTimeStats.activeUsers} distinct visitors with an event in the last 5 minutes</span>
+          </span>
+        }
+        action={
           <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-green-500" />
-            <span className="text-sm text-gray-600">
-              {metrics.realTimeStats.activeUsers} distinct visitors with an event in the last 5 minutes
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant={timeRange === '7d' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setTimeRange('7d')}
-          >
-            7 Days
-          </Button>
+            <Button
+              variant={timeRange === '7d' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setTimeRange('7d')}
+            >
+              7 Days
+            </Button>
           <Button
             variant={timeRange === '30d' ? 'default' : 'outline'}
             size="sm"
@@ -101,7 +105,8 @@ const EnhancedAnalyticsDashboard = () => {
             90 Days
           </Button>
         </div>
-      </div>
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -222,8 +227,9 @@ const EnhancedAnalyticsDashboard = () => {
 
       {/* Detailed Analytics Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="chatbots">AI & Chatbots</TabsTrigger>
           <TabsTrigger value="content">Content</TabsTrigger>
           <TabsTrigger value="audience">Audience</TabsTrigger>
           <TabsTrigger value="realtime">Real-time</TabsTrigger>
@@ -357,6 +363,131 @@ const EnhancedAnalyticsDashboard = () => {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+
+        <TabsContent value="chatbots" className="space-y-6">
+          {chatbotAnalytics === undefined ? (
+            <BrandLoading compact text={"Loading AI & chatbot analytics\u2026"} />
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Card>
+                  <CardContent className="p-5">
+                    <p className="text-sm text-gray-600">Social Messages ({timeRange})</p>
+                    <p className="text-2xl font-bold mt-1">{chatbotAnalytics.summary.totalSocialMessages.toLocaleString()}</p>
+                    <p className="text-xs text-gray-500 mt-2">Across {chatbotAnalytics.summary.totalSocialConversations} WhatsApp, Messenger & IG threads</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-5">
+                    <p className="text-sm text-gray-600">Data Consent Rate</p>
+                    <p className="text-2xl font-bold mt-1">{chatbotAnalytics.summary.consentRate}%</p>
+                    <p className="text-xs text-gray-500 mt-2">{chatbotAnalytics.summary.consentedConversations} consented / {chatbotAnalytics.summary.totalSocialConversations} threads</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-5">
+                    <p className="text-sm text-gray-600">App & Website AI</p>
+                    <p className="text-2xl font-bold mt-1">{(chatbotAnalytics.summary.totalAppMessages + chatbotAnalytics.summary.totalWebsiteTurns).toLocaleString()}</p>
+                    <p className="text-xs text-gray-500 mt-2">{chatbotAnalytics.summary.totalAppMessages} App · {chatbotAnalytics.summary.totalWebsiteTurns} Web turns</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-5">
+                    <p className="text-sm text-gray-600">Handoffs & AI Cost</p>
+                    <p className="text-2xl font-bold mt-1">${chatbotAnalytics.summary.estimatedCostUsd.toFixed(2)}</p>
+                    <p className="text-xs text-gray-500 mt-2">{chatbotAnalytics.summary.humanHandoffs} human handoffs · {chatbotAnalytics.summary.voiceNotes} voice notes</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Daily Messages by Channel</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <AreaChart data={chatbotAnalytics.dailyTrend}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="date" tickFormatter={(v) => new Date(v).toLocaleDateString()} />
+                        <YAxis />
+                        <Tooltip />
+                        <Area type="monotone" dataKey="whatsapp" name="WhatsApp" stackId="1" stroke="#16a34a" fill="#16a34a" />
+                        <Area type="monotone" dataKey="messenger" name="Messenger" stackId="1" stroke="#2563eb" fill="#2563eb" />
+                        <Area type="monotone" dataKey="instagram" name="Instagram" stackId="1" stroke="#db2777" fill="#db2777" />
+                        <Area type="monotone" dataKey="app" name="Haki Yangu App" stackId="1" stroke="#7c3aed" fill="#7c3aed" />
+                        <Area type="monotone" dataKey="website" name="Website AI" stackId="1" stroke="#ea580c" fill="#ea580c" />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Legal Topics Requested</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={chatbotAnalytics.topicBreakdown} layout="vertical" margin={{ left: 20 }}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis type="number" />
+                        <YAxis dataKey="topic" type="category" width={150} tick={{ fontSize: 12 }} />
+                        <Tooltip />
+                        <Bar dataKey="count" name="Messages" fill="#0f766e" radius={[0, 4, 4, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Channel Breakdown</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {chatbotAnalytics.channelBreakdown.map((row) => (
+                        <div key={row.channel} className="flex items-center justify-between border-b pb-2 last:border-b-0">
+                          <div>
+                            <p className="font-medium">{row.channel}</p>
+                            <p className="text-xs text-gray-500">{row.conversations} threads · {row.consented} consented</p>
+                          </div>
+                          <Badge variant="secondary">{row.messages.toLocaleString()} msgs</Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>AI Information Quality & Language</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    <div className="flex justify-between border-b pb-2">
+                      <span>RAG-backed legal replies (Social)</span>
+                      <strong>{chatbotAnalytics.aiPerformance.ragBackedReplies}</strong>
+                    </div>
+                    <div className="flex justify-between border-b pb-2">
+                      <span>Tool-assisted lookups (Paralegals / Clinics)</span>
+                      <strong>{chatbotAnalytics.aiPerformance.toolAssistedReplies}</strong>
+                    </div>
+                    <div className="flex justify-between border-b pb-2">
+                      <span>App AI Feedback (Positive / Negative)</span>
+                      <strong>{chatbotAnalytics.aiPerformance.positiveFeedback} / {chatbotAnalytics.aiPerformance.negativeFeedback}</strong>
+                    </div>
+                    <div className="pt-1 flex flex-wrap gap-2">
+                      {chatbotAnalytics.languageBreakdown.map((l) => (
+                        <Badge key={l.language} variant="outline">{l.language}: {l.count}</Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </>
+          )}
         </TabsContent>
 
         <TabsContent value="realtime" className="space-y-6">

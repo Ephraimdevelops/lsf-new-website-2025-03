@@ -18,6 +18,7 @@ import { colors, radius, spacing, type } from "../src/theme";
 const labels: Record<string, { sw: string; en: string }> = {
   "request.message": { sw: "Kuna ujumbe mpya kuhusu ombi lako.", en: "There is a new message about your request." },
   "request.submitted": { sw: "Ombi lako limepokelewa.", en: "Your request was received." },
+  "case.chat_opened": { sw: "Mazungumzo ya kesi yako tayari.", en: "A case conversation is ready." },
   "case.created": { sw: "Kesi yako imefunguliwa.", en: "Your case has been opened." },
   "assignment.offered": { sw: "Una kazi mpya inayohitaji majibu.", en: "You have a new assignment to review." },
   "assignment.accepted": { sw: "Kuna taarifa mpya kuhusu msaada wako.", en: "There is an update on your support." },
@@ -106,7 +107,8 @@ export default function NotificationsScreen() {
                 else if (notification.type === "paralegal.support_requested" && notification.resourceId) router.push({ pathname: "/admin-support", params: { id: notification.resourceId } });
                 else if (notification.resourceType === "paralegal_support_request" && notification.resourceId && access?.roles.some(role => ["admin", "staff", "supervisor"].includes(role))) router.push({pathname:"/admin-support",params:{id:notification.resourceId}});
                 else if (notification.resourceType === "paralegal_support_request" && notification.resourceId && notification.type !== "paralegal.support_requested") router.push({ pathname: "/paralegal-support-request/[id]", params: { id: notification.resourceId } });
-                else if (notification.resourceType === "case" && notification.resourceId) router.push({ pathname: "/case/[id]", params: { id: notification.resourceId } });
+                else if (notification.resourceType === "case" && notification.resourceId) router.push({ pathname: "/case/[id]", params: { id: notification.resourceId, ...(["message.received", "case.chat_opened"].includes(notification.type) ? { section: "messages" } : {}) } });
+                else if (notification.resourceType === "paralegal_chat" && notification.resourceId) router.push({ pathname: "/paralegal-chat/[id]", params: { id: notification.resourceId } });
                 else if (notification.type.startsWith("message.")) router.push("/(tabs)/help");
                 else if (notification.type.startsWith("appointment.")) router.push("/appointments");
                 else if (notification.resourceType === "legal_help_request" && notification.resourceId) router.push(access?.roles.some(role => ["admin", "staff", "supervisor"].includes(role)) ? { pathname: "/operations-request/[id]", params: { id: notification.resourceId } } : { pathname: "/request/[id]", params: { id: notification.resourceId } });

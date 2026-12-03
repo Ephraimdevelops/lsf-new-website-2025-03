@@ -1,13 +1,18 @@
+import { internal } from "./_generated/api";
+import { readPublishedParalegals, type PublishedParalegal } from "./lib/publishedParalegals";
+import { matchesParalegalArea, normalizeDirectoryArea } from "./lib/paralegalSearch";
+import { normalizeOptionalText } from "./lib/security";
+import { enforceRateLimit } from "./lib/rateLimits";
 import {globallySuspendedReferences,referenceExcluded} from "./lib/aiCorrections";
 import { workerMatchingPoint } from "./lib/workerMatching";
-import { hasCurrentServiceReview } from "./lib/directoryLifecycle";
+import { isCurrentPublicService } from "./lib/directoryLifecycle";
 import { validPoint, distanceKm, requireNearbyInput } from "./lib/geography";
 import { visiblePresence } from "./lib/presence";
-import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import { action, mutation, query } from "./_generated/server";
 import { requireAnyRole, requireAuthenticatedUser, getActiveRoles } from "./lib/auth";
 import { isParalegalReady } from "./lib/paralegalAccess";
-import { writeAudit } from "./lib/hakiYangu";
+import { requireCaseWorker, writeAudit } from "./lib/hakiYangu";
 import { createNotification } from "./lib/notifications";
 
 // ==========================================
@@ -52,7 +57,7 @@ export const listApprovedParalegals = query({
 
         return (await Promise.all(paralegals.map(async (paralegal) => {
           const office = paralegal.publicMeetingServiceId ? await ctx.db.get(paralegal.publicMeetingServiceId) : null;
-          const meeting = office && !referenceExcluded(suspended,"service:"+office._id,office.phone) && office.active && office.visibility === "public" && office.verificationStatus === "verified" && office.servicePointType !== "safe_house" && hasCurrentServiceReview(office.nextReviewAt, Date.now()) ? office : null;
+          const meeting = office && !referenceExcluded(suspended,"service:"+office._id,office.phone) && isCurrentPublicService(office) ? office : null;
           const account = await ctx.db.query("users").withIndex("by_email", q => q.eq("email", paralegal.email.toLowerCase())).first();
           const active = account && (await getActiveRoles(ctx, account._id)).includes("paralegal");
           const location = active ? await workerMatchingPoint(ctx, account!._id, paralegal.publicMeetingServiceId) : { point: validPoint(meeting) ? meeting : null, source: meeting && validPoint(meeting) ? "office" as const : "unknown" as const };
@@ -76,6 +81,27 @@ export const listApprovedParalegals = query({
             languages: paralegal.languages ?? [],
             availabilityStatus: paralegal.availabilityStatus ?? "unknown",
         }); }))).filter(item => args.radiusKm === undefined || item.distanceKm !== null && item.distanceKm <= args.radiusKm).sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+    },
+});
+
+export const listPublishedDirectory = query({
+    args: {},
+    handler: async (ctx) => {
+        const suspended = await globallySuspendedReferences(ctx);
+        const paralegals = await ctx.db
+            .query("paralegal_applications")
+            .withIndex("by_status", (q) => q.eq("status", "approved"))
+            .collect();
+        return paralegals
+            .filter((p) => p.isVerified === true && !p.syntheticDevelopmentFixture && !referenceExcluded(suspended, "paralegal:" + p._id, p.phone))
+            .map((p) => ({
+                _id: p._id,
+                fullName: p.fullName,
+                phone: p.phone,
+                region: p.region,
+                district: p.district,
+                ward: p.ward,
+            }));
     },
 });
 
@@ -165,7 +191,16 @@ export const mySupportRequests = query({
     args: {},
     handler: async (ctx) => {
         const { user } = await requireAnyRole(ctx, ["paralegal", "provider_staff"]);
-        return await ctx.db.query("paralegal_support_requests").withIndex("by_user_status", (q) => q.eq("userId", user._id)).order("desc").take(50);
+        const rows=await ctx.db.query("paralegal_support_requests").withIndex("by_user_status", (q) => q.eq("userId", user._id)).order("desc").take(50);
+        const visible=[];
+        for(const row of rows){
+            if(row.caseId){try{await requireCaseWorker(ctx,row.caseId);}catch(error){
+                if(error instanceof ConvexError&&typeof error.data==='object'&&error.data&&'code' in error.data&&['FORBIDDEN','NOT_FOUND'].includes(String(error.data.code)))continue;
+                throw error;
+            }}
+            visible.push(row);
+        }
+        return visible;
     },
 });
 
@@ -173,13 +208,30 @@ export const requestSupport = mutation({
     args: {
         type: v.union(v.literal("supervisor"), v.literal("peer_support"), v.literal("wellbeing"), v.literal("challenging_case"), v.literal("payment")),
         note: v.string(),
+        caseId: v.optional(v.id("cases")),
+        clientActionId: v.optional(v.string()),
     },
     handler: async (ctx, args) => {
         const { user } = await requireAnyRole(ctx, ["paralegal", "provider_staff"]);
         const note = args.note.trim();
         if (note.length < 5 || note.length > 2000) throw new Error("Support note must be between 5 and 2000 characters.");
+        if(args.caseId){
+            const {caseRecord}=await requireCaseWorker(ctx,args.caseId);
+            if(caseRecord.beneficiaryId===user._id)throw new Error("Use your beneficiary review options for your own case.");
+            if(!["supervisor","challenging_case"].includes(args.type))throw new Error("Only case guidance can be linked to a case.");
+        }
+        const clientActionId=normalizeOptionalText(args.clientActionId,"Action identity",100);
+        if(clientActionId){
+            const prior=await ctx.db.query("paralegal_support_requests").withIndex("by_user_client",q=>q.eq("userId",user._id).eq("clientActionId",clientActionId)).unique();
+            if(prior){if(prior.caseId!==args.caseId||prior.type!==args.type||prior.note!==note)throw new Error("Support retry must match the original request.");return prior._id;}
+        }
+        if(args.caseId){
+            const rows=await ctx.db.query("paralegal_support_requests").withIndex("by_case_user",q=>q.eq("caseId",args.caseId).eq("userId",user._id)).collect();
+            if(rows.some(row=>["submitted","in_review"].includes(row.status)))throw new Error("A guidance request is already open for this case. Read its progress before sending another.");
+        }
+        await enforceRateLimit(ctx,`professional-support:${user._id}`,10,60*60*1000);
         const now = Date.now();
-        const id = await ctx.db.insert("paralegal_support_requests", { userId: user._id, type: args.type, note, status: "submitted", createdAt: now, updatedAt: now });
+        const id = await ctx.db.insert("paralegal_support_requests", { userId: user._id, type: args.type, note, ...(args.caseId?{caseId:args.caseId}:{}), ...(clientActionId?{clientActionId}:{}), status: "submitted", createdAt: now, updatedAt: now });
         await writeAudit(ctx, user._id, "paralegal.support_requested", "paralegal_support_request", id, { type: args.type });
         const [staff, supervisors, admins] = await Promise.all([
             ctx.db.query("role_assignments").withIndex("by_role_status", (q) => q.eq("role", "staff").eq("status", "active")).collect(),
@@ -276,6 +328,7 @@ export const toggleVerified = mutation({
 export const updateParalegalProfile = mutation({
     args: {
         id: v.id("paralegal_applications"),
+        acceptsDirectMessages: v.optional(v.boolean()),
         fullName: v.optional(v.string()),
         phone: v.optional(v.string()),
         region: v.optional(v.string()),
@@ -569,8 +622,71 @@ export const setMeetingPoint = mutation({ args: { serviceId: v.union(v.id("justi
   if (!profile || !(await getActiveRoles(ctx, user._id)).includes("paralegal")) throw new Error("An active, verified paralegal profile is required.");
   if (args.serviceId) {
     const office = await ctx.db.get(args.serviceId);
-    if (!office || !office.active || office.visibility !== "public" || office.verificationStatus !== "verified" || office.servicePointType === "safe_house" || !hasCurrentServiceReview(office.nextReviewAt, Date.now()) || !validPoint(office)) throw new Error("Choose a current verified public office with valid coordinates.");
+    if (!office || !isCurrentPublicService(office) || !validPoint(office)) throw new Error("Choose a current verified public office with valid coordinates.");
   }
   await ctx.db.patch(profile._id, { publicMeetingServiceId: args.serviceId ?? undefined });
   await ctx.db.insert("audit_logs", { action: "paralegal.public_meeting_point_changed", entityType: "paralegal_application", entityId: profile._id, userId: user._id, timestamp: Date.now() });
 }});
+
+// Fixed public publisher only: search arguments stay in this backend and are
+// never forwarded to the publisher. Contact data does not grant work access.
+export const searchPublishedDirectory = action({
+  args: { region: v.string(), district: v.optional(v.string()), search: v.optional(v.string()), offset: v.optional(v.number()) },
+  handler: async (ctx, args): Promise<{available:boolean;contacts:PublishedParalegal[];nextOffset:number|null;total:number}> => {
+    if (!args.region.trim() || args.region.length > 100 || (args.district?.length ?? 0) > 100 || (args.search?.length ?? 0) > 100) throw new ConvexError("Choose an area and a short search.");
+    const offset = args.offset ?? 0;
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 20000) throw new ConvexError("Invalid page.");
+    const directory = await readPublishedParalegals();
+    if (!directory.available) return { available: false, contacts: [], nextOffset: null, total: 0 };
+    const excluded = new Set<string>(await ctx.runQuery(internal.aiCorrections.getGlobalExclusions, {}));
+    if (excluded.size >= 1000) return { available: false, contacts: [], nextOffset: null, total: 0 };
+    const needle = normalizeDirectoryArea(args.search ?? "");
+    const rows = directory.contacts.filter(person => !referenceExcluded(excluded, 'published-paralegal:' + person.sourceId, person.phone)
+      && matchesParalegalArea(person, args.region, args.district)
+      && (!needle || normalizeDirectoryArea([person.fullName, person.region, person.district, person.ward ?? ""].join(" ")).includes(needle)));
+    const contacts = rows.slice(offset, offset + 30);
+    return { available: true, contacts, nextOffset: offset + contacts.length < rows.length ? offset + contacts.length : null, total: rows.length };
+  },
+});
+
+export const getPublishedProfile = action({
+  args: { sourceId: v.string() },
+  handler: async (ctx, args): Promise<{available:boolean;profile:PublishedParalegal|null}> => {
+    if (!/^[a-zA-Z0-9_-]{1,100}$/.test(args.sourceId)) throw new ConvexError("Invalid public profile.");
+    const directory = await readPublishedParalegals();
+    if (!directory.available) return {available:false,profile:null};
+    const excluded = new Set<string>(await ctx.runQuery(internal.aiCorrections.getGlobalExclusions, {}));
+    if (excluded.size >= 1000) return {available:false,profile:null};
+    const person = directory.contacts.find(row=>row.sourceId===args.sourceId);
+    return {available:true,profile:person&&!referenceExcluded(excluded,'published-paralegal:'+person.sourceId,person.phone)?person:null};
+  },
+});
+
+// Beneficiary profile projection: never return application evidence or account details.
+export const getPublicProfile = query({
+  args: { id: v.optional(v.id("paralegal_applications")) },
+  handler: async (ctx, args) => {
+    if (!args.id) return null;
+    const person = await ctx.db.get(args.id);
+    if (!person || person.syntheticDevelopmentFixture || !isParalegalReady(person)) return null;
+    const excluded = await globallySuspendedReferences(ctx);
+    if (excluded.size >= 1000 || referenceExcluded(excluded,'paralegal:'+person._id,person.phone)) return null;
+    const office = person.publicMeetingServiceId ? await ctx.db.get(person.publicMeetingServiceId) : null;
+    const meeting = office && isCurrentPublicService(office) && !referenceExcluded(excluded,'service:'+office._id,office.phone) ? office : null;
+    const account = person.email ? await ctx.db.query("users").withIndex("by_email", q => q.eq("email", person.email.toLowerCase())).first() : null;
+    const active = account && !account.isDeleted && (await getActiveRoles(ctx, account._id)).includes("paralegal");
+    const assignments = active
+      ? await ctx.db.query("case_assignments").withIndex("by_assignee_status", q => q.eq("assigneeId", account._id).eq("status", "accepted")).take(200)
+      : [];
+    const cases = await Promise.all([...new Set(assignments.map(item=>item.caseId))].map(id=>ctx.db.get(id)));
+    const finished = cases.filter(item=>item && ["resolved","closed","closed_unresolved"].includes(item.status));
+    const feedback = (await Promise.all(finished.map(async item=>{
+      const helpers = await ctx.db.query("case_assignments").withIndex("by_case",q=>q.eq("caseId",item!._id)).collect();
+      if (helpers.some(helper=>helper.status==="accepted"&&helper.assigneeId!==account?._id)) return null;
+      return ctx.db.query("case_feedback").withIndex("by_case",q=>q.eq("caseId",item!._id)).unique();
+    })))
+      .filter(item=>item && Number.isFinite(item.rating) && item.rating>=1 && item.rating<=5);
+    const rating = feedback.length >= 3 ? Math.round(feedback.reduce((sum,item)=>sum+item!.rating,0)/feedback.length*10)/10 : null;
+    return {_id:person._id,acceptsDirectMessages:!!active&&person.acceptsDirectMessages===true,presence:active?await visiblePresence(ctx,account):"unavailable" as const,completedCases:finished.length,reviewCount:rating===null?0:feedback.length,rating,fullName:person.fullName,phone:person.phone,region:person.region,district:person.district,ward:person.ward,bio:person.bio,photoUrl:person.photoUrl,specializations:person.specializations??[],languages:person.languages??[],isVerified:person.isVerified===true,meetingPoint:meeting?{id:meeting._id,name:meeting.name}:null};
+  },
+});

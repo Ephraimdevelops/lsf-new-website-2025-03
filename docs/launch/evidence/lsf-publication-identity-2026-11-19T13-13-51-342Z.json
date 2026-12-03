@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-11-19T13:13:51.342Z",
+  "scope": "LSF fixed public publication catalogue and exact file identity only",
+  "publicCataloguePage": "https://lsftz.org/publications",
+  "publicCatalogueRecords": 11,
+  "records": [
+    {
+      "title": "Stored fact sheet 2021",
+      "url": "https://joyous-spaniel-5.convex.cloud/api/storage/6e27bfe0-db59-49af-9a8f-eabd266a3014",
+      "status": "pdf_downloaded",
+      "sha256": "aae2c47f681aeb47fcf10b39209a06c78b4d22aac4921511a54a1e7c02e23886",
+      "bytes": 747576
+    },
+    {
+      "title": "FACT SHEET - LSF - 2021",
+      "url": "https://dusty-ox-781.convex.cloud/api/storage/fc2a1529-34ee-437b-bee8-cff9f5a1ca17",
+      "status": "pdf_downloaded",
+      "sha256": "aae2c47f681aeb47fcf10b39209a06c78b4d22aac4921511a54a1e7c02e23886",
+      "bytes": 747576
+    },
+    {
+      "title": "LSF A5 FACT SHEET 2021",
+      "url": "https://dusty-ox-781.convex.cloud/api/storage/55639ac6-786c-4ab7-9f74-e85f9bdd82ed",
+      "status": "pdf_downloaded",
+      "sha256": "f1d52c9e8196d386104f7bec06b69887941893fccb7c140951426498c7502a1f",
+      "bytes": 2068330
+    }
+  ],
+  "storedFactSheetExactPublisherMatches": [
+    "FACT SHEET - LSF - 2021"
+  ],
+  "approvalsGranted": 0,
+  "limitations": [
+    "Publication identity does not verify every statistic or make 2021 figures current.",
+    "No record, person or policy approval was changed."
+  ]
+}

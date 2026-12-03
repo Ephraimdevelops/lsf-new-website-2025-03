@@ -1,5 +1,6 @@
 export function dashboardPath(roles: readonly string[] = []): string {
   if (roles.includes('admin')) return '/admin';
+  if (roles.includes('legal_reviewer')) return '/sara/train';
   if (roles.includes('supervisor')) return '/dashboard/supervisor';
   if (roles.includes('staff')) return '/dashboard/staff';
   if (roles.includes('safeguarding_officer')) return '/dashboard/safeguarding';

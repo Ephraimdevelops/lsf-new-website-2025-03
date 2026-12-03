@@ -1,3 +1,6 @@
+import {CaseDocumentRequests} from "@/components/work/CaseDocumentRequests";
+import {CaseNextStep} from "@/components/work/CaseNextStep";
+import {PrivateFileOpen} from "@/components/shared/PrivateFileOpen";
 import MatchingLocation, { type MatchOrigin } from "@/components/location/MatchingLocation";
 import BrandLoading from '@/components/shared/BrandLoading';
 import { WorkHeader } from "@/components/dashboard/WorkArea";
@@ -1309,15 +1312,7 @@ const StaffDashboard = () => {
                           <p className="mb-0 mt-1 text-neutral-500 capitalize">{c("Retention: ")}{item.consent.retentionStatus}
                           </p>
                         )}
-                        {item.consentEvidenceUrl && (
-                          <a
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary underline"
-                            href={item.consentEvidenceUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >{c("Open consent file")}<ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
+                        <PrivateFileOpen url={item.consentEvidenceUrl} download={item.consentEvidenceDownload} label={c("Open consent file")} className="mt-2 inline-flex text-xs font-bold text-primary underline" />
                       </div>
                     </div>
                     {item.referral.declineReason && (
@@ -2053,6 +2048,7 @@ const StaffDashboard = () => {
                     {["submitted", "under_review"].includes(item.review.status) && (
                       <div className="mt-3">
                         <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-neutral-500">{c("Decision and next step")}</label>
+                        <p className="mb-2 text-sm text-neutral-600">{c("The person will see this response when you complete or decline the review. Use clear language and include their next step.")}</p>
                         <Textarea
                           value={reviewNotesById[item.review._id] ?? ""}
                           onChange={(event) => {
@@ -2240,15 +2236,7 @@ const StaffDashboard = () => {
                     )}
                   </div>
                   <div className="flex flex-col gap-2">
-                    {item.url && (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex h-10 items-center justify-center rounded-lg border px-3 text-sm font-bold text-primary hover:bg-primary/5"
-                      >
-                        <ExternalLink className="mr-2 h-4 w-4" />{c("Open document")}</a>
-                    )}
+                    <PrivateFileOpen download={item.download} url={item.url} name={item.document.name} label={c("Open document")}/>
                     {item.document.status === "pending_review" && (
                       <>
                         <Button
@@ -2689,6 +2677,8 @@ const StaffDashboard = () => {
                   </div>
                   <nav aria-label={c("Case tasks")} className="work-tabs">{[["next", "Next step"], ["assign", "Choose a helper"], ["meetings", "Meetings"], ["referral", "Other service"], ["finish", "Finish case"], ["history", "History"]].map(([value,label]) => <button key={value} aria-current={caseArea === value ? "page" : undefined} onClick={() => { setCaseArea(value); setStatusReview(null); }} className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${caseArea === value ? "bg-primary text-white" : "border bg-white"}`}>{label}</button>)}</nav>
                   {statusReview && <section className="mb-5 rounded-xl bg-teal-50 p-4"><h3>{c("Confirm: ")}{caseLabels[statusReview]}</h3><p>{statusReview === "closed" ? "This ends case work. No new work can be added." : "The person will see this update."}</p><div className="flex gap-2"><Button disabled={pending} onClick={() => changeCaseStatus(statusReview)}>{c("Confirm and save")}</Button><Button variant="outline" disabled={pending} onClick={() => setStatusReview(null)}>{c("Cancel")}</Button></div></section>}
+                  {caseArea === "next" && <CaseDocumentRequests key={`${caseDetail.case._id}:${directoryAccess?.user._id}`} details={caseDetail} worker/>}
+                  {caseArea === "next" && <CaseNextStep key={caseDetail.case._id} details={caseDetail} actorId={directoryAccess?.user._id}/>}
                   {caseArea === "next" && <section className="mb-5 rounded-2xl bg-teal-50 p-5"><h3>{workCaseJourney(caseDetail.case.status, Boolean(caseDetail.outcome), caseDetail.closureReadiness?.canClose, locale === "sw").title}</h3><p>{workCaseJourney(caseDetail.case.status, Boolean(caseDetail.outcome), caseDetail.closureReadiness?.canClose, locale === "sw").description}</p><Link className="font-bold text-primary" to={`/dashboard/${isSupervisor ? "supervisor" : "staff"}/cases/${caseDetail.case._id}?section=${caseDetail.outcome ? "outcome" : "messages"}`}>{caseDetail.outcome ? "Open the result" : "Open case messages"} →</Link></section>}
                   {compactWorkspace && <Link to={`/dashboard/${isSupervisor ? "supervisor" : "staff"}/cases/${caseDetail.case._id}`} className="inline-block min-h-12 rounded-xl bg-[#e7f4f1] px-4 py-3 font-semibold text-primary">{c("Open case tools: messages, documents, tasks and appointments →")}</Link>}
                   <div className="rounded-2xl bg-[#f8f2f4] p-5">

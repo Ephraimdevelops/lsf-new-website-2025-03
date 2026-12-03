@@ -5,6 +5,7 @@ import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { WorkHeader } from '@/components/dashboard/WorkArea';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { ExternalLink, Save, RefreshCw } from 'lucide-react';
@@ -85,14 +86,18 @@ const AdminSettings = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold font-panton">Admin Settings</h2>
-        {hasChanges && (
-          <span className="text-sm text-amber-600 bg-amber-50 px-3 py-1 rounded-full">
-            Unsaved changes
-          </span>
-        )}
-      </div>
+      <WorkHeader
+        eyebrow="System & account"
+        title="Site settings"
+        description="Update organization information, contact details, and social links."
+        action={
+          hasChanges ? (
+            <span className="text-sm text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+              Unsaved changes
+            </span>
+          ) : undefined
+        }
+      />
 
       <form onSubmit={handleSubmit}>
         <div className="space-y-6">

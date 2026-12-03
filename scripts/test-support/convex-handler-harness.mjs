@@ -29,6 +29,7 @@ export function harness(){
  const field=name=>({field:name});const value=(x,row)=>x&&typeof x==='object'&&'field'in x?row[x.field]:x;
  const filterBuilder={field,eq:(a,b)=>row=>value(a,row)===value(b,row),lte:(a,b)=>row=>value(a,row)<=value(b,row),or:(...terms)=>row=>terms.some(term=>term(row)),and:(...terms)=>row=>terms.every(term=>term(row))};
  const db={
+  normalizeId(table,id){return typeof id==='string'&&id.startsWith(table+':')?id:null;},
   async get(id){return records.get(id)??null;},
   async delete(id){records.delete(id);},
   async insert(table,fields){const id=`${table}:${++counter}`;records.set(id,{...fields,_id:id,_creationTime:counter});return id;},
@@ -36,7 +37,7 @@ export function harness(){
   query(table){
    let rows=[...records.values()].filter(row=>row._id.startsWith(table+':'));let direction='asc';
    const select={
-    withIndex(_name,callback){const range={eq(key,val){rows=rows.filter(row=>row[key]===val);return range;},lte(key,val){rows=rows.filter(row=>row[key]<=val);return range;},lt(key,val){rows=rows.filter(row=>row[key]<val);return range;}};if(callback)callback(range);return select;},
+    withIndex(_name,callback){const range={eq(key,val){rows=rows.filter(row=>row[key]===val);return range;},lte(key,val){rows=rows.filter(row=>row[key]<=val);return range;},lt(key,val){rows=rows.filter(row=>row[key]<val);return range;},gt(key,val){rows=rows.filter(row=>row[key]>val);return range;},gte(key,val){rows=rows.filter(row=>row[key]>=val);return range;}};if(callback)callback(range);return select;},
     withSearchIndex(_name,callback){const range={search(key,term){rows=rows.filter(row=>row[key].toLowerCase().includes(term.toLowerCase()));return range;},eq(key,val){rows=rows.filter(row=>row[key]===val);return range;}};callback(range);return select;},
     filter(callback){rows=rows.filter(callback(filterBuilder));return select;},
     order(order){direction=order;return select;},

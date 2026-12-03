@@ -42,9 +42,9 @@ test('an injected private tool call never reaches an executor',async()=>{
  const responses=[calls('my_cases',{}),answer('I cannot read private cases in this DM.')];let executed=false;
  await runSocialConversation({messages:[],create:async()=>responses.shift(),execute:async()=>{executed=true;return {data:[]};}});assert.equal(executed,false);
 });
-test('duplicate tool requests are cached and repeated tool loops are bounded',async()=>{
+test('duplicate legal reads recheck current evidence and repeated tool loops remain bounded',async()=>{
  let reads=0;const responses=[calls('find_guides',{search:'tenancy'}),calls('find_guides',{search:'tenancy'}),answer('What would you like help with?','clarification')];
- await runSocialConversation({messages:[],create:async()=>responses.shift(),execute:async()=>{reads++;return {data:[]};}});assert.equal(reads,1);
+ await runSocialConversation({messages:[],create:async()=>responses.shift(),execute:async()=>{reads++;return {data:[]};}});assert.equal(reads,2);
  await assert.rejects(runSocialConversation({messages:[],create:async()=>calls('find_guides',{search:'tenancy'}),execute:async()=>({data:[]})}),/limit exceeded/);
 });
 test('general questions about sensitive law do not imply an emergency; real disclosures still escalate',()=>{
@@ -97,3 +97,14 @@ test('reporting invalidates earlier lookup caches and removes the disputed citat
 test('registration questions retrieve the approved guide before any model answer',async()=>{const reads=[];const result=await runSocialConversation({messages:[{role:'user',content:'Nilizaliwa nyumbani na sina cheti cha kuzaliwa. Nifanye nini?'}],create:async()=>answer('RITA inaeleza njia ya usajili uliochelewa; thibitisha mahitaji kwa hali yako.','legal',['guide:registration-fixture']),execute:async(name,args)=>{reads.push({name,args});return {data:{guide:'Reviewed optional preparation'},sources:[{id:'guide:registration-fixture',kind:'legal',title:'Reviewed RITA guidance'}]};}});assert.equal(reads[0].name,'find_guides');assert.equal(result.missingEvidence,false);assert.ok(result.usedTools.includes('find_guides'));});
 test('calling an unsupported registration procedure preparation does not bypass evidence checks',async()=>{const result=await runSocialConversation({messages:[{role:'user',content:'Sina cheti cha kuzaliwa. Nifanye nini?'}],create:async()=>answer('Nenda ofisi ya mtaa waombe barua kisha peleka RITA.','preparation'),execute:async()=>({data:{guides:[]}})});assert.equal(result.missingEvidence,true);});
 test('a named organisation contact is retrieved before generation instead of silently substituting a different provider',async()=>{const reads=[];const result=await runSocialConversation({messages:[{role:'user',content:'Naomba namba ya WiLDAF Dar es Salaam.'}],create:async()=>answer('Namba iliyochapishwa ya WiLDAF ni 0800780070.','information',['research:contact-fixture']),execute:async(name,args)=>{reads.push({name,args});return {data:{phone:'0800780070'},sources:[{id:'research:contact-fixture',kind:'published',title:'WiLDAF public contact',phone:'0800780070'}]};}});assert.deepEqual(reads[0],{name:'find_information_resources',args:{search:'WiLDAF'}});assert.equal(result.missingEvidence,false);assert.match(result.reply,/0800780070/);});
+
+test('final delivery metadata tracks all legal context separately from the citations shown to the sender',async()=>{
+ const result=await runSocialConversation({messages:[{role:'user',content:'What are my rights as a tenant?'}],create:async()=>answer('TEST ONLY supported explanation','legal',['law:a']),execute:async()=>({data:{passages:['TEST ONLY a','TEST ONLY b']},sources:[{id:'law:a',kind:'legal',title:'TEST ONLY a'},{id:'law:b',kind:'legal',title:'TEST ONLY b'}]})});
+ assert.deepEqual(result.cited.map(x=>x.id),['law:a']);assert.deepEqual(result.legalEvidenceIds,['law:a','law:b']);
+});
+
+test('all directory context references retain their revisions separately from the chosen citation',async()=>{
+ const responses=[calls('find_paralegals',{district:'Kinondoni'}),answer('TEST ONLY helper and office','directory',['paralegal:a'])];
+ const result=await runSocialConversation({messages:[{role:'user',content:'Find a nearby paralegal'}],create:async()=>responses.shift(),execute:async()=>({data:{},sources:[{id:'paralegal:a',kind:'directory',title:'TEST ONLY helper',phone:'+255717000001',revision:'test-person-revision'},{id:'service:office',kind:'directory',title:'TEST ONLY meeting office',revision:'test-office-revision'}]})});
+ assert.deepEqual(result.cited.map(row=>row.id),['paralegal:a']);assert.deepEqual(result.evidenceReferences.map(row=>[row.id,row.revision]),[['paralegal:a','test-person-revision'],['service:office','test-office-revision']]);
+});

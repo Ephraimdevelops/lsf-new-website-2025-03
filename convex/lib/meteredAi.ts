@@ -1,7 +1,8 @@
 import type { ActionCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
-import { costMicroUsd, quoteMicroUsd } from "./aiPricing";
+import { costMicroUsd, quoteMicroUsd, transcriptionMicroUsd } from "./aiPricing";
 type Meter = {
+  websiteTurnId?: import("../_generated/dataModel").Id<"website_ai_turns">;
   socialMessageId?: import("../_generated/dataModel").Id<"social_messages">;
   feature: string;
   model: string;
@@ -19,11 +20,12 @@ function usageOf(result: any) {
     : undefined;
 }
 async function reserve(ctx: ActionCtx, meter: Meter) {
+  if(meter.websiteTurnId&&meter.socialMessageId)throw new Error("Ambiguous AI conversation owner.");
   const duration = meter.audioDurationSeconds;
-  const quote = meter.model === "whisper-1" && duration !== undefined && Number.isFinite(duration) && duration > 0 && duration <= 120
-    ? Math.ceil((Math.ceil(duration) + 1) * 100)
-    : quoteMicroUsd(meter.model, meter.input, meter.maxOutputTokens);
-  return meter.socialMessageId ? ctx.runMutation(internal.aiUsage.reserveSocial, {messageId:meter.socialMessageId,feature:meter.feature,model:meter.model,estimateMicroUsd:quote??0,priced:quote!==null}) : ctx.runMutation(internal.aiUsage.reserve, {
+  const audioQuote = duration !== undefined && Number.isFinite(duration) && duration > 0 && duration <= 120
+    ? transcriptionMicroUsd(meter.model, Math.ceil(duration) + 1) : null;
+  const quote = audioQuote ?? quoteMicroUsd(meter.model, meter.input, meter.maxOutputTokens);
+  return meter.websiteTurnId ? ctx.runMutation(internal.aiUsage.reserveWebsite,{turnId:meter.websiteTurnId,feature:meter.feature,model:meter.model,estimateMicroUsd:quote??0,priced:quote!==null}) : meter.socialMessageId ? ctx.runMutation(internal.aiUsage.reserveSocial, {messageId:meter.socialMessageId,feature:meter.feature,model:meter.model,estimateMicroUsd:quote??0,priced:quote!==null}) : ctx.runMutation(internal.aiUsage.reserve, {
     feature: meter.feature,
     model: meter.model,
     estimateMicroUsd: quote ?? 0,
@@ -37,16 +39,13 @@ async function settle(
   usage?: { input: number; output: number },
   audioSeconds?: number,
   socialMessageId?: Meter["socialMessageId"],
+  websiteTurnId?: Meter["websiteTurnId"],
 ) {
-  const cost = usage
-    ? costMicroUsd(model, usage.input, usage.output)
-    : model === "whisper-1" &&
-        audioSeconds !== undefined &&
-        Number.isFinite(audioSeconds) &&
-        audioSeconds >= 0
-      ? Math.ceil(audioSeconds * 100)
-      : null;
-  await (socialMessageId ? ctx.runMutation(internal.aiUsage.settleSocial, {messageId:socialMessageId,id,...(cost!==null?{actualMicroUsd:cost}:{}),...(usage?{inputTokens:usage.input,outputTokens:usage.output}:{})}) : ctx.runMutation(internal.aiUsage.settle, {
+  // Only provider-reported duration may release the reserved audio allowance.
+  // Client container headers validate bounds; they are not a billing receipt.
+  const audioCost = audioSeconds === undefined ? null : transcriptionMicroUsd(model, audioSeconds);
+  const cost = audioCost ?? (usage ? costMicroUsd(model, usage.input, usage.output) : null);
+  await (websiteTurnId ? ctx.runMutation(internal.aiUsage.settleWebsite,{turnId:websiteTurnId,id,...(cost!==null?{actualMicroUsd:cost}:{}),...(usage?{inputTokens:usage.input,outputTokens:usage.output}:{})}) : socialMessageId ? ctx.runMutation(internal.aiUsage.settleSocial, {messageId:socialMessageId,id,...(cost!==null?{actualMicroUsd:cost}:{}),...(usage?{inputTokens:usage.input,outputTokens:usage.output}:{})}) : ctx.runMutation(internal.aiUsage.settle, {
     id,
     ...(cost !== null ? { actualMicroUsd: cost } : {}),
     ...(usage ? { inputTokens: usage.input, outputTokens: usage.output } : {}),
@@ -62,7 +61,7 @@ export async function meteredAi<T>(
   try {
     result = await call();
   } catch (error) {
-    await settle(ctx, id, meter.model, undefined, undefined, meter.socialMessageId);
+    await settle(ctx, id, meter.model, undefined, undefined, meter.socialMessageId, meter.websiteTurnId);
     throw error;
   }
   await settle(
@@ -72,6 +71,7 @@ export async function meteredAi<T>(
     usageOf(result),
     (result as any)?.duration,
     meter.socialMessageId,
+    meter.websiteTurnId,
   );
   return result;
 }
@@ -85,7 +85,7 @@ export async function meteredAiStream<T extends { usage?: any }>(
   try {
     stream = await call();
   } catch (error) {
-    await settle(ctx, id, meter.model, undefined, undefined, meter.socialMessageId);
+    await settle(ctx, id, meter.model, undefined, undefined, meter.socialMessageId, meter.websiteTurnId);
     throw error;
   }
   return (async function* () {
@@ -96,7 +96,7 @@ export async function meteredAiStream<T extends { usage?: any }>(
         yield chunk;
       }
     } finally {
-      await settle(ctx, id, meter.model, usage);
+      await settle(ctx, id, meter.model, usage, undefined, meter.socialMessageId, meter.websiteTurnId);
     }
   })();
 }

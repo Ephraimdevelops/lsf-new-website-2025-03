@@ -1,3 +1,4 @@
+import {answerEvidenceDelivery,answerEvidenceChangedReply} from "./lib/answerEvidenceDelivery";
 import {recordShownReferences} from './lib/aiCorrections';
 import {formatHakiReply,selectConversationRecall} from "./lib/saadaVoice";
 import { query, mutation, internalMutation, internalQuery } from "./_generated/server";
@@ -218,20 +219,29 @@ export const updateMessage = internalMutation({
         questionAsked: v.optional(v.string()),
         clientRequestId: v.optional(v.string()),
         retrievedSources: v.optional(v.array(v.object({ documentId: v.string(), title: v.string(), publisher: v.optional(v.string()), versionLabel: v.optional(v.string()), sourceUrl: v.optional(v.string()) }))),
-        references:v.optional(v.array(v.object({id:v.string(),title:v.string(),kind:v.string(),url:v.optional(v.string()),phone:v.optional(v.string())}))),
+        references:v.optional(v.array(v.object({id:v.string(),title:v.string(),kind:v.string(),url:v.optional(v.string()),phone:v.optional(v.string()),revision:v.optional(v.string())}))),
         failureCode: v.optional(v.literal("unavailable")),
+        locale: v.optional(v.union(v.literal("en"),v.literal("sw"))),
+        evidenceIndependentContent: v.optional(v.string()),
     },
     handler: async (ctx, args) => {
         const existing = await ctx.db.get(args.messageId);
         if (!existing || existing.role !== "assistant") throw new Error("Assistant message not found.");
-        if(args.isDone){const references=[...(args.references??[]),...(args.retrievedSources??[]).map(x=>({id:'law:'+x.documentId,title:x.title,kind:'legal',...(x.sourceUrl?{url:x.sourceUrl}:{})}))];await recordShownReferences(ctx,'app:'+JSON.stringify([existing.userId,existing.conversationId??null]),references,String(existing._id));}
+        const scope='app:'+JSON.stringify([existing.userId,existing.conversationId??null]);
+        const references=[...(args.references??[]),...(args.retrievedSources??[]).map(x=>({id:'law:'+x.documentId,title:x.title,kind:'legal',...(x.sourceUrl?{url:x.sourceUrl}:{})}))];
+        const evidence=args.isDone ? await answerEvidenceDelivery(ctx,{references,scope}) : {blocked:false,rejectedIds:[],reason:undefined};
+        const content=evidence.blocked
+            ? [answerEvidenceChangedReply(args.locale??'sw',evidence.reason),args.evidenceIndependentContent].filter(Boolean).join('\n\n')
+            : args.content;
+        if(args.isDone)await recordShownReferences(ctx,scope,evidence.blocked?[]:references,String(existing._id));
         const previousMetadata = existing.metadata && typeof existing.metadata === "object" && !Array.isArray(existing.metadata) ? existing.metadata : {};
         await ctx.db.patch(args.messageId, {
-            content: args.isDone ? formatHakiReply(args.content) : args.content,
+            content: args.isDone ? formatHakiReply(content) : content,
             ...(args.tokens !== undefined && { tokens: args.tokens }),
             ...(args.toolCalls && { toolCalls: args.toolCalls }),
-            ...(args.isDone ? { metadata: { ...previousMetadata, completedAt: Date.now(), questionAsked: args.questionAsked, clientRequestId: args.clientRequestId, retrievedSources: args.retrievedSources ?? [], failureCode: args.failureCode } } : {}),
+            ...(args.isDone ? { metadata: { ...previousMetadata, completedAt: Date.now(), questionAsked: args.questionAsked, clientRequestId: args.clientRequestId, retrievedSources: evidence.blocked?[]:(args.retrievedSources ?? []), failureCode: args.failureCode, evidenceStatus:evidence.blocked?"withheld":references.some(ref=>ref.kind==="legal")?"current":"not_applicable",rejectedReferenceIds:evidence.rejectedIds } } : {}),
         });
+        return {content:args.isDone?formatHakiReply(content):content,evidenceRejected:evidence.blocked};
     }
 });
 

@@ -1,3 +1,5 @@
+import { verifiedAccountPhone } from "../../shared/tanzaniaPhone";
+import { ContactPreferences } from "@/components/auth/ContactPreferences";
 import { BrandLoadingIcon } from '@/components/shared/BrandLoading';
 import { WorkHeader } from "@/components/dashboard/WorkArea";
 import { useCopy } from "@/i18n/useCopy";
@@ -5,7 +7,7 @@ import PresenceSettings from "@/components/location/PresenceSettings";
 
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "convex/react";
-import { useUser } from "@clerk/clerk-react";
+import { useClerk, useUser } from "@clerk/clerk-react";
 import { api } from "../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,8 +28,13 @@ const ProfileSettings = () => {
     const [profileArea, setProfileArea] = useState("profile");
     const { name: savedName, imageUrl, initials } = usePersonalGreeting();
     const { user: clerkUser } = useUser();
+    const { openUserProfile } = useClerk();
+    const phoneEnabled = import.meta.env.VITE_PHONE_AUTH_ENABLED === 'true';
+    const verifiedPhone = clerkUser?.primaryPhoneNumber?.verification?.status === "verified"
+        ? clerkUser.primaryPhoneNumber.phoneNumber : undefined;
     const convexUser = useQuery(api.users.current);
     const access = useQuery(api.users.currentAccess);
+    const contactPreference = useQuery(api.users.contactPreference, phoneEnabled && !!convexUser ? {} : "skip");
     const updateProfile = useMutation(api.users.updateProfile);
     const generateUploadUrl = useMutation(api.users.generateUploadUrl);
 
@@ -193,7 +200,7 @@ const ProfileSettings = () => {
 
                                     <div className="mt-4">
                                         <h2 className="text-xl font-semibold">{savedName || 'My account'}</h2>
-                                        <p className="text-sm text-gray-500">{clerkUser?.primaryEmailAddress?.emailAddress}</p>
+                                        <p className="text-sm text-gray-500">{clerkUser?.primaryEmailAddress?.emailAddress || verifiedPhone}</p>
 
                                         <div className="mt-4 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary capitalize">
                                             <Shield className="w-3 h-3 mr-1" />
@@ -250,6 +257,21 @@ const ProfileSettings = () => {
                                         {isSaving && <BrandLoadingIcon className="mr-2 h-4 w-4 " />}{c("Save Changes")}</Button>
                                 </CardFooter>
                             </Card>
+                            {phoneEnabled && clerkUser ? <Card>
+                                <CardHeader>
+                                    <CardTitle>{c("Sign-in phone number")}</CardTitle>
+                                    <CardDescription>{verifiedPhone ?? c("Add a phone number to receive sign-in codes.")}</CardDescription>
+                                </CardHeader>
+                                <CardFooter>
+                                    <Button type="button" variant="outline" onClick={() => openUserProfile()}>
+                                        {c(verifiedPhone ? "Manage sign-in phone" : "Add sign-in phone")}
+                                    </Button>
+                                </CardFooter>
+                            </Card> : null}
+                            {phoneEnabled && clerkUser && contactPreference !== undefined ? <Card>
+                                <CardHeader><CardTitle>{c("Contact preferences")}</CardTitle></CardHeader>
+                                <CardContent><ContactPreferences key={clerkUser.id} accountPhone={verifiedAccountPhone(clerkUser)} preference={contactPreference} /></CardContent>
+                            </Card> : null}
                         </div>
 
                     </div>

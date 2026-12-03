@@ -14,7 +14,8 @@ export const record = mutation({
     if((metadata.reportingPeriod?.length??0)>80)throw new Error("Keep the reporting period under 80 characters.");
     if (!Number.isFinite(metadata.reviewDueAt) || metadata.reviewDueAt <= Date.now()) throw new Error("Choose a future review date.");
     if (metadata.sourceUrl) { const url = new URL(metadata.sourceUrl); if (!["https:", "http:"].includes(url.protocol)) throw new Error("Source URL must use HTTP(S)."); }
-    if (!await ctx.storage.getUrl(args.storageId)) throw new Error("Uploaded PDF is unavailable.");
+    const file = await ctx.db.system.get(args.storageId);
+    if (!file || file.size <= 0 || file.size > 15 * 1024 * 1024 || file.contentType !== "application/pdf") throw new Error("Uploaded PDF is unavailable or exceeds the 15 MiB PDF limit.");
     const existing = await ctx.db.query("saada_upload_receipts").withIndex("by_storage", q => q.eq("storageId", args.storageId)).first();
     if (existing) {
       if (existing.uploadedByClerkId !== identity.subject || Object.keys(sourceUploadMetadata).some(key => existing.metadata[key as keyof typeof metadata] !== metadata[key as keyof typeof metadata])) throw new Error("Upload receipt must match its original owner and metadata.");

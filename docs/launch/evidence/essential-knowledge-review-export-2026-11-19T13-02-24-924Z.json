@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-11-19T13:02:24.924Z",
+  "completedAt": "2026-11-19T13:02:40.513Z",
+  "scope": "private read-only development review; no independent approval",
+  "documentCount": 143,
+  "guideCount": 114,
+  "documentTraversalComplete": true,
+  "guideTraversalComplete": true,
+  "backendContentWrites": 0,
+  "approvalsGranted": 0,
+  "privatePacketSha256": "5046308f12b1aa36db1e7e21ae4a81403297237210e5fb38b706e62e21c8bdb4",
+  "limitations": [
+    "QA identity is used for authenticated read-only inspection, not legal or publication approval.",
+    "Stored guide text and metadata do not establish claim-level legal correctness."
+  ]
+}

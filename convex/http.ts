@@ -1,10 +1,16 @@
+import {download as privateFileDownload,preflight as privateFilePreflight} from "./privateFiles";
 import { httpRouter } from "convex/server";
 import { api, internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
 import { receive, preflight, scanSource } from "./managedUploads";
 
 import { inboundMessages, validMetaSignature } from "./lib/metaMessaging";
+import { webhook as clerkSmsWebhook } from "./clerkSms";
+
 const http = httpRouter();
+http.route({ path: "/clerk-sms", method: "POST", handler: clerkSmsWebhook });
+http.route({path:"/private-file",method:"POST",handler:privateFileDownload});
+http.route({path:"/private-file",method:"OPTIONS",handler:privateFilePreflight});
 // The callback exchanges the code only after validating expiring, single-use
 // operator state. No credential or query parameter is reflected to the browser.
 http.route({path:"/meta-instagram-return",method:"GET",handler:httpAction(async (ctx,request)=>{

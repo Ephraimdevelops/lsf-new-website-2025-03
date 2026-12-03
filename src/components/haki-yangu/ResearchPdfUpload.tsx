@@ -1,10 +1,12 @@
+import { PrivateFileOpen } from "../shared/PrivateFileOpen";
+import type { PrivateFileReference } from "../../../shared/privateFileDelivery";
 import { useRef, useState } from 'react';
 import { useConvex, useMutation, usePaginatedQuery, useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import type { Id, Doc } from '../../../convex/_generated/dataModel';
 import { parseResearchPdfManifest, type ResearchPdfInput } from '../../../convex/lib/researchPdfManifest';
 
-export type PreparedResearchRow = Doc<'saada_research_pdfs'> & { url: string | null; canReuseIndexingCopy: boolean };
+export type PreparedResearchRow = Doc<'saada_research_pdfs'> & { url: string | null; download?: PrivateFileReference | null; canReuseIndexingCopy: boolean };
 export default function ResearchPdfUpload({ onPrepare }: { onPrepare: (row: PreparedResearchRow) => void }) {
   const convex = useConvex();
   const access = useQuery(api.users.currentAccess, {});
@@ -101,13 +103,13 @@ export default function ResearchPdfUpload({ onPrepare }: { onPrepare: (row: Prep
       <h3 className="resource-management-title text-gray-900">{row.title}</h3>
       <p className="mt-1 text-xs text-gray-500">{row.researchSourceId} · {(row.byteSize / 1024 / 1024).toFixed(2)} MiB</p>
       <div className="my-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-gray-100 px-2 py-1 text-gray-600">{row.indexingStatus ? `Index: ${row.indexingStatus}` : 'Not indexed'}</span><span className="rounded-full bg-amber-50 px-2 py-1 text-amber-800">Review: {row.approvalStatus ?? 'pending'}</span></div>
-      {row.url && <a className="resource-management-links text-xs font-medium text-primary underline underline-offset-4" href={row.url} target="_blank" rel="noreferrer">Open original research PDF</a>}
+      <PrivateFileOpen url={row.url} download={row.download} label="Open original research PDF" className="resource-management-links text-xs font-medium text-primary underline underline-offset-4" />
       <details className="mt-4 border-t border-gray-100 pt-3"><summary className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-gray-700">Manage research PDF</summary>
       <details className="my-3"><summary className="cursor-pointer text-xs text-gray-600">Original provenance and unresolved checks</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-gray-50 p-3 text-xs">{JSON.stringify(JSON.parse(row.provenance), null, 2)}</pre></details>
       {row.indexingDerivative && <div className="my-3 space-y-2 rounded border border-amber-200 bg-amber-50 p-3">
         <p className="font-medium">Machine OCR transcription: {row.indexingDerivative.reviewStatus}</p>
         <p>Original pages preserved: {row.indexingDerivative.pageCount}. Check every page, including numbers, names, tables and schedules, against the original. Transcription verification does not approve legal applicability or publish this source.</p>
-        {row.indexingUrl && <a href={row.indexingUrl} target="_blank" rel="noreferrer" className="underline">Open searchable OCR copy</a>}
+        <PrivateFileOpen url={row.indexingUrl} download={row.indexingDownload} label="Open searchable OCR copy" className="underline" />
         {row.indexingDerivative.reviewStatus === 'pending' && access?.roles.includes('admin') && access.user._id !== row.indexingDerivative.preparedBy && <>
           <label className="block">Independent transcription review notes<textarea className="mt-1 block w-full rounded border p-2" value={ocrNotes[row._id]??''} onChange={event=>setOcrNotes(current=>({...current,[row._id]:event.target.value}))}/></label>
           {(['verified','rejected'] as const).map(decision=><button key={decision} className="mr-3 underline disabled:opacity-50" disabled={busy||(ocrNotes[row._id]?.trim().length??0)<20} onClick={async()=>{setBusy(true);setError('');try{await reviewOcr({id:row._id,decision,note:ocrNotes[row._id]});}catch(cause){setError(cause instanceof Error?cause.message:'Review failed.');}finally{setBusy(false);}}}>{decision==='verified'?'Record verified transcription':'Reject transcription'}</button>)}

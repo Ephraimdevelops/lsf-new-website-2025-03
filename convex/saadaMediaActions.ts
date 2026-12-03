@@ -19,7 +19,12 @@ export const transcribe = action({args:{storageId:v.id("_storage"),consent:v.boo
   recordingDuration(bytes,recording.type); // Validate before reserving the full two-minute cost allowance.
   const file=await toFile(bytes,recording.type.includes("wav")?"question.wav":"question.m4a",{type:recording.type});
   const client=new OpenAI({apiKey:process.env.OPENAI_API_KEY,timeout:45000,maxRetries:0});
-  const result=await meteredAi(ctx,{feature:"saada_transcription",model:"whisper-1",input:"bounded_recording",maxOutputTokens:0,audioDurationSeconds:120},()=>client.audio.transcriptions.create({file,model:"whisper-1",response_format:"verbose_json",...(args.locale?{language:args.locale}:{})}));
+  const result=await meteredAi(ctx,{feature:"saada_transcription",model:"gpt-transcribe",input:"bounded_recording",maxOutputTokens:0,audioDurationSeconds:120},async()=>{
+    const request={file,model:"gpt-transcribe",response_format:"json" as const,
+      languages:args.locale==="en"?["en","sw"]:["sw","en"],
+      prompt:"Transcribe the speaker’s exact words in the original language. Tanzanian Kiswahili and English may be mixed. Do not answer the question or add words."};
+    return await client.audio.transcriptions.create(request);
+  });
   const text=result.text.trim();
   if(!text) throw new ConvexError("No words were detected. Try again or type your question.");
   if(text.length>5000) throw new ConvexError("The transcript is too long. Record a shorter question.");

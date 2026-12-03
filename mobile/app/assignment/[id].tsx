@@ -1,3 +1,4 @@
+import {providerDeclineCopy} from "../../../shared/helpRoutingCopy";
 import { plainError } from "../../../shared/plainLanguage";
 import { isParalegalReady } from "../../src/workReadiness";
 import { ParalegalIntro } from "../../src/components/ParalegalIntro";
@@ -33,7 +34,7 @@ export default function AssignmentOfferScreen() {
   const [declineReason, setDeclineReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [completed, setCompleted] = useState<{ decision: "accepted" | "declined"; caseId: Id<"cases"> } | null>(null);
+  const [completed, setCompleted] = useState<{ decision: "accepted" | "declined"; caseId: Id<"cases">; routine:boolean } | null>(null);
   const offer = offers?.find((item) => item.assignment._id === id);
 
   async function submit() {
@@ -41,8 +42,9 @@ export default function AssignmentOfferScreen() {
     setSaving(true);
     setError("");
     try {
-      await respond({ assignmentId: offer.assignment._id, response: choice, reason: choice === "declined" ? declineReason.trim() || undefined : undefined });
-      setCompleted({ decision: choice, caseId: offer.assignment.caseId });
+      const result = await respond({ assignmentId: offer.assignment._id, response: choice, reason: choice === "declined" ? declineReason.trim() || undefined : undefined });
+      if(result.status!==choice){setError(sw?"Ombi hili haliko wazi tena. Halijaongezwa kwenye kazi zako.":"This offer is no longer open. It has not been added to your work.");return;}
+      setCompleted({ decision: choice, caseId: offer.assignment.caseId, routine:Boolean(offer.assignment.routingConsentId) });
     } catch (caught) {
       setError(plainError(caught, locale, sw ? "Uamuzi haujahifadhiwa. Jaribu tena." : "Decision was not saved. Please try again."));
     } finally {
@@ -55,7 +57,7 @@ export default function AssignmentOfferScreen() {
     {!isSignedIn ? <State icon="lock-closed-outline" title={sw ? "Maombi ya kazi ni ya faragha" : "Offers are private"} body={sw ? "Ingia kuona kesi ulizoombwa kushughulikia." : "Sign in to see your work offers."} action={sw ? "Ingia salama" : "Sign in securely"} onPress={() => router.push("/sign-in")} />
       : access === undefined ? <State icon="hourglass-outline" title={sw ? "Tunapakia ruhusa" : "Loading access"} body={sw ? "Subiri kidogo." : "Please wait a moment."} />
       : !allowed ? <State icon="shield-outline" title={sw ? "Idhini inahitajika" : "Approval required"} body={sw ? "Jukumu la msaidizi wa kisheria lazima liidhinishwe kabla ya kuona ofa." : "Your paralegal role must be approved before you can see offers."} action={sw ? "Angalia kujiunga" : "View onboarding"} onPress={() => router.push("/paralegal-onboarding")} />
-      : completed ? <View style={styles.complete}><Ionicons name={completed.decision === "accepted" ? "checkmark-circle" : "arrow-undo-circle-outline"} size={57} color={colors.success} /><Text style={styles.completeTitle}>{completed.decision === "accepted" ? (sw ? "Umekubali kazi hii" : "You accepted this assignment") : (sw ? "Umekataa ofa hii" : "You declined this offer")}</Text><Text style={styles.body}>{completed.decision === "accepted" ? (sw ? "Kesi sasa ipo kwenye kazi zako. Fungua kesi kuona mawasiliano na hatua zinazofuata." : "The case is now in your work. Open it for messages and next steps.") : (sw ? "Timu ya LSF inaweza kuipangia kesi hii msaidizi mwingine." : "The LSF team can offer this case to another helper.")}</Text><Button label={completed.decision === "accepted" ? (sw ? "Fungua kesi" : "Open case") : (sw ? "Rudi kwenye ofa" : "Back to offers")} onPress={() => router.replace(completed.decision === "accepted" ? { pathname: "/case/[id]", params: { id: completed.caseId } } : "/paralegal-assignments")} /></View>
+      : completed ? <View style={styles.complete}><Ionicons name={completed.decision === "accepted" ? "checkmark-circle" : "arrow-undo-circle-outline"} size={57} color={colors.success} /><Text style={styles.completeTitle}>{completed.decision === "accepted" ? (sw ? "Umekubali kazi hii" : "You accepted this assignment") : (sw ? "Umekataa ofa hii" : "You declined this offer")}</Text><Text style={styles.body}>{completed.decision === "accepted" ? (sw ? "Kesi sasa ipo kwenye kazi zako. Fungua kesi kuona mawasiliano na hatua zinazofuata." : "The case is now in your work. Open it for messages and next steps.") : providerDeclineCopy(completed.routine,locale)}</Text><Button label={completed.decision === "accepted" ? (sw ? "Fungua kesi" : "Open case") : (sw ? "Rudi kwenye ofa" : "Back to offers")} onPress={() => router.replace(completed.decision === "accepted" ? { pathname: "/case/[id]", params: { id: completed.caseId } } : "/paralegal-assignments")} /></View>
       : offers === undefined ? <State icon="hourglass-outline" title={sw ? "Tunapakia ofa" : "Loading offer"} body={sw ? "Subiri kidogo." : "Please wait a moment."} />
       : !offer ? <State icon="time-outline" title={sw ? "Ofa haipatikani" : "Offer no longer available"} body={sw ? "Huenda imeisha muda au tayari imejibiwa. Angalia ofa zilizopo." : "It may have expired or already been answered. Check your current offers."} action={sw ? "Angalia ofa" : "View offers"} onPress={() => router.replace("/paralegal-assignments")} />
       : <>
