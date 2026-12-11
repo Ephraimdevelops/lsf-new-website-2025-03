@@ -23,7 +23,7 @@ const DesktopNavigation = ({
   const location = useLocation();
 
   return (
-    <nav className="hidden 2xl:flex items-center space-x-1">
+    <nav className="hidden lg:flex items-center space-x-1">
       {navigationItems.map((item) => {
         const isActive =
           location.pathname === item.href ||
@@ -34,7 +34,7 @@ const DesktopNavigation = ({
             {item.subItems.length > 0 ? (
               <button
                 className={cn(
-                  "relative flex items-center space-x-1.5 px-3 py-3 text-sm font-medium rounded-lg transition-all duration-300 hover:scale-105",
+                  "relative flex items-center space-x-1.5 whitespace-nowrap px-2.5 xl:px-3 py-3 text-sm font-medium rounded-lg transition-all duration-300 hover:scale-105",
                   isActive
                     ? "text-primary"
                     : "text-foreground hover:text-primary"
@@ -74,7 +74,7 @@ const DesktopNavigation = ({
               <Link
                 to={item.href}
                 className={cn(
-                  "relative flex items-center space-x-1.5 px-3 py-3 text-sm font-medium rounded-lg transition-all duration-300 hover:scale-105",
+                  "relative flex items-center space-x-1.5 whitespace-nowrap px-2.5 xl:px-3 py-3 text-sm font-medium rounded-lg transition-all duration-300 hover:scale-105",
                   isActive
                     ? "text-primary"
                     : "text-foreground hover:text-primary"

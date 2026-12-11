@@ -18,7 +18,7 @@ const MobileMenuButton = ({
 }: MobileMenuButtonProps) => {
   const c = useCopy();
   return (
-    <div className="flex items-center 2xl:hidden space-x-2">
+    <div className="flex items-center lg:hidden space-x-2">
       <div className="hidden sm:block transform hover:scale-110 transition-transform duration-200">
         <SearchDialog />
       </div>

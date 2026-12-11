@@ -39,7 +39,7 @@ const MobileNavigation = ({
 
   return (
     <div className={cn(
-      "2xl:hidden bg-white border-t border-gray-100 shadow-lg transition-all duration-300 overflow-hidden",
+      "lg:hidden bg-white border-t border-gray-100 shadow-lg transition-all duration-300 overflow-hidden",
       mobileMenuOpen ? "max-h-[80vh] opacity-100" : "hidden"
     )}>
       <div className="container mx-auto px-4 py-4">
